@@ -308,19 +308,19 @@ public class TheWritingsOnTheWall extends BasicQuestHelper
 		// Speak to Lan the Butcher
 		questionButcher = new NpcStep(this, NpcID.KW_BUTCHER_LAN_VIS, new WorldPoint(1498, 3422, 0), "Talk to Lan the Butcher in the south-western house of Land's end.");
 		questionButcher.addDialogStep("What do you know about the victim?");
-		questionButcherAboutKnife = new NpcStep(this, NpcID.KW_BUTCHER_LAN_VIS, new WorldPoint(1498, 3422, 0), "Talk to Lan the Butcher in the south-western house of Land's end.");
+		questionButcherAboutKnife = new NpcStep(this, NpcID.KW_BUTCHER_LAN_VIS, new WorldPoint(1498, 3422, 0), "Talk to Lan the Butcher in the south-western house of Land's End.");
 		questionButcherAboutKnife.addDialogStep("I found this knife under your bed...");
 
 		questionButcher.addSubSteps(questionButcherAboutKnife);
 
 		searchButcherBed = new ObjectStep(this, ObjectID.WOTW_BUTCHER_BED_LANDS_END, new WorldPoint(1496, 3419, 0), "Search Lan the Butcher's bed.");
 
-		questionHugor = new NpcStep(this, NpcID.KW_HUGOR, new WorldPoint(1510, 3420, 0), "Talk to Hugor in Land's End");
+		questionHugor = new NpcStep(this, NpcID.KW_HUGOR, new WorldPoint(1510, 3420, 0), "Talk to Hugor in Land's End.");
 		questionHugor.addDialogStep("Did you see or hear anything around the time of the murder?");
 
-		getAlibiFromBetty = new NpcStep(this, NpcID.WOTW_BETTY_CHILD, new WorldPoint(1518, 3437, 0), "Talk to Betty in Land's End to start the quest.");
+		getAlibiFromBetty = new NpcStep(this, NpcID.WOTW_BETTY_CHILD, new WorldPoint(1518, 3437, 0), "Talk to Betty in Land's End.");
 		getAlibiFromBetty.addDialogStep("Did you see or hear anything before your father's death?");
-		getHistoryFromBetty = new NpcStep(this, NpcID.WOTW_BETTY_CHILD, new WorldPoint(1518, 3437, 0), "Talk to Betty in Land's End to start the quest.");
+		getHistoryFromBetty = new NpcStep(this, NpcID.WOTW_BETTY_CHILD, new WorldPoint(1518, 3437, 0), "Talk to Betty in Land's End again.");
 		getHistoryFromBetty.addDialogStep("Do you know why someone would want your father dead?");
 
 		returnToSergeantHudson = new NpcStep(this, NpcID.WOTW_HUDSON_CHILD, new WorldPoint(1521, 3441, 0), "Return to Sergeant Hudson and fill him in on what you've found.");
@@ -364,7 +364,7 @@ public class TheWritingsOnTheWall extends BasicQuestHelper
 		talkToBettyAfterSergeantHudsonLeft = new NpcStep(this, NpcID.WOTW_BETTY_CHILD, new WorldPoint(1518, 3437, 0), "Talk to Betty outside of her house in Land's end.");
 
 		/// 12: Agreed to meet Betty at her uncle's house, north-west of the Tithe Farm
-		talkToBettyAtUnclesHouse = new NpcStep(this, NpcID.WOTW_BETTY_CHILD, new WorldPoint(1784, 3519, 0), "Talk to Betty outside of her uncles house, north-west of the Tithe Farm.");
+		talkToBettyAtUnclesHouse = new NpcStep(this, NpcID.WOTW_BETTY_CHILD, new WorldPoint(1784, 3519, 0), "Talk to Betty outside of her uncle's house, north-west of the Tithe Farm.");
 
 		/// 14: Curiously, the uncle isn't home :O. Let's break into the house and see if he's there.
 		enterUnclesHouseThroughWindow = new ObjectStep(this, ObjectID.WOTW_HOSIDIUS_WINDOW, new WorldPoint(1783, 3525, 0), "Enter Betty's uncle's house through the open window on the western wall.");
@@ -416,7 +416,7 @@ public class TheWritingsOnTheWall extends BasicQuestHelper
 		talkToBettyAboutKeystoneLodge.addDialogStep("Have you heard of the Keystone Lodge?");
 
 		talkToBettyInUnclesBasementAboutEverythingYouHaveFound = new NpcStep(this, NpcID.WOTW_BETTY_CHILD, new WorldPoint(1749, 9934, 0), "Talk to Betty in her uncle's basement with all the information you've found.");
-		talkToBettyInUnclesBasementAboutEverythingYouHaveFound.addDialogStep("Yes, I think so.");
+		talkToBettyInUnclesBasementAboutEverythingYouHaveFound.addDialogSteps("I reckon I've learnt everything I can.", "Yes, I think so.");
 
 		cInvestigateUnclesBasement = new ConditionalStep(this, climbDownLadder2);
 		cInvestigateUnclesBasement.addStep(and(inBasement, hosidiusReadyToTalkToBetty), talkToBettyInUnclesBasementAboutEverythingYouHaveFound);
@@ -582,7 +582,7 @@ public class TheWritingsOnTheWall extends BasicQuestHelper
 		talkToSergeantHudsonInShayzien.addDialogStep("What can you tell me about the victim?");
 
 		talkToSergeantHudsonInShayzien2 = new NpcStep(this, NpcID.WOTW_HUDSON_CHILD, new WorldPoint(1449, 3638, 0), "Talk to Sergeant Hudson outside the building with the body in the Shayzien Encampment.");
-		talkToSergeantHudsonInShayzien2.addDialogStep("I think I might have worked it out!");
+		talkToSergeantHudsonInShayzien2.addDialogSteps("I reckon I've learnt everything I can.", "I think I might have worked it out!");
 
 		talkToSergeantHudsonInShayzien.addSubSteps(talkToSergeantHudsonInShayzien2);
 

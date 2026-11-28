@@ -221,6 +221,7 @@ public class ReleaseDate
 		QuestHelperQuest.THE_FINAL_DAWN,
 		QuestHelperQuest.SHADOWS_OF_CUSTODIA,
 		QuestHelperQuest.SCRAMBLED,
+		//QuestHelperQuest.LEARNING_THE_ROPES, - Quest we are unlikely to add a helper for.
 		QuestHelperQuest.PANDEMONIUM,
 		QuestHelperQuest.PRYING_TIMES,
 		QuestHelperQuest.CURRENT_AFFAIRS,
@@ -230,7 +231,8 @@ public class ReleaseDate
 		QuestHelperQuest.THE_BLOOD_MOON_RISES,
 		QuestHelperQuest.FALLEN_FROM_GRACE,
 		QuestHelperQuest.A_RUFF_SITUATION,
-		QuestHelperQuest.THE_WRITINGS_ON_THE_WALL,
+		QuestHelperQuest.CRAB_QUEST,
+    QuestHelperQuest.THE_WRITINGS_ON_THE_WALL,
 		// Miniquests
 		QuestHelperQuest.ALFRED_GRIMHANDS_BARCRAWL,
 		QuestHelperQuest.THE_MAGE_ARENA,
@@ -250,6 +252,7 @@ public class ReleaseDate
 		QuestHelperQuest.HOPESPEARS_WILL,
 		//QuestHelperQuest.INTO_THE_TOMBS, - Placeholder for future addition.
 		QuestHelperQuest.HIS_FAITHFUL_SERVANTS,
-		QuestHelperQuest.VALE_TOTEMS
+		QuestHelperQuest.VALE_TOTEMS,
+		QuestHelperQuest.THE_FRACTURED_ARCHIVE
 	);
 }

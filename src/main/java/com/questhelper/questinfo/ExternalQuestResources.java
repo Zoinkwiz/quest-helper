@@ -197,6 +197,7 @@ public enum ExternalQuestResources
 	TROUBLED_TORTUGANS("https://oldschool.runescape.wiki/w/Troubled_Tortugans"),
 	THE_RED_REEF("https://oldschool.runescape.wiki/w/The_Red_Reef"),
 	THE_BLOOD_MOON_RISES("https://oldschool.runescape.wiki/w/The_Blood_Moon_Rises"),
+	MUDFOOTS_BIG_ADVENTURE("https://oldschool.runescape.wiki/w/Mudfoot's_Big_Adventure"),
 
 	//Miniquests
 	ENTER_THE_ABYSS("https://oldschool.runescape.wiki/w/Enter_the_Abyss"),
@@ -217,6 +218,7 @@ public enum ExternalQuestResources
 	HOPESPEARS_WILL("https://oldschool.runescape.wiki/w/Hopespear%27s_Will"),
 	THE_CURSE_OF_ARRAV("https://oldschool.runescape.wiki/w/The_Curse_of_Arrav"),
 	VALE_TOTEMS("https://oldschool.runescape.wiki/w/Vale_Totems_(miniquest)"),
+	THE_FRACTURED_ARCHIVE("https://oldschool.runescape.wiki/w/The_Fractured_Archive_(miniquest)"),
 
 	// Fake miniquests
 	KNIGHT_WAVES_TRAINING_GROUNDS("https://oldschool.runescape.wiki/w/Camelot_training_room"),

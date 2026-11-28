@@ -123,7 +123,7 @@ public class TheBirdsAndTheWasps extends BasicQuestHelper
 		speakToFarmerBea = new NpcStep(this, NpcID.BAW_BEA, new WorldPoint(3313, 3376, 0), "Speak to Farmer Bea south-east of Varrock to start the quest.");
 		speakToFarmerBea.addDialogStep("Yes.");
 
-		speakToBeeDealer = new NpcStep(this, NpcID.BAW_BEE_DEALER, new WorldPoint(3188, 3494, 0), "Speak to the Bee Dealer in the Grand Exchange");
+		speakToBeeDealer = new NpcStep(this, NpcID.BAW_BEE_DEALER, new WorldPoint(3188, 3494, 0), "Speak to the Bee Dealer in the Grand Exchange.");
 
 		returnBees = new NpcStep(this, NpcID.BAW_BEA, new WorldPoint(3313, 3376, 0), "Return the bees to Farmer Bea, clicking on the bee box when the bees get agitated.", beeBox);
 		talkToBeaAfterReturningTheBees = new NpcStep(this, NpcID.BAW_BEA, new WorldPoint(3313, 3376, 0), "Talk to Farmer Bea after returning the bees.");
@@ -144,7 +144,7 @@ public class TheBirdsAndTheWasps extends BasicQuestHelper
 
 		speakToBeaAfterCutsceneAgain = new NpcStep(this, NpcID.BAW_BEA, new WorldPoint(3313, 3376, 0), "Speak to Farmer Bea after watching the cutscene.");
 
-		catchBirds = new NpcStep(this, NpcID.BAW_HONEY_BUZZARD, new WorldPoint(3324, 3361, 0), "Catch Honey Buzzards southeast of the beehives near Farmer Bea using the bird snares until you have 50 brown feathers.", true, birdSnare.highlighted());
+		catchBirds = new NpcStep(this, NpcID.BAW_HONEY_BUZZARD, new WorldPoint(3324, 3361, 0), "Catch Honey Buzzards south-east of the beehives near Farmer Bea using the bird snares until you have 50 brown feathers.", true, birdSnare.highlighted());
 
 		returnFeathersToBea = new NpcStep(this, NpcID.BAW_BEA, new WorldPoint(3313, 3376, 0), "Return to Farmer Bea with the brown feathers.", brownFeathers);
 

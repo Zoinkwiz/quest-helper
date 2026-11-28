@@ -82,6 +82,7 @@ import com.questhelper.helpers.miniquests.hisfaithfulservants.HisFaithfulServant
 import com.questhelper.helpers.miniquests.hopespearswill.HopespearsWill;
 import com.questhelper.helpers.miniquests.lairoftarnrazorlor.LairOfTarnRazorlor;
 import com.questhelper.helpers.miniquests.skippyandthemogres.SkippyAndTheMogres;
+import com.questhelper.helpers.miniquests.thefracturedarchive.TheFracturedArchive;
 import com.questhelper.helpers.miniquests.thegeneralsshadow.TheGeneralsShadow;
 import com.questhelper.helpers.miniquests.themagearenai.TheMageArenaI;
 import com.questhelper.helpers.miniquests.themagearenaii.MA2Locator;
@@ -184,6 +185,7 @@ import com.questhelper.helpers.quests.monksfriend.MonksFriend;
 import com.questhelper.helpers.quests.mountaindaughter.MountainDaughter;
 import com.questhelper.helpers.quests.mourningsendparti.MourningsEndPartI;
 import com.questhelper.helpers.quests.mourningsendpartii.MourningsEndPartII;
+import com.questhelper.helpers.quests.mudfootsbigadventure.MudfootsBigAdventure;
 import com.questhelper.helpers.quests.murdermystery.MurderMystery;
 import com.questhelper.helpers.quests.myarmsbigadventure.MyArmsBigAdventure;
 import com.questhelper.helpers.quests.naturespirit.NatureSpirit;
@@ -261,6 +263,7 @@ import com.questhelper.helpers.quests.therestlessghost.TheRestlessGhost;
 import com.questhelper.helpers.quests.theribbitingtaleofalilypadlabourdispute.TheRibbitingTaleOfALilyPadLabourDispute;
 import com.questhelper.helpers.quests.theslugmenace.TheSlugMenace;
 import com.questhelper.helpers.quests.thetouristtrap.TheTouristTrap;
+import com.questhelper.helpers.quests.thewritingsonthewall.TheWritingsOnTheWall;
 import com.questhelper.helpers.quests.throneofmiscellania.ThroneOfMiscellania;
 import com.questhelper.helpers.quests.toweroflife.TowerOfLife;
 import com.questhelper.helpers.quests.treegnomevillage.TreeGnomeVillage;
@@ -324,6 +327,7 @@ public enum QuestHelperQuest
 	VAMPYRE_SLAYER(new VampyreSlayer(), Quest.VAMPYRE_SLAYER, QuestVarPlayer.QUEST_VAMPYRE_SLAYER, QuestDetails.Type.F2P, QuestDetails.Difficulty.INTERMEDIATE),
 	WITCHS_POTION(new WitchsPotion(), Quest.WITCHS_POTION, QuestVarPlayer.QUEST_WITCHS_POTION, QuestDetails.Type.F2P, QuestDetails.Difficulty.NOVICE),
 	X_MARKS_THE_SPOT(new XMarksTheSpot(), Quest.X_MARKS_THE_SPOT, QuestVarbits.QUEST_X_MARKS_THE_SPOT, QuestDetails.Type.F2P, QuestDetails.Difficulty.NOVICE),
+	MUDFOOTS_BIG_ADVENTURE( new MudfootsBigAdventure(), Quest.MUDFOOTS_BIG_ADVENTURE, QuestVarbits.QUEST_MUDFOOTS_BIG_ADVENTURE, QuestDetails.Type.F2P, QuestDetails.Difficulty.NOVICE),
 
 	//Members' Quests
 	ANIMAL_MAGNETISM(new AnimalMagnetism(), Quest.ANIMAL_MAGNETISM.getId(), "Animal Magnetism", QuestVarbits.QUEST_ANIMAL_MAGNETISM, QuestDetails.Type.P2P, QuestDetails.Difficulty.INTERMEDIATE),
@@ -496,6 +500,7 @@ public enum QuestHelperQuest
 	THE_RED_REEF(new TheRedReef(), Quest.THE_RED_REEF, QuestVarbits.QUEST_THE_RED_REEF, QuestDetails.Type.P2P, QuestDetails.Difficulty.EXPERIENCED),
 	THE_BLOOD_MOON_RISES(new TheBloodMoonRises(), Quest.THE_BLOOD_MOON_RISES, QuestVarbits.QUEST_THE_BLOOD_MOON_RISES, QuestDetails.Type.P2P, QuestDetails.Difficulty.GRANDMASTER),
 	FALLEN_FROM_GRACE(new FallenFromGrace(), Quest.FALLEN_FROM_GRACE, QuestVarbits.QUEST_FALLEN_FROM_GRACE, QuestDetails.Type.P2P, QuestDetails.Difficulty.EXPERIENCED),
+	THE_WRITINGS_ON_THE_WALL(new TheWritingsOnTheWall(), Quest.THE_WRITINGS_ON_THE_WALL, QuestVarbits.QUEST_THE_WRITINGS_ON_THE_WALL, QuestDetails.Type.P2P, QuestDetails.Difficulty.INTERMEDIATE),
 	//Miniquests
 	ENTER_THE_ABYSS(new EnterTheAbyss(), Quest.ENTER_THE_ABYSS, QuestVarPlayer.QUEST_ENTER_THE_ABYSS, QuestDetails.Type.MINIQUEST, QuestDetails.Difficulty.MINIQUEST),
 	BEAR_YOUR_SOUL(new BearYourSoul(), Quest.BEAR_YOUR_SOUL, QuestVarbits.QUEST_BEAR_YOUR_SOUL, QuestDetails.Type.MINIQUEST, QuestDetails.Difficulty.MINIQUEST),
@@ -514,6 +519,7 @@ public enum QuestHelperQuest
 	HIS_FAITHFUL_SERVANTS(new HisFaithfulServants(), Quest.HIS_FAITHFUL_SERVANTS, QuestVarbits.HIS_FAITHFUL_SERVANTS, QuestDetails.Type.MINIQUEST, QuestDetails.Difficulty.MINIQUEST),
 	BARBARIAN_TRAINING(new BarbarianTraining(), Quest.BARBARIAN_TRAINING, QuestVarbits.BARBARIAN_TRAINING, QuestDetails.Type.MINIQUEST, QuestDetails.Difficulty.MINIQUEST),
 	VALE_TOTEMS(new ValeTotems(), Quest.VALE_TOTEMS, QuestVarbits.QUEST_VALE_TOTEMS, QuestDetails.Type.MINIQUEST, QuestDetails.Difficulty.MINIQUEST),
+	THE_FRACTURED_ARCHIVE(new TheFracturedArchive(), Quest.THE_FRACTURED_ARCHIVE, QuestVarbits.QUEST_THE_FRACTURED_ARCHIVE, QuestDetails.Type.MINIQUEST, QuestDetails.Difficulty.MINIQUEST),
 
 	// Fake miniquests
 	KNIGHT_WAVES_TRAINING_GROUNDS(new KnightWaves(), "Knight Waves Training Grounds", QuestVarbits.KNIGHT_WAVES_TRAINING_GROUNDS, 8,

@@ -394,6 +394,7 @@ public class QuestHelperTest extends MockedTest
 			QuestHelperQuest.MUDFOOTS_BIG_ADVENTURE,
 			QuestHelperQuest.VAMPYRE_SLAYER,
 			QuestHelperQuest.HERB_RUN,
+			QuestHelperQuest.THE_WRITINGS_ON_THE_WALL,
 			QuestHelperQuest.THE_IDES_OF_MILK,
 			QuestHelperQuest.CRAB_QUEST,
 			QuestHelperQuest.A_RUFF_SITUATION

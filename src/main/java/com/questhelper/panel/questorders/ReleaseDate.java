@@ -232,6 +232,7 @@ public class ReleaseDate
 		QuestHelperQuest.FALLEN_FROM_GRACE,
 		QuestHelperQuest.A_RUFF_SITUATION,
 		QuestHelperQuest.CRAB_QUEST,
+    QuestHelperQuest.THE_WRITINGS_ON_THE_WALL,
 		// Miniquests
 		QuestHelperQuest.ALFRED_GRIMHANDS_BARCRAWL,
 		QuestHelperQuest.THE_MAGE_ARENA,

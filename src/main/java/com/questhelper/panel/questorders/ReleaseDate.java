@@ -231,8 +231,9 @@ public class ReleaseDate
 		QuestHelperQuest.THE_BLOOD_MOON_RISES,
 		QuestHelperQuest.FALLEN_FROM_GRACE,
 		QuestHelperQuest.A_RUFF_SITUATION,
-		QuestHelperQuest.CRAB_QUEST,
+    QuestHelperQuest.CRAB_QUEST,
     QuestHelperQuest.THE_WRITINGS_ON_THE_WALL,
+		QuestHelperQuest.THE_BIRDS_AND_THE_WASPS,
 		// Miniquests
 		QuestHelperQuest.ALFRED_GRIMHANDS_BARCRAWL,
 		QuestHelperQuest.THE_MAGE_ARENA,

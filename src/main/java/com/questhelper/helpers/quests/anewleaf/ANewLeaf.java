@@ -75,6 +75,11 @@ public class ANewLeaf extends BasicQuestHelper
 	private static final int GUILD_SOUTH_ALLOTMENT = 33693;
 	private static final int GUILD_NORTH_ALLOTMENT = 33694;
 	private static final int GUILD_FLOWER_PATCH = 33649;
+	private static final WorldPoint SOUTH_ALLOTMENT_POINT = new WorldPoint(1267, 3727, 0);
+	private static final WorldPoint NORTH_ALLOTMENT_POINT = new WorldPoint(1267, 3732, 0);
+	private static final WorldPoint FLOWER_PATCH_POINT = new WorldPoint(1260, 3725, 0);
+
+	private static final String GROW_CROPS_TEXT = "Plant a cabbage seed and a potato seed in the Farming Guild allotments and a rosemary seed in the flower patch, with compost. Read the Prayer to Brassica to grow them instantly, then harvest the perfect cabbage, perfect potato and perfect rosemary. Keep two normal cabbages.";
 
 	private static final List<Integer> STEW_GIVEN_VARBITS = List.of(
 		VarbitID.ANL_STEW_GIVEN_JANE,
@@ -134,6 +139,8 @@ public class ANewLeaf extends BasicQuestHelper
 	VarbitRequirement stewGivenToMary;
 	VarbitRequirement stewGivenToKonar;
 	Requirement needsMoreStew;
+	Requirement southAllotmentNeedsWork;
+	Requirement northAllotmentNeedsWork;
 	VarbitRequirement toldToGetBook;
 	VarbitRequirement faladorSpyPlaced;
 	VarbitRequirement hosidiusSpyPlaced;
@@ -239,6 +246,8 @@ public class ANewLeaf extends BasicQuestHelper
 				return stewHeld + stewGiven < STEW_GIVEN_VARBITS.size();
 			}
 		};
+		southAllotmentNeedsWork = allotmentNeedsWorkRequirement(VarbitID.FARMING_TRANSMIT_D, VarbitID.FARMING_TRANSMIT_C);
+		northAllotmentNeedsWork = allotmentNeedsWorkRequirement(VarbitID.FARMING_TRANSMIT_C, VarbitID.FARMING_TRANSMIT_D);
 		toldToGetBook = new VarbitRequirement(VarbitID.ANL_TOLD_TO_GET_BOOK, 1);
 
 		faladorSpyPlaced = new VarbitRequirement(VarbitID.ANL_SPY_1_PLACED, 1);
@@ -257,6 +266,54 @@ public class ANewLeaf extends BasicQuestHelper
 		return step;
 	}
 
+	// Allotment varbit values as in PatchImplementation.ALLOTMENT: growing and harvestable, then growing while watered
+	private static boolean holdsPotato(int patchValue)
+	{
+		return (patchValue >= 6 && patchValue <= 12) || (patchValue >= 70 && patchValue <= 73);
+	}
+
+	private static boolean holdsCabbage(int patchValue)
+	{
+		return (patchValue >= 20 && patchValue <= 26) || (patchValue >= 84 && patchValue <= 87);
+	}
+
+	/**
+	 * An allotment needs work while it holds a crop whose perfect version is still missing. An allotment holding
+	 * neither crop needs work while a missing crop is not planted in the other allotment.
+	 */
+	private static boolean allotmentNeedsWork(int patchValue, int otherPatchValue, boolean needsPotato, boolean needsCabbage)
+	{
+		if (holdsPotato(patchValue))
+		{
+			return needsPotato;
+		}
+		if (holdsCabbage(patchValue))
+		{
+			return needsCabbage;
+		}
+		return (needsPotato && !holdsPotato(otherPatchValue)) || (needsCabbage && !holdsCabbage(otherPatchValue));
+	}
+
+	private Requirement allotmentNeedsWorkRequirement(int patchVarbit, int otherPatchVarbit)
+	{
+		return new SimpleRequirement()
+		{
+			@Override
+			public boolean check(Client client)
+			{
+				return allotmentNeedsWork(client.getVarbitValue(patchVarbit), client.getVarbitValue(otherPatchVarbit),
+					!perfectPotato.check(client), !perfectCabbage.check(client));
+			}
+		};
+	}
+
+	private ObjectStep growCropsStep(WorldPoint point, int patch, Integer... otherPatches)
+	{
+		var step = new ObjectStep(this, patch, point, GROW_CROPS_TEXT, true, spade, cabbageSeed, potatoSeed, rosemarySeed, prayerToBrassica);
+		step.addAlternateObjects(otherPatches);
+		return step;
+	}
+
 	public void setupSteps()
 	{
 		pickCabbage = new ObjectStep(this, ObjectID.CABBAGE, new WorldPoint(1747, 3555, 0), "Pick cabbages in the field south of Hosidius until you get a communication cabbage. Keep two normal cabbages for later.");
@@ -269,8 +326,14 @@ public class ANewLeaf extends BasicQuestHelper
 
 		askAboutStew = dennisStep("Ask Dishop Dennis about making and distributing stew.");
 		askAboutStew.addDialogSteps(DISCUSS_TASKS, TOPIC_STEW);
-		growCrops = new ObjectStep(this, GUILD_SOUTH_ALLOTMENT, new WorldPoint(1267, 3727, 0), "Plant a cabbage seed and a potato seed in the Farming Guild allotments and a rosemary seed in the flower patch, with compost. Read the Prayer to Brassica to grow them instantly, then harvest the perfect cabbage, perfect potato and perfect rosemary. Keep two normal cabbages.", true, spade, cabbageSeed, potatoSeed, rosemarySeed, prayerToBrassica);
-		growCrops.addAlternateObjects(GUILD_NORTH_ALLOTMENT, GUILD_FLOWER_PATCH);
+		growCrops = growCropsStep(SOUTH_ALLOTMENT_POINT, GUILD_SOUTH_ALLOTMENT, GUILD_NORTH_ALLOTMENT, GUILD_FLOWER_PATCH);
+		var growInAllotments = growCropsStep(SOUTH_ALLOTMENT_POINT, GUILD_SOUTH_ALLOTMENT, GUILD_NORTH_ALLOTMENT);
+		var growInSouthAllotmentAndFlowerPatch = growCropsStep(SOUTH_ALLOTMENT_POINT, GUILD_SOUTH_ALLOTMENT, GUILD_FLOWER_PATCH);
+		var growInNorthAllotmentAndFlowerPatch = growCropsStep(NORTH_ALLOTMENT_POINT, GUILD_NORTH_ALLOTMENT, GUILD_FLOWER_PATCH);
+		var growInSouthAllotment = growCropsStep(SOUTH_ALLOTMENT_POINT, GUILD_SOUTH_ALLOTMENT);
+		var growInNorthAllotment = growCropsStep(NORTH_ALLOTMENT_POINT, GUILD_NORTH_ALLOTMENT);
+		var growInFlowerPatch = growCropsStep(FLOWER_PATCH_POINT, GUILD_FLOWER_PATCH);
+		growCrops.addSubSteps(growInAllotments, growInSouthAllotmentAndFlowerPatch, growInNorthAllotmentAndFlowerPatch, growInSouthAllotment, growInNorthAllotment, growInFlowerPatch);
 		cookStew = new ObjectStep(this, COOKING_POT, new WorldPoint(1293, 3722, 0), "Use the perfect cabbage on the cooking pot in Dennis's farmhouse.", perfectCabbage.highlighted(), perfectPotato, perfectRosemary);
 		cookStew.addIcon(ItemID.ANL_PERFECT_CABBAGE);
 		askWhoToDeliverTo = dennisStep("Ask Dishop Dennis who to deliver the stew to.");
@@ -295,7 +358,18 @@ public class ANewLeaf extends BasicQuestHelper
 		deliverStew.addStep(and(not(stewGivenToKonar), perfectStew), giveStewToKonar);
 		deliverStew.addStep(not(and(stewGivenToJane, stewGivenToSergeant, stewGivenToMary, stewGivenToKonar)), fillBowls);
 
-		stewTask = new ConditionalStep(this, growCrops);
+		// Each patch stays highlighted only while its crop is still needed
+		var needsRosemary = not(perfectRosemary);
+		var growCropsTask = new ConditionalStep(this, growCrops);
+		growCropsTask.addStep(and(needsRosemary, southAllotmentNeedsWork, northAllotmentNeedsWork), growCrops);
+		growCropsTask.addStep(and(needsRosemary, southAllotmentNeedsWork), growInSouthAllotmentAndFlowerPatch);
+		growCropsTask.addStep(and(needsRosemary, northAllotmentNeedsWork), growInNorthAllotmentAndFlowerPatch);
+		growCropsTask.addStep(and(southAllotmentNeedsWork, northAllotmentNeedsWork), growInAllotments);
+		growCropsTask.addStep(needsRosemary, growInFlowerPatch);
+		growCropsTask.addStep(southAllotmentNeedsWork, growInSouthAllotment);
+		growCropsTask.addStep(northAllotmentNeedsWork, growInNorthAllotment);
+
+		stewTask = new ConditionalStep(this, growCropsTask);
 		stewTask.addStep(stewNotAsked, askAboutStew);
 		stewTask.addStep(stewCooked, deliverStew);
 		stewTask.addStep(and(stewAsked, perfectCabbage, perfectPotato, perfectRosemary), cookStew);

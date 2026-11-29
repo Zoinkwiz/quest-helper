@@ -127,6 +127,7 @@ public class ANewLeaf extends BasicQuestHelper
 	ItemRequirement blessedCompost;
 	ItemRequirement sentiencePotion;
 	ItemRequirement sproutSpy;
+	ItemRequirement seedOfGrowth;
 
 	// Miscellaneous requirements
 	VarbitRequirement stewNotAsked;
@@ -225,6 +226,7 @@ public class ANewLeaf extends BasicQuestHelper
 		blessedCompost = new ItemRequirement("Blessed compost", ItemID.ANL_BLESSED_COMPOST);
 		sentiencePotion = new ItemRequirement("Brassican sentience potion", ItemID.ANL_CABBAGE_POTION);
 		sproutSpy = new ItemRequirement("Sprout spy", ItemID.ANL_SPROUT_SPY);
+		seedOfGrowth = new TeleportItemRequirement("Seed of growth", ItemID.ANL_SEED_OF_GROWTH);
 
 		stewNotAsked = new VarbitRequirement(VarbitID.ANL_STEW_STATE, 0);
 		stewAsked = new VarbitRequirement(VarbitID.ANL_STEW_STATE, 5);
@@ -406,6 +408,8 @@ public class ANewLeaf extends BasicQuestHelper
 		placeAlKharidSpy.addTeleport(alKharidTeleport);
 		reportSpies = dennisStep("Tell Dishop Dennis you have placed all the sprout spies. The seed of growth teleports you to the Farming Guild.");
 		reportSpies.addDialogSteps(DISCUSS_TASKS, TOPIC_SPIES);
+		reportSpies.addTeleport(seedOfGrowth);
+		reportSpies.addTeleport(farmingGuildTeleport);
 
 		startFight = dennisStep("Talk to Dishop Dennis to be teleported into the fight. Protect from Melee blocks all damage.", combatGear);
 		startFight.addDialogSteps("Is there anything else you need help with?", "I can do that. Let's get to it.");

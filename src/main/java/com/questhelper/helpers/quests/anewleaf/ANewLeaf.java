@@ -327,7 +327,7 @@ public class ANewLeaf extends BasicQuestHelper
 
 	public void setupSteps()
 	{
-		pickCabbage = new ObjectStep(this, ObjectID.CABBAGE, new WorldPoint(1747, 3555, 0), "Pick cabbages in the field south of Hosidius until you get a communication cabbage. Keep two normal cabbages for later.");
+		pickCabbage = new ObjectStep(this, ObjectID.CABBAGE, new WorldPoint(1747, 3555, 0), "Pick a cabbage in the field south of Hosidius to get a communication cabbage. Keep two normal cabbages for later.");
 		pickCabbage.addTeleport(xericsTalisman.named("Xeric's talisman (Xeric's Glade [2])"));
 		eatCabbage = new DetailedQuestStep(this, "Eat the communication cabbage.", communicationCabbage.highlighted());
 		eatCabbage.addDialogStep("Yes.");

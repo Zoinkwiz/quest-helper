@@ -71,11 +71,10 @@ import net.runelite.api.gameval.VarbitID;
  */
 public class ANewLeaf extends BasicQuestHelper
 {
-	// RuneLite has no ObjectID constants for the cooking pot or the Farming Guild patches yet
-	private static final int COOKING_POT = 63342;
-	private static final int GUILD_SOUTH_ALLOTMENT = 33693;
-	private static final int GUILD_NORTH_ALLOTMENT = 33694;
-	private static final int GUILD_FLOWER_PATCH = 33649;
+	private static final int COOKING_POT = ObjectID.ANL_FIREPLACE_COOKING_POT_MULTI;
+	private static final int GUILD_SOUTH_ALLOTMENT = ObjectID.FARMING_VEG_PATCH_13;
+	private static final int GUILD_NORTH_ALLOTMENT = ObjectID.FARMING_VEG_PATCH_12;
+	private static final int GUILD_FLOWER_PATCH = ObjectID.FARMING_FLOWER_PATCH_6;
 	private static final WorldPoint SOUTH_ALLOTMENT_POINT = new WorldPoint(1267, 3727, 0);
 	private static final WorldPoint NORTH_ALLOTMENT_POINT = new WorldPoint(1267, 3732, 0);
 	private static final WorldPoint FLOWER_PATCH_POINT = new WorldPoint(1260, 3725, 0);

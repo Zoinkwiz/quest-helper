@@ -143,6 +143,7 @@ public class ANewLeaf extends BasicQuestHelper
 	Requirement needsMoreStew;
 	Requirement southAllotmentNeedsWork;
 	Requirement northAllotmentNeedsWork;
+	VarbitRequirement toldToGetCabbage;
 	VarbitRequirement toldToGetBook;
 	VarbitRequirement faladorSpyPlaced;
 	VarbitRequirement hosidiusSpyPlaced;
@@ -251,6 +252,7 @@ public class ANewLeaf extends BasicQuestHelper
 		};
 		southAllotmentNeedsWork = allotmentNeedsWorkRequirement(VarbitID.FARMING_TRANSMIT_D, VarbitID.FARMING_TRANSMIT_C);
 		northAllotmentNeedsWork = allotmentNeedsWorkRequirement(VarbitID.FARMING_TRANSMIT_C, VarbitID.FARMING_TRANSMIT_D);
+		toldToGetCabbage = new VarbitRequirement(VarbitID.ANL_TOLD_TO_GET_CABBAGE, 1);
 		toldToGetBook = new VarbitRequirement(VarbitID.ANL_TOLD_TO_GET_BOOK, 1);
 
 		faladorSpyPlaced = new VarbitRequirement(VarbitID.ANL_SPY_1_PLACED, 1);
@@ -443,9 +445,11 @@ public class ANewLeaf extends BasicQuestHelper
 
 		var cAskAboutPotion = new ConditionalStep(this, askAboutPotion);
 		cAskAboutPotion.addStep(not(stewDone), stewTask);
+		cAskAboutPotion.addStep(toldToGetCabbage, bringDennisCabbage);
 		steps.put(15, cAskAboutPotion);
 
-		var cGetBook = new ConditionalStep(this, bringDennisCabbage);
+		// Dennis takes the cabbage as the quest reaches 20
+		var cGetBook = new ConditionalStep(this, askAboutPotion);
 		cGetBook.addStep(not(stewDone), stewTask);
 		cGetBook.addStep(toldToGetBook, getBookFromAllanna);
 		steps.put(20, cGetBook);

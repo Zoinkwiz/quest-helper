@@ -26,12 +26,14 @@ package com.questhelper.helpers.quests.anewleaf;
 
 import com.questhelper.bank.banktab.BankSlotIcons;
 import com.questhelper.collections.ItemCollections;
+import com.questhelper.collections.TeleportCollections;
 import com.questhelper.panel.PanelDetails;
 import com.questhelper.questhelpers.BasicQuestHelper;
 import com.questhelper.questinfo.QuestHelperQuest;
 import com.questhelper.requirements.Requirement;
 import com.questhelper.requirements.SimpleRequirement;
 import com.questhelper.requirements.item.ItemRequirement;
+import com.questhelper.requirements.item.TeleportItemRequirement;
 import com.questhelper.requirements.npc.NpcRequirement;
 import com.questhelper.requirements.player.CombatLevelRequirement;
 import com.questhelper.requirements.player.SkillRequirement;
@@ -98,6 +100,13 @@ public class ANewLeaf extends BasicQuestHelper
 	ItemRequirement seedDibber;
 	ItemRequirement combatGear;
 	ItemRequirement food;
+	ItemRequirement xericsTalisman;
+	ItemRequirement farmingGuildTeleport;
+	ItemRequirement karuulmTeleport;
+	ItemRequirement faladorTeleport;
+	ItemRequirement gnomeStrongholdTeleport;
+	ItemRequirement ectophial;
+	ItemRequirement alKharidTeleport;
 
 	// Mid-quest item requirements
 	ItemRequirement communicationCabbage;
@@ -185,6 +194,17 @@ public class ANewLeaf extends BasicQuestHelper
 		combatGear.setDisplayItemId(BankSlotIcons.getCombatGear());
 		food = new ItemRequirement("Food", ItemCollections.GOOD_EATING_FOOD, -1);
 
+		xericsTalisman = new TeleportItemRequirement("Xeric's talisman", ItemID.XERIC_TALISMAN);
+		farmingGuildTeleport = new TeleportItemRequirement("Skills necklace (Farming Guild [6]) or fairy ring CIR", ItemCollections.SKILLS_NECKLACES);
+		farmingGuildTeleport.addAlternates(ItemCollections.FAIRY_STAFF);
+		karuulmTeleport = new TeleportItemRequirement("Rada's blessing 3 or 4 (Mount Karuulm)", ItemID.ZEAH_BLESSING_HARD);
+		karuulmTeleport.addAlternates(ItemID.ZEAH_BLESSING_ELITE);
+		faladorTeleport = TeleportCollections.FALADOR_TELEPORT.getItemRequirement();
+		gnomeStrongholdTeleport = new TeleportItemRequirement("Royal seed pod or spirit tree (Gnome Stronghold [2])", ItemID.MM2_ROYAL_SEED_POD);
+		ectophial = new TeleportItemRequirement("Ectophial", ItemID.ECTOPHIAL);
+		alKharidTeleport = new TeleportItemRequirement("Amulet of glory (Al Kharid [4]) or Ring of dueling (Emir's Arena [1])", ItemCollections.AMULET_OF_GLORIES);
+		alKharidTeleport.addAlternates(ItemCollections.RING_OF_DUELINGS);
+
 		communicationCabbage = new ItemRequirement("Communication cabbage", ItemID.ANL_COMMUNICATION_CABBAGE);
 		cabbageSeed = new ItemRequirement("Cabbage seed", ItemID.CABBAGE_SEED, 3);
 		potatoSeed = new ItemRequirement("Potato seed", ItemID.POTATO_SEED, 3);
@@ -240,10 +260,12 @@ public class ANewLeaf extends BasicQuestHelper
 	public void setupSteps()
 	{
 		pickCabbage = new ObjectStep(this, ObjectID.CABBAGE, new WorldPoint(1747, 3555, 0), "Pick cabbages in the field south of Hosidius until you get a communication cabbage. Keep two normal cabbages for later.");
+		pickCabbage.addTeleport(xericsTalisman.named("Xeric's talisman (Xeric's Glade [2])"));
 		eatCabbage = new DetailedQuestStep(this, "Eat the communication cabbage.", communicationCabbage.highlighted());
 		eatCabbage.addDialogStep("Yes.");
 		talkToDennis = dennisStep("Talk to Dishop Dennis in the farmhouse south-east of the Farming Guild.");
 		talkToDennis.addDialogStep("How can I help the Church of Brassica?");
+		talkToDennis.addTeleport(farmingGuildTeleport);
 
 		askAboutStew = dennisStep("Ask Dishop Dennis about making and distributing stew.");
 		askAboutStew.addDialogSteps(DISCUSS_TASKS, TOPIC_STEW);
@@ -260,6 +282,7 @@ public class ANewLeaf extends BasicQuestHelper
 		giveStewToSergeant = new NpcStep(this, NpcID.FARMING_GUILD_GUARD_2_ALT, new WorldPoint(1250, 3716, 0), "Give stew to a Sergeant outside the entrance of the Farming Guild.", true, perfectStew);
 		giveStewToMary = new NpcStep(this, NpcID.GA_MARY_1OP, new WorldPoint(1240, 3678, 0), "Give stew to Mary in the farmhouse south of the Farming Guild.", perfectStew);
 		giveStewToKonar = new NpcStep(this, NpcID.SLAYER_MASTER_8, new WorldPoint(1308, 3786, 0), "Give stew to Konar quo Maten on top of Mount Karuulm.", perfectStew);
+		giveStewToKonar.addTeleport(karuulmTeleport);
 		reportStew = dennisStep("Tell Dishop Dennis you have delivered the stew.");
 		reportStew.addDialogSteps(DISCUSS_TASKS, TOPIC_STEW);
 
@@ -294,14 +317,19 @@ public class ANewLeaf extends BasicQuestHelper
 
 		placeFaladorSpy = new ObjectStep(this, ObjectID.RANGE, new WorldPoint(2967, 3331, 0), "Use a sprout spy on the range in the White Knights' Castle in Falador.", sproutSpy.highlighted());
 		placeFaladorSpy.addIcon(ItemID.ANL_SPROUT_SPY);
+		placeFaladorSpy.addTeleport(faladorTeleport);
 		placeHosidiusSpy = new ObjectStep(this, ObjectID.IZNOT_CLAY_RANGE, new WorldPoint(1648, 3627, 0), "Use a sprout spy on the clay oven in the Hosidius mess hall.", sproutSpy.highlighted());
 		placeHosidiusSpy.addIcon(ItemID.ANL_SPROUT_SPY);
+		placeHosidiusSpy.addTeleport(xericsTalisman.named("Xeric's talisman (Xeric's Heart [4])"));
 		placeGnomeSpy = new ObjectStep(this, ObjectID.ALUFT_GNOME_COOKER, new WorldPoint(2447, 3510, 1), "Use a sprout spy on the gnome cooker upstairs in the Gnome Restaurant area of the Tree Gnome Stronghold.", sproutSpy.highlighted());
 		placeGnomeSpy.addIcon(ItemID.ANL_SPROUT_SPY);
+		placeGnomeSpy.addTeleport(gnomeStrongholdTeleport);
 		placePhasmatysSpy = new ObjectStep(this, ObjectID.AHOY_RANGE, new WorldPoint(3676, 3467, 0), "Use a sprout spy on the cooking range in Sarah's house in Port Phasmatys.", sproutSpy.highlighted());
 		placePhasmatysSpy.addIcon(ItemID.ANL_SPROUT_SPY);
+		placePhasmatysSpy.addTeleport(ectophial);
 		placeAlKharidSpy = new ObjectStep(this, ObjectID.RANGE, new WorldPoint(3271, 3180, 0), "Use a sprout spy on the range in the kebab shop north of Al Kharid bank.", sproutSpy.highlighted());
 		placeAlKharidSpy.addIcon(ItemID.ANL_SPROUT_SPY);
+		placeAlKharidSpy.addTeleport(alKharidTeleport);
 		reportSpies = dennisStep("Tell Dishop Dennis you have placed all the sprout spies. The seed of growth teleports you to the Farming Guild.");
 		reportSpies.addDialogSteps(DISCUSS_TASKS, TOPIC_SPIES);
 
@@ -405,7 +433,14 @@ public class ANewLeaf extends BasicQuestHelper
 			rake,
 			seedDibber,
 			combatGear,
-			food
+			food,
+			xericsTalisman,
+			farmingGuildTeleport,
+			karuulmTeleport,
+			faladorTeleport,
+			gnomeStrongholdTeleport,
+			ectophial,
+			alKharidTeleport
 		);
 	}
 
@@ -472,6 +507,9 @@ public class ANewLeaf extends BasicQuestHelper
 			pickCabbage,
 			eatCabbage,
 			talkToDennis
+		), List.of(), List.of(
+			xericsTalisman,
+			farmingGuildTeleport
 		)));
 
 		sections.add(new PanelDetails("The stew", List.of(
@@ -490,7 +528,8 @@ public class ANewLeaf extends BasicQuestHelper
 			bowls
 		), List.of(
 			rake,
-			seedDibber
+			seedDibber,
+			karuulmTeleport
 		)));
 
 		sections.add(new PanelDetails("The potion", List.of(
@@ -515,6 +554,12 @@ public class ANewLeaf extends BasicQuestHelper
 			placePhasmatysSpy,
 			placeAlKharidSpy,
 			reportSpies
+		), List.of(), List.of(
+			faladorTeleport,
+			xericsTalisman,
+			gnomeStrongholdTeleport,
+			ectophial,
+			alKharidTeleport
 		)));
 
 		sections.add(new PanelDetails("The fight", List.of(

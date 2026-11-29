@@ -40,6 +40,7 @@ import com.questhelper.requirements.player.SkillRequirement;
 import com.questhelper.requirements.quest.QuestRequirement;
 import static com.questhelper.requirements.util.LogicHelper.and;
 import static com.questhelper.requirements.util.LogicHelper.not;
+import static com.questhelper.requirements.util.LogicHelper.or;
 import com.questhelper.requirements.var.VarbitRequirement;
 import com.questhelper.rewards.ExperienceReward;
 import com.questhelper.rewards.ItemReward;
@@ -148,7 +149,7 @@ public class ANewLeaf extends BasicQuestHelper
 	VarbitRequirement gnomeSpyPlaced;
 	VarbitRequirement phasmatysSpyPlaced;
 	VarbitRequirement alKharidSpyPlaced;
-	NpcRequirement inFight;
+	Requirement inFight;
 
 	// Steps
 	ObjectStep pickCabbage;
@@ -258,7 +259,13 @@ public class ANewLeaf extends BasicQuestHelper
 		phasmatysSpyPlaced = new VarbitRequirement(VarbitID.ANL_SPY_4_PLACED, 1);
 		alKharidSpyPlaced = new VarbitRequirement(VarbitID.ANL_SPY_5_PLACED, 1);
 
-		inFight = new NpcRequirement(NpcID.ANL_GARDENER_OF_ARMADYL);
+		inFight = or(
+			new NpcRequirement(NpcID.ANL_GARDENER_OF_ARMADYL),
+			new NpcRequirement(NpcID.ANL_BANDIT_CACTUS_CULTIVATOR),
+			new NpcRequirement(NpcID.ANL_FERMENTER_OF_CHAOS),
+			new NpcRequirement(NpcID.ANL_SIR_LOIN),
+			new NpcRequirement(NpcID.ANL_GOBLIN_MEAT_TENDERISER)
+		);
 	}
 
 	private NpcStep dennisStep(String text, Requirement... requirements)

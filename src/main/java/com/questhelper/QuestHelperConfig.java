@@ -258,6 +258,16 @@ public interface QuestHelperConfig extends Config
 	}
 
 	@ConfigItem(
+		keyName = "hideRecommendedItems",
+		name = "Hide recommended items",
+		description = "Hides recommended items in the sidebar, the quest bank tab and the overlay"
+	)
+	default boolean hideRecommendedItems()
+	{
+		return false;
+	}
+
+	@ConfigItem(
 		keyName = "showOverlayPanel",
 		name = "Display overlay on screen",
 		description = "Chose whether the overlay should be displayed on screen"

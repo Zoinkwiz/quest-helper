@@ -415,7 +415,10 @@ public class QuestOverviewPanel extends JPanel
 		questItemRequirementsPanel.setRequirements(quest.getItemRequirements());
 
 		/* Recommended items */
-		questItemRecommendedPanel.setRequirements(quest.getItemRecommended());
+		if (!questHelperPlugin.getConfig().hideRecommendedItems())
+		{
+			questItemRecommendedPanel.setRequirements(quest.getItemRecommended());
+		}
 
 		/* Combat requirements */
 		updateCombatRequirementsPanels(quest.getCombatRequirements());

@@ -399,13 +399,19 @@ public class BetweenARock extends BasicQuestHelper
 		talkToDondakanForEnd.addDialogStep("Ready as I'll ever be.");
 		talkToDondakanWithHelmet.addSubSteps(enterDwarfCaveWithHelmet, enterDwarfCave2WithHelmet, talkToFerrymanWithHelmet, talkToDondakanForEnd);
 
-		mine6GoldOre = new DetailedQuestStep(this, "Mine 6 gold ores. If you want the Avatar to be level 75 vs 125, get 15. " +
-				"Keep these in your inventory for the boss fight. Do not remove your gold helmet.", pickaxe, goldHelmetEquipped);
+		ObjectStep mineGoldRocks = new ObjectStep(this, ObjectID.GOLDROCK1, "Mine 6 gold ores and keep them in your inventory. " +
+			"Mining 15 instead lowers the Avatar from level 125 to 75. You have about 8 minutes for mining and the fight. " +
+			"Removing the gold helmet teleports you out, so only do that to escape.", pickaxe, goldHelmetEquipped);
+		mineGoldRocks.addAlternateObjects(ObjectID.GOLDROCK2);
+		mine6GoldOre = mineGoldRocks;
 
 		talkToSecondFlame = new ObjectStep(this, ObjectID.DWARF_FIREWALL_CENTRE_STRAIGHT, new WorldPoint(2373, 4956, 0),
-			"TALK to the central wall of flame.", goldHelmetEquipped);
+			"Jump through the walls of flame towards the centre. When the flames get too hot, TALK to the central wall of flame. " +
+			"The Avatar attacks you while you talk.",
+			goldHelmetEquipped);
 		killAvatar = new NpcStep(this, NpcID.DWARF_ROCK_AVATAR_MAGE, new WorldPoint(2375, 4953, 0), "Kill the " +
-			"avatar. Make sure to keep the gold ores in your inventory.", goldHelmetEquipped);
+			"Avatar. Its form (mage, ranger or warrior) is partly random, so pray against the style it uses. " +
+			"Keep the gold ores in your inventory, and remove the gold helmet to escape if you're about to die.", goldHelmetEquipped);
 		killAvatar.addAlternateNpcs(NpcID.DWARF_ROCK_AVATAR_MAGE_GREEN, NpcID.DWARF_ROCK_AVATAR_MAGE_YELLOW,
 			NpcID.DWARF_ROCK_AVATAR_ARCHER, NpcID.DWARF_ROCK_AVATAR_ARCHER_GREEN, NpcID.DWARF_ROCK_AVATAR_ARCHER_YELLOW,
 			NpcID.DWARF_ROCK_AVATAR_WARRIOR, NpcID.DWARF_ROCK_AVATAR_WARRIOR_GREEN, NpcID.DWARF_ROCK_AVATAR_WARRIOR_YELLOW);

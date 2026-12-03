@@ -304,7 +304,7 @@ public class TheSlugMenace extends BasicQuestHelper
 	{
 		talkToTiffy = new NpcStep(this, NpcID.RD_TELEPORTER_GUY, new WorldPoint(2996, 3373, 0), "Talk to Sir Tiffy Cashien in Falador Park.", commorb);
 		talkToTiffy.addDialogStep("Do you have any jobs for me yet?");
-		talkToNiall = new NpcStep(this, NpcID.SLUG2_ONIALL_STAGE1, new WorldPoint(2739, 3311, 0), "Talk to Col. O'Niall on the pier in Witchaven, east of Ardougne.");
+		talkToNiall = new NpcStep(this, NpcID.SLUG2_ONIALL_STAGE1, new WorldPoint(2740, 3310, 0), "Talk to Col. O'Niall on the pier in Witchaven, east of Ardougne.");
 		talkToNiall.addDialogStep("Who are the important people in Witchaven?");
 		talkToNiall.addDialogStep("Nothing at the moment thanks.");
 
@@ -320,7 +320,7 @@ public class TheSlugMenace extends BasicQuestHelper
 		talkToHolgart = new NpcStep(this, NpcID.HOLGARTLANDTRAVEL, new WorldPoint(2721, 3304, 0), "Talk to Holgart north of Witchaven.");
 		talkToHolgart.addDialogStep("Nothing at the moment thanks.");
 
-		talkToNiall2 = new NpcStep(this, NpcID.SLUG2_ONIALL_STAGE1, new WorldPoint(2739, 3311, 0), "Return to Col. O'Niall on the pier in Witchaven.");
+		talkToNiall2 = new NpcStep(this, NpcID.SLUG2_ONIALL_STAGE1, new WorldPoint(2740, 3310, 0), "Return to Col. O'Niall on the pier in Witchaven.");
 		enterDungeon = new ObjectStep(this, ObjectID.SLUG2_RUIN_ENTRANCE, new WorldPoint(2696, 3283, 0), "Enter the old ruin entrance west of Witchaven.");
 		enterDungeon.addDialogStep("That's enough for now.");
 
@@ -332,12 +332,12 @@ public class TheSlugMenace extends BasicQuestHelper
 		talkToJorral = new NpcStep(this, NpcID.MAKINGHISTORY_JORRAL, new WorldPoint(2436, 3347, 0), "Talk to Jorral north of West Ardougne.", Collections.singletonList(doorTranscript),
 			Collections.singletonList(necklaceOfPassage));
 		talkToJorral.addDialogStep("Translations");
-		talkToNiall3 = new NpcStep(this, NpcID.SLUG2_ONIALL_STAGE1, new WorldPoint(2739, 3311, 0), "Return to Col. O'Niall on the pier in Witchaven.");
+		talkToNiall3 = new NpcStep(this, NpcID.SLUG2_ONIALL_STAGE1, new WorldPoint(2740, 3310, 0), "Return to Col. O'Niall on the pier in Witchaven.");
 		talkToMaledict2 = new NpcStep(this, NpcID.SLUG2_MALEDICT_STAGE1, new WorldPoint(2724, 3283, 0), "Talk to Brother Maledict in the church.");
 		talkToMaledict3 = new NpcStep(this, NpcID.SLUG2_MALEDICT_STAGE2, new WorldPoint(2724, 3283, 0), "Talk to Brother Maledict in the church.");
 		searchMayorsDesk = new ObjectStep(this, ObjectID.SLUG2_MAYORS_DESK, new WorldPoint(2709, 3294, 0), "Search the study desk in the Mayor's house for a page.");
 		talkToLovecraft = new NpcStep(this, NpcID.SLUG2_LOVECRAFT, new WorldPoint(2734, 3291, 0), "Talk to Ezekial Lovecraft in the fishing shop in east Witchaven for a page.");
-		talkToNiall4 = new NpcStep(this, NpcID.SLUG2_ONIALL_STAGE2, new WorldPoint(2739, 3311, 0), "Talk to Col. O'Niall on the pier in Witchaven for a page.");
+		talkToNiall4 = new NpcStep(this, NpcID.SLUG2_ONIALL_STAGE2, new WorldPoint(2740, 3310, 0), "Talk to Col. O'Niall on the pier in Witchaven for a page.");
 		useSwampPasteOnFragments = new DetailedQuestStep(this, "Use some swamp paste on one of the page fragments.", swampPaste, pageFragment1, pageFragment2, pageFragment3);
 		talkToJeb = new NpcStep(this, NpcID.SLUG2_JEB_STAGE2, new WorldPoint(2721, 3304, 0), "Talk to Jeb north of Witchaven to travel to the Fishing Platform.", deadSeaSlug);
 		talkToBailey = new NpcStep(this, NpcID.BAILEY, new WorldPoint(2764, 3275, 0), "Talk to Bailey on the Fishing Platform.", deadSeaSlug);

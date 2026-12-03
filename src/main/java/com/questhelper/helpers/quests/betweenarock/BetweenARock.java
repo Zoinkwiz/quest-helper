@@ -335,7 +335,12 @@ public class BetweenARock extends BasicQuestHelper
 		useGoldBarOnDondakan = new NpcStep(this, NpcID.DWARFROCK_DONDAKAN, new WorldPoint(2822, 10167, 0), "Use a gold bar on Dondakan.", goldBarHighlight);
 		useGoldBarOnDondakan.addIcon(ItemID.GOLD_BAR);
 
-		makeGoldCannonball = new DetailedQuestStep(this, "Use a gold bar on a furnace to make a gold cannonball.", goldBar, cannonMould);
+		ObjectStep useGoldBarOnFurnace = new ObjectStep(this, ObjectID.FAI_FALADOR_FURNACE, "Use a gold bar on a furnace to make a gold cannonball.",
+			goldBarHighlight, cannonMould);
+		useGoldBarOnFurnace.addAlternateObjects(ObjectID.DWARF_KELDAGRIM_FURNACE, ObjectID.DWARF_KELDAGRIM_FURNACE2);
+		useGoldBarOnFurnace.addIcon(ItemID.GOLD_BAR);
+		useGoldBarOnFurnace.addDialogStep("Yes.");
+		makeGoldCannonball = useGoldBarOnFurnace;
 
 		enterDwarfCaveWithCannonball = new ObjectStep(this, ObjectID.TROLLROMANCE_STRONGHOLD_EXIT_TUNNEL, new WorldPoint(2732, 3713, 0), "Return to Dondakan with the book and the gold cannonball.", ferryCoins, goldCannonball, dwarvenLore);
 		enterDwarfCave2WithCannonball = new ObjectStep(this, ObjectID.DWARF_CAVEWALL_TUNNEL, new WorldPoint(2781, 10161, 0), "Return to Dondakan with the book and the gold cannonball.", ferryCoins, goldCannonball, dwarvenLore);
@@ -362,7 +367,8 @@ public class BetweenARock extends BasicQuestHelper
 		talkToEngineerAgain = new NpcStep(this, NpcID.DWARFROCK_ENGINEER1, new WorldPoint(2870, 10199, 0), "Talk to the Dwarven Engineer in west Keldagrim.", schematic, baseSchematic);
 		talkToEngineerAgain.addSubSteps(travelBackWithFerrymanAgain, talkToBoatmanAgain, travelToKeldagrimAgain);
 
-		useGoldBarOnAnvil = new ObjectStep(this, ObjectID.DWARF_KELDAGRIM_ANVIL, new WorldPoint(2869, 10202, 0), "Use 3 gold bars on an anvil to make a gold helmet.", goldBars3, hammer);
+		useGoldBarOnAnvil = new ObjectStep(this, ObjectID.DWARF_KELDAGRIM_ANVIL, new WorldPoint(2869, 10202, 0), "Use 3 gold bars on an anvil to make a gold helmet.", goldBars3.highlighted(), hammer);
+		useGoldBarOnAnvil.addIcon(ItemID.GOLD_BAR);
 		useGoldBarOnAnvil.addDialogStep("Golden helmet."); // For accounts which have already completed the Legend's Quest.
 		useGoldBarOnAnvil.addDialogStep("Yes."); // For accounts which haven't completed the Legend's Quest yet.
 

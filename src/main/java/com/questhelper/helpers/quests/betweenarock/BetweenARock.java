@@ -58,7 +58,7 @@ import java.util.*;
 public class BetweenARock extends BasicQuestHelper
 {
 	//Items Required
-	ItemRequirement coins5, pickaxe, page1, page2, page3, pages, dwarvenLore, dwarvenLoreHighlight, goldBar, goldBarHighlight, goldCannonball, cannonMould, goldCannonballHighlight, schematic,
+	ItemRequirement ferryCoins, pickaxe, page1, page2, page3, pages, dwarvenLore, dwarvenLoreHighlight, goldBar, goldBarHighlight, goldCannonball, cannonMould, goldCannonballHighlight, schematic,
 		baseSchematic, schematicEngineer, khorvakSchematic, goldHelmet, hammer, goldBars3, schematicHighlight, solvedSchematic, combatGear,
 		goldOre6, goldBars4, coins1000, goldHelmetEquipped, food;
 
@@ -176,7 +176,8 @@ public class BetweenARock extends BasicQuestHelper
 	{
 		pickaxe = new ItemRequirement("Any pickaxe", ItemCollections.PICKAXES).isNotConsumed();
 		hammer = new ItemRequirement("Hammer", ItemCollections.HAMMER).isNotConsumed();
-		coins5 = new ItemRequirement("Coins", ItemCollections.COINS, 5);
+		ferryCoins = new ItemRequirement("Coins for the ferry", ItemCollections.COINS, 20);
+		ferryCoins.setTooltip("The ferry costs 2 coins per trip, and an ammo mould costs 5 if you don't have one");
 		page1 = new ItemRequirement("Book page 1", ItemID.DWARF_ROCK_PAGE1);
 		page2 = new ItemRequirement("Book page 2", ItemID.DWARF_ROCK_PAGE2);
 		page3 = new ItemRequirement("Book page 3", ItemID.DWARF_ROCK_PAGE3);
@@ -269,9 +270,9 @@ public class BetweenARock extends BasicQuestHelper
 
 	public void setupSteps()
 	{
-		enterDwarfCave = new ObjectStep(this, ObjectID.TROLLROMANCE_STRONGHOLD_EXIT_TUNNEL, new WorldPoint(2732, 3713, 0), "Travel to the Keldagrim south mines and talk to Dondakan there.", coins5);
-		enterDwarfCave2 = new ObjectStep(this, ObjectID.DWARF_CAVEWALL_TUNNEL, new WorldPoint(2781, 10161, 0), "Travel to the Keldagrim south mines and talk to Dondakan there.", coins5);
-		talkToFerryman = new NpcStep(this, NpcID.DWARFROCK_FERRYMAN1, new WorldPoint(2829, 10129, 0), "Pay the Dwarven Ferryman 2 coins to travel across the water.", coins5);
+		enterDwarfCave = new ObjectStep(this, ObjectID.TROLLROMANCE_STRONGHOLD_EXIT_TUNNEL, new WorldPoint(2732, 3713, 0), "Travel to the Keldagrim south mines and talk to Dondakan there.", ferryCoins);
+		enterDwarfCave2 = new ObjectStep(this, ObjectID.DWARF_CAVEWALL_TUNNEL, new WorldPoint(2781, 10161, 0), "Travel to the Keldagrim south mines and talk to Dondakan there.", ferryCoins);
+		talkToFerryman = new NpcStep(this, NpcID.DWARFROCK_FERRYMAN1, new WorldPoint(2829, 10129, 0), "Pay the Dwarven Ferryman 2 coins to travel across the water.", ferryCoins);
 		talkToFerryman.addDialogStep("Yes please.");
 		talkToDondakan = new NpcStep(this, NpcID.DWARFROCK_DONDAKAN, new WorldPoint(2822, 10167, 0), "Talk to Dondakan in the north of the mine.");
 		talkToDondakan.addDialogStep("Why are you firing a cannon at a wall?");
@@ -323,9 +324,9 @@ public class BetweenARock extends BasicQuestHelper
 
 		readEntireBook = new DetailedQuestStep(this, "Read the entire dwarven lore book.", dwarvenLoreHighlight);
 
-		enterDwarfCaveWithBook = new ObjectStep(this, ObjectID.TROLLROMANCE_STRONGHOLD_EXIT_TUNNEL, new WorldPoint(2732, 3713, 0), "Return to Dondakan with the book and a gold bar.", coins5, goldBar, dwarvenLore);
-		enterDwarfCave2WithBook = new ObjectStep(this, ObjectID.DWARF_CAVEWALL_TUNNEL, new WorldPoint(2781, 10161, 0), "Return to Dondakan with the book and a gold bar.", coins5, goldBar, dwarvenLore);
-		talkToFerrymanWithBook = new NpcStep(this, NpcID.DWARFROCK_FERRYMAN1, new WorldPoint(2829, 10129, 0), "Return to Dondakan with the book and a gold bar.", coins5, goldBar, dwarvenLore);
+		enterDwarfCaveWithBook = new ObjectStep(this, ObjectID.TROLLROMANCE_STRONGHOLD_EXIT_TUNNEL, new WorldPoint(2732, 3713, 0), "Return to Dondakan with the book and a gold bar.", ferryCoins, goldBar, dwarvenLore);
+		enterDwarfCave2WithBook = new ObjectStep(this, ObjectID.DWARF_CAVEWALL_TUNNEL, new WorldPoint(2781, 10161, 0), "Return to Dondakan with the book and a gold bar.", ferryCoins, goldBar, dwarvenLore);
+		talkToFerrymanWithBook = new NpcStep(this, NpcID.DWARFROCK_FERRYMAN1, new WorldPoint(2829, 10129, 0), "Return to Dondakan with the book and a gold bar.", ferryCoins, goldBar, dwarvenLore);
 		talkToFerrymanWithBook.addDialogStep("Yes please.");
 		talkToDondakanWithBook = new NpcStep(this, NpcID.DWARFROCK_DONDAKAN, new WorldPoint(2822, 10167, 0), "Return to Dondakan with the book and a gold bar.", goldBar, dwarvenLore);
 		talkToDondakanWithBook.addSubSteps(enterDwarfCaveWithBook, enterDwarfCave2WithBook, talkToFerrymanWithBook);
@@ -336,9 +337,9 @@ public class BetweenARock extends BasicQuestHelper
 
 		makeGoldCannonball = new DetailedQuestStep(this, "Use a gold bar on a furnace to make a gold cannonball.", goldBar, cannonMould);
 
-		enterDwarfCaveWithCannonball = new ObjectStep(this, ObjectID.TROLLROMANCE_STRONGHOLD_EXIT_TUNNEL, new WorldPoint(2732, 3713, 0), "Return to Dondakan with the book and the gold cannonball.", coins5, goldCannonball, dwarvenLore);
-		enterDwarfCave2WithCannonball = new ObjectStep(this, ObjectID.DWARF_CAVEWALL_TUNNEL, new WorldPoint(2781, 10161, 0), "Return to Dondakan with the book and the gold cannonball.", coins5, goldCannonball, dwarvenLore);
-		talkToFerrymanWithCannonball = new NpcStep(this, NpcID.DWARFROCK_FERRYMAN1, new WorldPoint(2829, 10129, 0), "Return to Dondakan with the book and the gold cannonball.", coins5, goldCannonball, dwarvenLore);
+		enterDwarfCaveWithCannonball = new ObjectStep(this, ObjectID.TROLLROMANCE_STRONGHOLD_EXIT_TUNNEL, new WorldPoint(2732, 3713, 0), "Return to Dondakan with the book and the gold cannonball.", ferryCoins, goldCannonball, dwarvenLore);
+		enterDwarfCave2WithCannonball = new ObjectStep(this, ObjectID.DWARF_CAVEWALL_TUNNEL, new WorldPoint(2781, 10161, 0), "Return to Dondakan with the book and the gold cannonball.", ferryCoins, goldCannonball, dwarvenLore);
+		talkToFerrymanWithCannonball = new NpcStep(this, NpcID.DWARFROCK_FERRYMAN1, new WorldPoint(2829, 10129, 0), "Return to Dondakan with the book and the gold cannonball.", ferryCoins, goldCannonball, dwarvenLore);
 		talkToFerrymanWithCannonball.addDialogStep("Yes please.");
 
 		useGoldCannonballOnDondakan = new NpcStep(this, NpcID.DWARFROCK_DONDAKAN, new WorldPoint(2822, 10167, 0), "Use a gold cannon ball on Dondakan.", goldCannonballHighlight);
@@ -374,21 +375,21 @@ public class BetweenARock extends BasicQuestHelper
 		assembleSchematic = new PuzzleWrapperStep(this, new PuzzleStep(this, schematicHighlight), "Assemble the schematics.");
 
 		enterDwarfCaveWithHelmet = new ObjectStep(this, ObjectID.TROLLROMANCE_STRONGHOLD_EXIT_TUNNEL, new WorldPoint(2732, 3713, 0),
-			"Prepare for a fight, then return to Dondakan.", coins5, goldHelmetEquipped, solvedSchematic, pickaxe,
+			"Prepare for a fight, then return to Dondakan.", ferryCoins, goldHelmetEquipped, solvedSchematic, pickaxe,
 			combatGear, food);
 		enterDwarfCave2WithHelmet = new ObjectStep(this, ObjectID.DWARF_CAVEWALL_TUNNEL, new WorldPoint(2781, 10161, 0),
-			"Prepare for a fight, then return to Dondakan.", coins5, goldHelmetEquipped, solvedSchematic, pickaxe,
+			"Prepare for a fight, then return to Dondakan.", ferryCoins, goldHelmetEquipped, solvedSchematic, pickaxe,
 			combatGear, food);
 		talkToFerrymanWithHelmet = new NpcStep(this, NpcID.DWARFROCK_FERRYMAN1, new WorldPoint(2829, 10129, 0),
-			"Prepare for a fight, then return to Dondakan.", coins5, goldHelmetEquipped, solvedSchematic, pickaxe,
+			"Prepare for a fight, then return to Dondakan.", ferryCoins, goldHelmetEquipped, solvedSchematic, pickaxe,
 			combatGear, food);
 		talkToFerrymanWithHelmet.addDialogStep("Yes please.");
 		talkToDondakanWithHelmet = new NpcStep(this, NpcID.DWARFROCK_DONDAKAN, new WorldPoint(2822, 10167, 0),
-			"Prepare for a fight, then return to Dondakan.", coins5, goldHelmetEquipped, solvedSchematic, pickaxe,
+			"Prepare for a fight, then return to Dondakan.", ferryCoins, goldHelmetEquipped, solvedSchematic, pickaxe,
 			combatGear, food);
 		talkToDondakanWithHelmet.addDialogStep("You may fire when ready!");
 		talkToDondakanForEnd = new NpcStep(this, NpcID.DWARFROCK_DONDAKAN, new WorldPoint(2822, 10167, 0),
-			"Prepare for a fight, then return to Dondakan.", coins5, goldHelmetEquipped, pickaxe, combatGear, food);
+			"Prepare for a fight, then return to Dondakan.", ferryCoins, goldHelmetEquipped, pickaxe, combatGear, food);
 		talkToDondakanForEnd.addDialogStep("Ready as I'll ever be.");
 		talkToDondakanWithHelmet.addSubSteps(enterDwarfCaveWithHelmet, enterDwarfCave2WithHelmet, talkToFerrymanWithHelmet, talkToDondakanForEnd);
 
@@ -469,19 +470,19 @@ public class BetweenARock extends BasicQuestHelper
 	{
 		List<PanelDetails> allSteps = new ArrayList<>();
 		allSteps.add(new PanelDetails("Starting off",
-			Collections.singletonList(talkToDondakan)));
+			Collections.singletonList(talkToDondakan), ferryCoins));
 		allSteps.add(new PanelDetails("Research",
 			Arrays.asList(talkToEngineer, buyAmmoMould, talkToRolad, enterDwarvenMine, searchCart, killScorpion, mineRock,
-				returnToRolad, readEntireBook), Arrays.asList(coins5, pickaxe), List.of(faladorTeleport)));
+				returnToRolad, readEntireBook), Arrays.asList(ferryCoins, pickaxe), List.of(faladorTeleport)));
 		allSteps.add(new PanelDetails("Experiment",
 			Arrays.asList(talkToDondakanWithBook, useGoldBarOnDondakan, makeGoldCannonball, useGoldCannonballOnDondakan),
-			cannonMould, goldBar));
+			cannonMould, goldBar, ferryCoins));
 		allSteps.add(new PanelDetails("Solving the schematic",
 			Arrays.asList(readBookAgain, talkToEngineerAgain, useGoldBarOnAnvil, talkToKhorvak, assembleSchematic),
-			goldBars3, hammer));
+			goldBars3, hammer, ferryCoins));
 		allSteps.add(new PanelDetails("Into the hard place",
 			Arrays.asList(talkToDondakanWithHelmet, mine6GoldOre, talkToSecondFlame, killAvatar, finishQuest),
-			goldHelmet, solvedSchematic, coins5, pickaxe, combatGear, food));
+			goldHelmet, solvedSchematic, ferryCoins, pickaxe, combatGear, food));
 		return allSteps;
 	}
 

@@ -44,6 +44,7 @@ import com.questhelper.rewards.ItemReward;
 import com.questhelper.rewards.QuestPointReward;
 import com.questhelper.rewards.UnlockReward;
 import com.questhelper.steps.*;
+import com.questhelper.steps.widget.WidgetHighlight;
 import net.runelite.api.QuestState;
 import net.runelite.api.Skill;
 import net.runelite.api.coords.WorldPoint;
@@ -75,7 +76,7 @@ public class BetweenARock extends BasicQuestHelper
 		readBookAgain, talkToEngineerAgain, travelBackWithFerrymanAgain, travelToKeldagrimAgain, talkToBoatmanAgain, useGoldBarOnAnvil, enterKhorvakRoom, talkToKhorvak, assembleSchematic, enterDwarfCaveWithHelmet,
 		enterDwarfCave2WithHelmet, talkToFerrymanWithHelmet, talkToDondakanWithHelmet, mine6GoldOre, talkToDondakanForEnd, talkToSecondFlame, finishQuest;
 
-	NpcStep killAvatar;
+	NpcStep killAvatar, buyAmmoMould;
 
 	//Zones
 	Zone trollRoom, dwarfEntrance, dwarfMine, keldagrim, keldagrim2, dwarvenMine, khorvakRoom, realm;
@@ -102,7 +103,10 @@ public class BetweenARock extends BasicQuestHelper
 
 		steps.put(10, talkToDwarvenEngineer);
 
-		steps.put(20, talkToRolad);
+		ConditionalStep goTalkToRolad = new ConditionalStep(this, talkToRolad);
+		goTalkToRolad.addStep(new Conditions(LogicType.NOR, cannonMould.alsoCheckBank()), buyAmmoMould);
+
+		steps.put(20, goTalkToRolad);
 
 		ConditionalStep getPages = new ConditionalStep(this, enterDwarvenMine);
 		getPages.addStep(new Conditions(inDwarvenMine, pages), goBackUpToRolad);
@@ -285,9 +289,14 @@ public class BetweenARock extends BasicQuestHelper
 		talkToEngineer.addSubSteps(travelBackWithFerryman, talkToBoatman, travelToKeldagrim);
 
 		talkToRolad = new NpcStep(this, NpcID.DWARFROCK_ROLAD, new WorldPoint(3022, 3453, 0),
-			"Talk to Rolad at the Ice Mountain entrance to the Dwarven Mine. If you don't have an ammo mould, buy one from Nulodion whilst you're here.", pickaxe);
+			"Talk to Rolad at the Ice Mountain entrance to the Dwarven Mine.", pickaxe);
 		talkToRolad.addTeleport(faladorTeleport);
 		talkToRolad.addDialogStep("I'll be back later.");
+
+		buyAmmoMould = new NpcStep(this, NpcID.NULODION, new WorldPoint(3012, 3453, 0),
+			"Buy an ammo mould from Nulodion's shop next to Rolad. You'll need it later to make a gold cannonball.",
+			new ItemRequirement("Coins", ItemCollections.COINS, 5));
+		buyAmmoMould.addWidgetHighlight(WidgetHighlight.createShopItemHighlight(ItemID.AMMO_MOULD));
 
 		enterDwarvenMine = new ObjectStep(this, ObjectID.FAI_DWARF_TRAPDOOR_DOWN, new WorldPoint(3019, 3450, 0), "Enter the Dwarven Mine.", pickaxe);
 
@@ -462,7 +471,7 @@ public class BetweenARock extends BasicQuestHelper
 		allSteps.add(new PanelDetails("Starting off",
 			Collections.singletonList(talkToDondakan)));
 		allSteps.add(new PanelDetails("Research",
-			Arrays.asList(talkToEngineer, talkToRolad, enterDwarvenMine, searchCart, killScorpion, mineRock,
+			Arrays.asList(talkToEngineer, buyAmmoMould, talkToRolad, enterDwarvenMine, searchCart, killScorpion, mineRock,
 				returnToRolad, readEntireBook), Arrays.asList(coins5, pickaxe), List.of(faladorTeleport)));
 		allSteps.add(new PanelDetails("Experiment",
 			Arrays.asList(talkToDondakanWithBook, useGoldBarOnDondakan, makeGoldCannonball, useGoldCannonballOnDondakan),

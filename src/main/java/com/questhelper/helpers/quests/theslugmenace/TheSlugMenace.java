@@ -54,11 +54,16 @@ import net.runelite.api.gameval.VarbitID;
 
 import java.util.*;
 
+import static com.questhelper.requirements.util.LogicHelper.and;
+import static com.questhelper.requirements.util.LogicHelper.nor;
+import static com.questhelper.requirements.util.LogicHelper.not;
+
 public class TheSlugMenace extends BasicQuestHelper
 {
 	//Items Required
 	ItemRequirement commorb, commorb2, deadSeaSlug, swampPaste, page1, page2, page3, glue, doorTranscript, pageFragment1, pageFragment2, pageFragment3,
-		essence, blankAir, blankEarth, blankWater, blankFire, blankMind, chisel, airRune, waterRune, earthRune, fireRune, mindRune, meleeGear, essence5, accessToAltars;
+		essence, blankAir, blankEarth, blankWater, blankFire, blankMind, chisel, airRune, waterRune, earthRune, fireRune, mindRune, meleeGear, essence5, accessToAltars,
+		airTalisman, waterTalisman, earthTalisman, fireTalisman, mindTalisman;
 
 	//Items Recommended
 	ItemRequirement ardougneTeleports, necklaceOfPassage, airAltarTeleport, earthAltarTeleport, fireAltarTeleport, waterAltarTeleport, mindAltarTeleport;
@@ -69,7 +74,7 @@ public class TheSlugMenace extends BasicQuestHelper
 
 	QuestStep talkToTiffy, talkToNiall, talkToMaledict, talkToHobb, talkToHolgart, talkToNiall2, enterDungeon, pushFalseWall, enterWall, tryToOpenImposingDoor, scanWithComm, pickUpDeadSlug, talkToJorral,
 		talkToNiall3, talkToMaledict2, talkToMaledict3, searchMayorsDesk, talkToLovecraft, talkToNiall4, useSwampPasteOnFragments, talkToJeb, talkToBailey, useGlueOnFragment, solvePuzzle, useEmptyRunes,
-		enterDungeonAgain, enterWallAgain, useEmptyRunesOnDoor, killSlugPrince, reportBackToTiffy, enterDungeonAgainUsedRunes;
+		makeBlankRunes, chargeBlankRunes, enterDungeonAgain, enterWallAgain, useEmptyRunesOnDoor, killSlugPrince, reportBackToTiffy, enterDungeonAgainUsedRunes;
 
 	//Zones
 	Zone hobgoblinDungeon, seaSlugDungeon, platform;
@@ -127,7 +132,7 @@ public class TheSlugMenace extends BasicQuestHelper
 		glueTogether.addStep(new Conditions(hasAllRunes, inHobgoblinDungeon), enterWallAgain);
 		glueTogether.addStep(usedAllRunes, enterDungeonAgainUsedRunes);
 		glueTogether.addStep(hasAllRunes, enterDungeonAgain);
-		glueTogether.addStep(repairedPage, useEmptyRunes);
+		glueTogether.addStep(repairedPage, setupEmptyRuneSteps());
 		glueTogether.addStep(puzzleUp, solvePuzzle);
 
 		steps.put(11, glueTogether);
@@ -201,20 +206,20 @@ public class TheSlugMenace extends BasicQuestHelper
 		essence5 = new ItemRequirement("Rune/pure essence, 15 to be safe", ItemID.BLANKRUNE_HIGH, 5);
 		essence5.addAlternates(ItemID.BLANKRUNE);
 
-		ItemRequirement airTalisman = new ItemRequirement("Access to the Air Altar", ItemCollections.AIR_ALTAR).isNotConsumed();
-		airTalisman.setTooltip("Air Talisman/Tiara, Elemental Talisman/Tiara, RC-skill cape or via Abyss.");
+		airTalisman = new ItemRequirement("Access to the Air Altar", ItemCollections.AIR_ALTAR).isNotConsumed();
+		airTalisman.setTooltip("Air Talisman/Tiara, Elemental Talisman/Tiara, RC-skill cape, or via the Abyss or Guardians of the Rift.");
 
-		ItemRequirement waterTalisman = new ItemRequirement("Access to the Water Altar", ItemCollections.WATER_ALTAR).isNotConsumed();
-		waterTalisman.setTooltip("Water Talisman/Tiara, Elemental Talisman/Tiara, RC-skill cape or via Abyss.");
+		waterTalisman = new ItemRequirement("Access to the Water Altar", ItemCollections.WATER_ALTAR).isNotConsumed();
+		waterTalisman.setTooltip("Water Talisman/Tiara, Elemental Talisman/Tiara, RC-skill cape, or via the Abyss or Guardians of the Rift.");
 
-		ItemRequirement earthTalisman = new ItemRequirement("Access to the Earth Altar", ItemCollections.EARTH_ALTAR).isNotConsumed();
-		earthTalisman.setTooltip("Earth Talisman/Tiara, Elemental Talisman/Tiara, RC-skill cape or via Abyss.");
+		earthTalisman = new ItemRequirement("Access to the Earth Altar", ItemCollections.EARTH_ALTAR).isNotConsumed();
+		earthTalisman.setTooltip("Earth Talisman/Tiara, Elemental Talisman/Tiara, RC-skill cape, or via the Abyss or Guardians of the Rift.");
 
-		ItemRequirement fireTalisman = new ItemRequirement("Access to the Fire Altar", ItemCollections.FIRE_ALTAR).isNotConsumed();
-		fireTalisman.setTooltip("Fire Talisman/Tiara, Elemental Talisman/Tiara, RC-skill cape or via Abyss.");
+		fireTalisman = new ItemRequirement("Access to the Fire Altar", ItemCollections.FIRE_ALTAR).isNotConsumed();
+		fireTalisman.setTooltip("Fire Talisman/Tiara, Elemental Talisman/Tiara, RC-skill cape, or via the Abyss or Guardians of the Rift.");
 
-		ItemRequirement mindTalisman = new ItemRequirement("Access to the Mind Altar", ItemCollections.MIND_ALTAR).isNotConsumed();
-		mindTalisman.setTooltip("Mind Talisman/Tiara, Catalytic Talisman/Tiara, RC-skill cape or via Abyss.");
+		mindTalisman = new ItemRequirement("Access to the Mind Altar", ItemCollections.MIND_ALTAR).isNotConsumed();
+		mindTalisman.setTooltip("Mind Talisman/Tiara, Catalytic Talisman/Tiara, RC-skill cape, or via the Abyss or Guardians of the Rift.");
 
 		accessToAltars = new ItemRequirements("Access to the Air, Water, Earth, Fire, and Mind runecrafting altars",
 			airTalisman, waterTalisman, earthTalisman, fireTalisman, mindTalisman).isNotConsumed();
@@ -300,6 +305,73 @@ public class TheSlugMenace extends BasicQuestHelper
 		usedAllRunes = new VarbitRequirement(VarbitID.SLUG2_USED_RUNES, 31);
 	}
 
+	/**
+	 * First makes every blank rune that is still missing (in page and right-click menu order),
+	 * then uses each blank rune on its altar. Being inside an altar with its blank rune always wins,
+	 * so the order the altars are visited in does not matter.
+	 * The generic useEmptyRunes step stays as fallback, e.g. when a blank rune is in the bank.
+	 */
+	private ConditionalStep setupEmptyRuneSteps()
+	{
+		ConditionalStep enterRuins = new ConditionalStep(this, useEmptyRunes);
+		// Being inside an altar with the matching blank rune wins over remaking a rune that failed
+		ConditionalStep makeRunes = new ConditionalStep(this, enterRuins);
+		ConditionalStep useOnAltars = new ConditionalStep(this, makeRunes);
+
+		// Page 1: Shape-Earth, Shape-Air. Page 2: Shape-Fire, Shape-Water. Page 3: Shape-Mind.
+		ObjectStep enterEarth = addEmptyRuneSteps(makeRunes, useOnAltars, "earth", blankEarth, hasOrUsedEarthRune, earthTalisman, page1,
+			ObjectID.EARTHTEMPLE_RUINED_NEW, ObjectID.EARTHTEMPLE_RUINED_OLD, new WorldPoint(3306, 3474, 0),
+			ObjectID.EARTH_ALTAR, new WorldPoint(2658, 4841, 0), ZoneRequirement.square(2624, 4800, 0, 2687, 4863, 0));
+		ObjectStep enterAir = addEmptyRuneSteps(makeRunes, useOnAltars, "air", blankAir, hasOrUsedAirRune, airTalisman, page1,
+			ObjectID.AIRTEMPLE_RUINED_NEW, ObjectID.AIRTEMPLE_RUINED_OLD, new WorldPoint(2985, 3292, 0),
+			ObjectID.AIR_ALTAR, new WorldPoint(2843, 4833, 0), ZoneRequirement.square(2816, 4800, 0, 2879, 4863, 0));
+		ObjectStep enterFire = addEmptyRuneSteps(makeRunes, useOnAltars, "fire", blankFire, hasOrUsedFireRune, fireTalisman, page2,
+			ObjectID.FIRETEMPLE_RUINED_NEW, ObjectID.FIRETEMPLE_RUINED_OLD, new WorldPoint(3313, 3255, 0),
+			ObjectID.FIRE_ALTAR, new WorldPoint(2585, 4838, 0), ZoneRequirement.square(2560, 4800, 0, 2623, 4863, 0));
+		ObjectStep enterWater = addEmptyRuneSteps(makeRunes, useOnAltars, "water", blankWater, hasOrUsedWaterRune, waterTalisman, page2,
+			ObjectID.WATERTEMPLE_RUINED_NEW, ObjectID.WATERTEMPLE_RUINED_OLD, new WorldPoint(3185, 3165, 0),
+			ObjectID.WATER_ALTAR, new WorldPoint(2716, 4836, 0), ZoneRequirement.square(2688, 4800, 0, 2751, 4863, 0));
+		ObjectStep enterMind = addEmptyRuneSteps(makeRunes, useOnAltars, "mind", blankMind, hasOrUsedMindRune, mindTalisman, page3,
+			ObjectID.MINDTEMPLE_RUINED_NEW, ObjectID.MINDTEMPLE_RUINED_OLD, new WorldPoint(2982, 3514, 0),
+			ObjectID.MIND_ALTAR, new WorldPoint(2786, 4841, 0), ZoneRequirement.square(2752, 4800, 0, 2815, 4863, 0));
+
+		// Suggested route: Falador (air, mind), Lumbridge (water), Al Kharid (fire), Varrock (earth)
+		enterRuins.addStep(and(blankAir, not(hasOrUsedAirRune)), enterAir);
+		enterRuins.addStep(and(blankMind, not(hasOrUsedMindRune)), enterMind);
+		enterRuins.addStep(and(blankWater, not(hasOrUsedWaterRune)), enterWater);
+		enterRuins.addStep(and(blankFire, not(hasOrUsedFireRune)), enterFire);
+		enterRuins.addStep(and(blankEarth, not(hasOrUsedEarthRune)), enterEarth);
+
+		return useOnAltars;
+	}
+
+	/**
+	 * Adds the steps to make a blank rune and to use it on its altar, and returns the step to enter the altar's ruins.
+	 */
+	private ObjectStep addEmptyRuneSteps(ConditionalStep makeRunes, ConditionalStep useOnAltars, String rune, ItemRequirement blankRune,
+		Requirement hasOrUsedRune, ItemRequirement altarAccess, ItemRequirement page, int ruinsId, int ruinsAltId, WorldPoint ruins, int altarId, WorldPoint altar,
+		ZoneRequirement inAltar)
+	{
+		String runeName = Character.toUpperCase(rune.charAt(0)) + rune.substring(1);
+		String altarName = runeName + " Altar";
+
+		DetailedQuestStep makeBlankRune = new DetailedQuestStep(this, "Right-click " + page.getName() + " and select 'Shape-"
+			+ runeName + "' to make a blank " + rune + " rune. Shaping and empowering can fail, so make a few spares.",
+			page, essence, chisel);
+		ObjectStep enterRuins = new ObjectStep(this, ruinsId, ruins, "Enter the " + altarName + " with your blank " + rune + " rune, either through the ruins, the Abyss or Guardians of the Rift.",
+			blankRune, altarAccess);
+		enterRuins.addAlternateObjects(ruinsAltId);
+		ObjectStep useOnAltar = new ObjectStep(this, altarId, altar, "Use the blank " + rune + " rune on the " + altarName + ". This can fail and destroy the rune.", blankRune.highlighted());
+		useOnAltar.addIcon(blankRune.getId());
+
+		makeRunes.addStep(nor(hasOrUsedRune, blankRune.alsoCheckBank()), makeBlankRune);
+		useOnAltars.addStep(and(blankRune, inAltar, not(hasOrUsedRune)), useOnAltar);
+
+		makeBlankRunes.addSubSteps(makeBlankRune);
+		chargeBlankRunes.addSubSteps(enterRuins, useOnAltar);
+		return enterRuins;
+	}
+
 	public void setupSteps()
 	{
 		talkToTiffy = new NpcStep(this, NpcID.RD_TELEPORTER_GUY, new WorldPoint(2996, 3373, 0), "Talk to Sir Tiffy Cashien in Falador Park.", commorb);
@@ -345,8 +417,11 @@ public class TheSlugMenace extends BasicQuestHelper
 
 		solvePuzzle = new PuzzleWrapperStep(this, new PuzzleStep(this), "Combine the fragments.");
 
-		// TODO: Expand out this section to be more descriptive and guiding
-		useEmptyRunes = new DetailedQuestStep(this, "Right-click each page to turn rune/pure essence into empty runes. Take each empty rune and use it on its respective Runecrafting Altar. Bring extra essence (~10 extra) as it is possible to accidentally destroy the essence upon creation.", page1, page2, page3, essence, chisel);
+		// Fallback step, the per-rune steps are built in setupEmptyRuneSteps()
+		useEmptyRunes = new DetailedQuestStep(this, "Right-click each page to turn rune/pure essence into empty runes. Take each empty rune and use it on its respective Runecrafting Altar. Both shaping and empowering the runes can fail, so make 2-3 of each and bring some spare essence.", page1, page2, page3, essence, chisel);
+		makeBlankRunes = new DetailedQuestStep(this, "Right-click the pages to shape rune/pure essence into blank air, water, earth, fire and mind runes. Both shaping and empowering the runes on the altars can fail, so make 2-3 of each and bring some spare essence.", page1, page2, page3, essence, chisel);
+		chargeBlankRunes = new DetailedQuestStep(this, "Use each blank rune on its respective Runecrafting Altar.", accessToAltars);
+		chargeBlankRunes.addSubSteps(useEmptyRunes);
 
 		enterDungeonAgain = new ObjectStep(this, ObjectID.SLUG2_RUIN_ENTRANCE, new WorldPoint(2696, 3283, 0), "Prepare to fight the Slug Prince (level 62). Only melee can hurt it. Then, enter the old ruin entrance west of Witchaven.", meleeGear, airRune, waterRune, earthRune, fireRune, mindRune);
 		enterDungeonAgainUsedRunes = new ObjectStep(this, ObjectID.SLUG2_RUIN_ENTRANCE, new WorldPoint(2696, 3283, 0), "Prepare to fight the Slug Prince (level 62). Only melee can hurt it. Then, enter the old ruin entrance west of Witchaven.", meleeGear);
@@ -437,7 +512,7 @@ public class TheSlugMenace extends BasicQuestHelper
 		allSteps.add(new PanelDetails("Uncovering the truth", Arrays.asList(talkToJorral,
 			talkToNiall3, talkToMaledict2, searchMayorsDesk, talkToLovecraft, talkToNiall4,
 			useSwampPasteOnFragments, talkToJeb, talkToBailey, useGlueOnFragment, solvePuzzle,
-			useEmptyRunes), doorTranscript, commorb2, deadSeaSlug, swampPaste, chisel, essence5, accessToAltars));
+			makeBlankRunes, chargeBlankRunes), doorTranscript, commorb2, deadSeaSlug, swampPaste, chisel, essence5, accessToAltars));
 		allSteps.add(new PanelDetails("Facing the prince", Arrays.asList(enterDungeonAgain,
 			enterWallAgain, useEmptyRunesOnDoor, killSlugPrince, reportBackToTiffy),
 			meleeGear, airRune, waterRune, earthRune, fireRune, mindRune, commorb2));

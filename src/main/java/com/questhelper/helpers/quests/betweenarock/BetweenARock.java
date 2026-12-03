@@ -267,7 +267,7 @@ public class BetweenARock extends BasicQuestHelper
 	{
 		enterDwarfCave = new ObjectStep(this, ObjectID.TROLLROMANCE_STRONGHOLD_EXIT_TUNNEL, new WorldPoint(2732, 3713, 0), "Travel to the Keldagrim south mines and talk to Dondakan there.", coins5);
 		enterDwarfCave2 = new ObjectStep(this, ObjectID.DWARF_CAVEWALL_TUNNEL, new WorldPoint(2781, 10161, 0), "Travel to the Keldagrim south mines and talk to Dondakan there.", coins5);
-		talkToFerryman = new NpcStep(this, NpcID.DWARFROCK_FERRYMAN1, new WorldPoint(2829, 10129, 0), "Pay the Dwarven Ferryman 5 coins to travel across the water.", coins5);
+		talkToFerryman = new NpcStep(this, NpcID.DWARFROCK_FERRYMAN1, new WorldPoint(2829, 10129, 0), "Pay the Dwarven Ferryman 2 coins to travel across the water.", coins5);
 		talkToFerryman.addDialogStep("Yes please.");
 		talkToDondakan = new NpcStep(this, NpcID.DWARFROCK_DONDAKAN, new WorldPoint(2822, 10167, 0), "Talk to Dondakan in the north of the mine.");
 		talkToDondakan.addDialogStep("Why are you firing a cannon at a wall?");
@@ -276,8 +276,10 @@ public class BetweenARock extends BasicQuestHelper
 		talkToDondakan.addDialogStep("Yes.");
 		talkToDondakan.addSubSteps(enterDwarfCave, enterDwarfCave2, talkToFerryman);
 
-		travelBackWithFerryman = new NpcStep(this, NpcID.DWARFROCK_FERRYMAN2, new WorldPoint(2854, 10142, 0), "Talk to the Dwarven Engineer in west Keldagrim.");
-		talkToBoatman = new NpcStep(this, NpcID.DWARF_CITY_BOATMAN_MINES_POSTQUEST, new WorldPoint(2842, 10129, 0), "Talk to the Dwarven Engineer in west Keldagrim.");
+		travelBackWithFerryman = new NpcStep(this, NpcID.DWARFROCK_FERRYMAN2, new WorldPoint(2854, 10142, 0), "Pay the Dwarven Ferryman 2 coins to travel back across the water.");
+		travelBackWithFerryman.addDialogStep("Yes please.");
+		talkToBoatman = new NpcStep(this, NpcID.DWARF_CITY_BOATMAN_MINES_POSTQUEST, new WorldPoint(2842, 10129, 0), "Take the boat from the Dwarven Boatman to Keldagrim.");
+		talkToBoatman.addDialogStep("Yes, please take me.");
 		travelToKeldagrim = new DetailedQuestStep(this, "Talk to the Dwarven Engineer in west Keldagrim.");
 		talkToEngineer = new NpcStep(this, NpcID.DWARFROCK_ENGINEER1, new WorldPoint(2870, 10199, 0), "Talk to the Dwarven Engineer in west Keldagrim.");
 		talkToEngineer.addSubSteps(travelBackWithFerryman, talkToBoatman, travelToKeldagrim);
@@ -342,8 +344,10 @@ public class BetweenARock extends BasicQuestHelper
 		readBookAgain = new DetailedQuestStep(this, "Read the last page of the dwarven lore book again for a base schematic.", dwarvenLoreHighlight);
 		readBookAgain.addDialogStep("Yes.");
 
-		travelBackWithFerrymanAgain = new NpcStep(this, NpcID.DWARFROCK_FERRYMAN2, new WorldPoint(2854, 10142, 0), "Talk to the Dwarven Engineer in west Keldagrim.", schematic, baseSchematic);
-		talkToBoatmanAgain = new NpcStep(this, NpcID.DWARF_CITY_BOATMAN_MINES_POSTQUEST, new WorldPoint(2842, 10129, 0), "Talk to the Dwarven Engineer in west Keldagrim.", schematic, baseSchematic);
+		travelBackWithFerrymanAgain = new NpcStep(this, NpcID.DWARFROCK_FERRYMAN2, new WorldPoint(2854, 10142, 0), "Pay the Dwarven Ferryman 2 coins to travel back across the water.", schematic, baseSchematic);
+		travelBackWithFerrymanAgain.addDialogStep("Yes please.");
+		talkToBoatmanAgain = new NpcStep(this, NpcID.DWARF_CITY_BOATMAN_MINES_POSTQUEST, new WorldPoint(2842, 10129, 0), "Take the boat from the Dwarven Boatman to Keldagrim.", schematic, baseSchematic);
+		talkToBoatmanAgain.addDialogStep("Yes, please take me.");
 		travelToKeldagrimAgain = new DetailedQuestStep(this, "Talk to the Dwarven Engineer in west Keldagrim.", schematic, baseSchematic);
 		talkToEngineerAgain = new NpcStep(this, NpcID.DWARFROCK_ENGINEER1, new WorldPoint(2870, 10199, 0), "Talk to the Dwarven Engineer in west Keldagrim.", schematic, baseSchematic);
 		talkToEngineerAgain.addSubSteps(travelBackWithFerrymanAgain, talkToBoatmanAgain, travelToKeldagrimAgain);

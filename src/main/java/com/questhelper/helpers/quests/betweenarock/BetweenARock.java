@@ -303,7 +303,7 @@ public class BetweenARock extends BasicQuestHelper
 
 		searchCart = new ObjectStep(this, ObjectID.DWARFROCK_BOOK_CART, "Search the mine carts for a page.");
 
-		killScorpion = new NpcStep(this, NpcID.SCORPION, new WorldPoint(3043, 9796, 0), "Kill scorpions for a page.", true);
+		killScorpion = new NpcStep(this, NpcID.SCORPION, new WorldPoint(3043, 9796, 0), "Kill scorpions (level 14) for a page.", true, combatGear);
 
 		mineRock = new ObjectStep(this, ObjectID.TINROCK2, "Mine low level rocks for a page.", true, pickaxe);
 		mineRock.setOverlayText("Mine low level rocks for a page.\n\nYou can continue mining the same rocks.");
@@ -473,7 +473,7 @@ public class BetweenARock extends BasicQuestHelper
 			Collections.singletonList(talkToDondakan), ferryCoins));
 		allSteps.add(new PanelDetails("Research",
 			Arrays.asList(talkToEngineer, buyAmmoMould, talkToRolad, enterDwarvenMine, searchCart, killScorpion, mineRock,
-				returnToRolad, readEntireBook), Arrays.asList(ferryCoins, pickaxe), List.of(faladorTeleport)));
+				returnToRolad, readEntireBook), Arrays.asList(ferryCoins, pickaxe, combatGear), List.of(faladorTeleport)));
 		allSteps.add(new PanelDetails("Experiment",
 			Arrays.asList(talkToDondakanWithBook, useGoldBarOnDondakan, makeGoldCannonball, useGoldCannonballOnDondakan),
 			cannonMould, goldBar, ferryCoins));

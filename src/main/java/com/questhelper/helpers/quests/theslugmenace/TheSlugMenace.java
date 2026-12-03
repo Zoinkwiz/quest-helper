@@ -352,7 +352,7 @@ public class TheSlugMenace extends BasicQuestHelper
 		enterDungeonAgainUsedRunes = new ObjectStep(this, ObjectID.SLUG2_RUIN_ENTRANCE, new WorldPoint(2696, 3283, 0), "Prepare to fight the Slug Prince (level 62). Only melee can hurt it. Then, enter the old ruin entrance west of Witchaven.", meleeGear);
 
 		enterWallAgain = new ObjectStep(this, ObjectID.SLUG2_HIDDEN_ENTRANCE, new WorldPoint(2701, 9688, 0), "Enter the wall just east of where you come down.");
-		useEmptyRunesOnDoor = new ObjectStep(this, ObjectID.SLUG2_CAVE_DOORS_CLOSED, new WorldPoint(2351, 5093, 0), "Use the runes on the imposing doors at the end of the path.", airRune, waterRune, earthRune, fireRune, mindRune);
+		useEmptyRunesOnDoor = new ObjectStep(this, ObjectID.SLUG2_CAVE_DOORS_CLOSED, new WorldPoint(2351, 5093, 0), "Use the runes on the imposing doors at the end of the path.", airRune.highlighted(), waterRune.highlighted(), earthRune.highlighted(), fireRune.highlighted(), mindRune.highlighted());
 		killSlugPrince = new NpcStep(this, NpcID.SLUG2_THE_SLUG_PRINCE, new WorldPoint(2351, 5093, 0), "Kill the Slug Prince. Only melee can hurt it.");
 
 		reportBackToTiffy = new NpcStep(this, NpcID.RD_TELEPORTER_GUY, new WorldPoint(2996, 3373, 0), "Report back to Sir Tiffy Cashien in Falador Park.");

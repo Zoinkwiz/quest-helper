@@ -350,6 +350,7 @@ public class ColdWar extends BasicQuestHelper
 		talkToZooPenguin = new NpcStep(this, NpcID.PENG_ZOO, new WorldPoint(2596, 3270, 0), "Talk to the zoo penguin.");
 
 		emoteAtPenguin = new PuzzleWrapperStep(this, new PenguinEmote(this), "Perform the correct series of emotes to the penguin.");
+		talkToZooPenguin.addSubSteps(emoteAtPenguin);
 
 		leavePenguinPen = new ObjectStep(this, ObjectID.PENG_ARDOUGNE_ENCLOSURE_DOOR, new WorldPoint(2594, 3266, 0), "Leave the penguin pen.");
 		exitSuit = new NpcStep(this, NpcID.PENG_LARRY_ZOO, new WorldPoint(2597, 3266, 0), "Talk to Larry to exit the penguin suit.");
@@ -359,6 +360,7 @@ public class ColdWar extends BasicQuestHelper
 		talkToThing = new NpcStep(this, NpcID.SHEEP_SHEARER_THE_THING,new WorldPoint(3201, 3266, 0), "Talk to the penguins disguised as a sheep in the Lumbridge sheep farm. You will need to use the same 3 emotes as the penguin from the bird hide cutscene.");
 
 		emoteAtPenguinInLumbridge = new PuzzleWrapperStep(this, new PenguinEmote(this), "Perform the correct series of emotes to the penguin.");
+		talkToThing.addSubSteps(emoteAtPenguinInLumbridge);
 
 		exitSuitBeforeZoo = new NpcStep(this, NpcID.PENG_LARRY_ZOO, new WorldPoint(3212, 3263, 0), "Talk to Larry to leave the penguin suit.");
 
@@ -411,9 +413,9 @@ public class ColdWar extends BasicQuestHelper
 		tuxedoTimeForKgp = new NpcStep(this, NpcID.PENG_LARRY_ICE, new WorldPoint(2670, 3988, 1), "Tuxedo-time Larry on the iceberg.", clockworkSuit);
 
 		kgpAgent = new NpcStep(this, NpcID.PENG_KGP, new WorldPoint(2639, 4008, 1), "Talk to the KGP Agent on the north west portion of the iceberg.");
-		kgpAgent.addSubSteps(tuxedoTimeForKgp);
 
-		emoteAtPenguinOutpost = new PenguinEmote(this);
+		emoteAtPenguinOutpost = new PuzzleWrapperStep(this, new PenguinEmote(this), "Perform the correct series of emotes to the KGP Agent.");
+		kgpAgent.addSubSteps(tuxedoTimeForKgp, emoteAtPenguinOutpost);
 
 		noodle1 = new NpcStep(this, NpcID.PENG_NOODLE, new WorldPoint(2644,4008,1),"Talk to Noodle.");
 

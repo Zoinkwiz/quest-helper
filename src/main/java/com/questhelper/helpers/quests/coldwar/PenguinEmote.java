@@ -28,6 +28,7 @@ import com.questhelper.questhelpers.QuestHelper;
 import com.questhelper.steps.WidgetStep;
 import com.questhelper.steps.widget.WidgetDetails;
 import net.runelite.api.events.VarbitChanged;
+import net.runelite.api.gameval.InterfaceID;
 import net.runelite.api.gameval.VarbitID;
 
 import java.util.Collections;
@@ -69,7 +70,7 @@ public class PenguinEmote extends WidgetStep
 		{
 			currentEmoteID = 8 + client.getVarbitValue(VarbitID.PENG_EMOTE_3);
 		}
-		this.setWidgetDetails(Collections.singletonList(new WidgetDetails(223, currentEmoteID, -1)));
+		this.setWidgetDetails(Collections.singletonList(new WidgetDetails(InterfaceID.PENG_EMOTE, currentEmoteID, -1)));
 	}
 }
 

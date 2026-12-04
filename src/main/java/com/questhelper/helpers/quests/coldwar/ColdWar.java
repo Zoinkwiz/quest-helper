@@ -53,7 +53,7 @@ public class ColdWar extends BasicQuestHelper
 		enterAvalanche2, enterAvalanche3, travelToZoo, tuxedoTimeForPhrase, enterPenguinPenForPhrase, tuxedoTimeLumbridgeForPhrase,
 		exitSuitAtZoo, exitSuitForFred, tuxedoTimeForOutpost, leavePenguinPen, leavePenguinPenAfterPhrase, exitSuitBeforeZoo,
 		exitSuitBeforeIceberg, tuxedoTimeForKgp, tuxedoTimeForDebrief, tuxedoTimeForPingPong, tuxedoTimeForBand,
-		removePenguinSuitAfterAgility;
+		removePenguinSuitAfterAgility, stealCowbellForBand;
 
 	//Zones
 	Zone onIceberg, inPenguinPen, inPenguinPen2, atZoo, atLumbridgeSheepFarm, inAgilityStart, inAgilityWater, inAgilityStones,
@@ -174,7 +174,7 @@ public class ColdWar extends BasicQuestHelper
 		gatherInstruments.addStep(new Conditions(bongos, cowbell, isInPenguinRooms), pingPong2);
 		gatherInstruments.addStep(new Conditions(bongos, cowbell, notPenguin), tuxedoTimeForBand);
 		gatherInstruments.addStep(new Conditions(bongos, cowbell), enterAvalanche3);
-		gatherInstruments.addStep(bongos, stealCowbell);
+		gatherInstruments.addStep(bongos, stealCowbellForBand);
 		gatherInstruments.addStep(isPenguin, removePenguinSuitForBongos);
 		steps.put(115, gatherInstruments);
 
@@ -419,7 +419,8 @@ public class ColdWar extends BasicQuestHelper
 
 		noodle1 = new NpcStep(this, NpcID.PENG_NOODLE, new WorldPoint(2644,4008,1),"Talk to Noodle.");
 
-		noodle2 = new NpcStep(this, NpcID.PENG_NOODLE,new WorldPoint(2644,4008,1), "Give Noodle the swamp tar to get an ID card and a mission report.", swampTar, feathers);
+		noodle2 = new NpcStep(this, NpcID.PENG_NOODLE,new WorldPoint(2644,4008,1), "Give Noodle the swamp tar and feathers to get an ID card and a mission report. " +
+			"Have a free inventory slot, or you won't get the mission report.", swampTar, feathers);
 		noodle2.addDialogStep("Yeah, I got it.");
 
 		kgpAgent2 = new NpcStep(this, NpcID.PENG_KGP, new WorldPoint(2639, 4008, 1), "Talk to the KGP Agent again.", kgpId);
@@ -459,7 +460,11 @@ public class ColdWar extends BasicQuestHelper
 		removePenguinSuitForBongos = new DetailedQuestStep(this, "Remove the penguin suit.");
 
 		makeBongos = new DetailedQuestStep(this, "Use the mahogany plank on the leather to make bongos.", mahoganyPlankHighlight, leatherHighlight);
-		makeBongos.addSubSteps(removePenguinSuitForBongos);
+
+		stealCowbellForBand = new ObjectStep(this, ObjectID.FAT_COW, "Steal a cowbell from a dairy cow. " +
+			"The closest ones are in south-east Rellekka and in Zanaris.");
+		((ObjectStep) stealCowbellForBand).addAlternateObjects(ObjectID.FAIRY_FAT_COW);
+		makeBongos.addSubSteps(removePenguinSuitForBongos, stealCowbellForBand);
 
 		pingPong2 = new NpcStep(this, NpcID.PENG_PING, new WorldPoint(2668,10396,0), "Return to Ping or Pong to give them the bongos and cowbells.", bongos, cowbell);
 		((NpcStep) pingPong2).addAlternateNpcs(NpcID.PENG_PONG);
@@ -473,7 +478,8 @@ public class ColdWar extends BasicQuestHelper
 
 		enterWarRoom = new ObjectStep(this, ObjectID.PENG_BASE_DOOR, new WorldPoint(2671, 10418, 0), "Enter the war room and walk a few steps in to be captured.");
 
-		killIcelords = new NpcStep(this, NpcID.PENG_ICELORD_WARRIOR01, new WorldPoint(2647, 10425, 0), "Kill icelords until you are able to leave through the door to the west. May take up to 3 kills.", true);
+		killIcelords = new NpcStep(this, NpcID.PENG_ICELORD_WARRIOR01, new WorldPoint(2647, 10425, 0), "Kill icelords until you are able to leave through the door to the west. May take up to 3 kills, " +
+			"and each kill gives 40 Attack experience.", true);
 		((NpcStep) killIcelords).addAlternateNpcs(NpcID.PENG_ICELORD_WARRIOR02, NpcID.PENG_ICELORD_WARRIOR03, NpcID.PENG_ICELORD_WARRIOR04);
 		exitIcelordPen = new ObjectStep(this, ObjectID.PENG_ICELORD_PEN_DOOR, new WorldPoint(2639, 10424, 0), "Leave through the door to the west.");
 		killIcelords.addSubSteps(exitIcelordPen);
@@ -530,7 +536,7 @@ public class ColdWar extends BasicQuestHelper
 		return Arrays.asList(
 				new UnlockReward("Ability to create Penguin Suits"),
 				new UnlockReward("Ability to use the Penguin Agility Course"),
-				new UnlockReward("Abillity to make Bongo Drums"));
+				new UnlockReward("Ability to make Bongo Drums"));
 	}
 
 	@Override
@@ -553,14 +559,6 @@ public class ColdWar extends BasicQuestHelper
 	}
 
 	@Override
-	public List<Requirement> getGeneralRecommended()
-	{
-		ArrayList<Requirement> req = new ArrayList<>();
-		req.add(new ItemRequirement("Access to a Crafting Table 3", -1));
-		return req;
-	}
-
-	@Override
 	public List<Requirement> getGeneralRequirements()
 	{
 		ArrayList<Requirement> req = new ArrayList<>();
@@ -569,6 +567,7 @@ public class ColdWar extends BasicQuestHelper
 		req.add(new SkillRequirement(Skill.CRAFTING, 30));
 		req.add(new SkillRequirement(Skill.CONSTRUCTION, 34));
 		req.add(new SkillRequirement(Skill.THIEVING, 15));
+		req.add(new ItemRequirement("Access to a Crafting Table 3", -1, -1));
 		return req;
 	}
 }

@@ -44,6 +44,7 @@ import com.questhelper.requirements.zone.ZoneRequirement;
 import com.questhelper.rewards.ExperienceReward;
 import com.questhelper.rewards.ItemReward;
 import com.questhelper.rewards.QuestPointReward;
+import com.questhelper.rewards.UnlockReward;
 import com.questhelper.steps.*;
 import net.runelite.api.QuestState;
 import net.runelite.api.Skill;
@@ -438,7 +439,7 @@ public class UndergroundPass extends BasicQuestHelper
 			"Otherwise, cross the marked stone bridges. If you fall off a bridge, climb back up and try it again.");
 		navigateMaze.addHighlightZones(new Zone[]{new Zone(new WorldPoint(2380, 9634, 0)), new Zone(new WorldPoint(2387, 9631, 0)),
 			new Zone(new WorldPoint(2392, 9627, 0)), new Zone(new WorldPoint(2399, 9632, 0)), new Zone(new WorldPoint(2406, 9637, 0))});
-		pickCellLock = new ObjectStep(this, ObjectID.CAVE_RAILINGS2, new WorldPoint(2393, 9655, 0), "Pick the lock to enter the cell.");
+		pickCellLock = new ObjectStep(this, ObjectID.CAVE_RAILINGS2, new WorldPoint(2393, 9655, 0), "Pick the lock of the gate to enter the cell. Optionally, search the crate near the well for some food.");
 		digMud = new ObjectStep(this, ObjectID.UPASS_MUD, new WorldPoint(2393, 9650, 0), "Dig the loose mud.", spadeHighlight);
 		digMud.addIcon(ItemID.SPADE);
 		crossLedge = new ObjectStep(this, ObjectID.UPASS_LEDGE, new WorldPoint(2374, 9644, 0), "Cross the ledge.");
@@ -520,7 +521,8 @@ public class UndergroundPass extends BasicQuestHelper
 		));
 
 		killDoomion = new NpcStep(this, NpcID.DOOMION_VIS, new WorldPoint(2135, 4566, 1), "Kill Doomion and pick up his amulet.", amuletDoomion);
-		killOthainian = new NpcStep(this, NpcID.OTHAINIAN_VIS, new WorldPoint(2123, 4563, 1), "Kill Othainian and pick up his amulet.", amuletOthanian);
+		killOthainian = new NpcStep(this, NpcID.OTHAINIAN_VIS, new WorldPoint(2123, 4563, 1), "Kill Othainian and pick up his amulet. Without telegrab runes, " +
+			"cross the bridge to his island before killing him.", amuletOthanian);
 		useShadowOnDoll = new DetailedQuestStep(this, "Use the shadow on the doll.", ibansShadow, dollOfIbanHighlighted);
 		searchDoomionsChest = new ObjectStep(this, ObjectID.UPASSSHUTCHEST1, new WorldPoint(2136, 4578, 1), "Search the chest north of Doomion.");
 		searchDoomionsChest.addSubSteps(useShadowOnDoll);
@@ -532,7 +534,7 @@ public class UndergroundPass extends BasicQuestHelper
 		returnToDwarfs.addHighlightZone(holthionBridge);
 		pickUpBucket = new ItemStep(this, new WorldPoint(2309, 9798, 0), "Pick up a bucket in the large dwarf encampment building.", bucket);
 		pickUpTinderbox = new ItemStep(this, new WorldPoint(2324, 9800, 0), "Pick up a tinderbox in the small dwarf encampment building.", tinderbox);
-		useBucketOnBrew = new ObjectStep(this, ObjectID.UPASSDWARFBREWBARREL, new WorldPoint(2327, 9799, 0), "Use a bucket on the brew barrel in the dwarf encampment on the south west.", bucketHighlight);
+		useBucketOnBrew = new ObjectStep(this, ObjectID.UPASSDWARFBREWBARREL, new WorldPoint(2327, 9799, 0), "Use a bucket on the brew barrel in the small eastern building of the dwarf encampment.", bucketHighlight);
 		useBucketOnBrew.addIcon(ItemID.BUCKET_EMPTY);
 		useBucketOnBrew.addSubSteps(pickUpBucket, pickUpTinderbox);
 		useBrewOnTomb = new ObjectStep(this, ObjectID.IBANTOMB_LEFT, new WorldPoint(2357, 9802, 0), "Use the bucket of brew on the tomb in the south east corner of the area.", brew);
@@ -715,7 +717,7 @@ public class UndergroundPass extends BasicQuestHelper
 		talkingToNiloof.addStep(isInDwarfCavern, talkToNiloof);
 		talkingToNiloof.addStep(isInFinalArea, descendCave);
 
-		goTalkToKlankForGauntlets = new ConditionalStep(this, gettingToFinalSection, "Talk to Klank to obtain his gauntlets. If you've done so before, you may need to pay 5,000gp for them.");
+		goTalkToKlankForGauntlets = new ConditionalStep(this, gettingToFinalSection, "Talk to Klank to obtain his gauntlets. Have a free inventory slot. If you've done so before, you may need to pay 5,000gp for them.");
 		goTalkToKlankForGauntlets.addStep(isInDwarfCavern, talkToKlankForGauntlets);
 		goTalkToKlankForGauntlets.addStep(isInFinalArea, descendCave);
 
@@ -821,6 +823,7 @@ public class UndergroundPass extends BasicQuestHelper
 		notes.add("The 3 Demons can be easily safespotted by staying on the connecting bridges.");
 		notes.add("Using the bow provided for combat can save inventory space.");
 		notes.add("Bring all items with you to start the quest, as leaving the dungeon will require you to restart from the beginning.");
+		notes.add("Make sure you don't have a piece of railing in your bank, or you won't be able to get one during the quest.");
 		return notes;
 	}
 
@@ -829,7 +832,7 @@ public class UndergroundPass extends BasicQuestHelper
 	{
 		ArrayList<Requirement> req = new ArrayList<>();
 		req.add(new QuestRequirement(QuestHelperQuest.BIOHAZARD, QuestState.FINISHED));
-		req.add(new SkillRequirement(Skill.RANGED, 25));
+		req.add(new SkillRequirement(Skill.RANGED, 25, true));
 		return req;
 	}
 
@@ -850,7 +853,15 @@ public class UndergroundPass extends BasicQuestHelper
 	@Override
 	public List<ItemReward> getItemRewards()
 	{
-		return Collections.singletonList(new ItemReward("Iban's Staff", ItemID.IBANSTAFF, 1));
+		return Arrays.asList(
+				new ItemReward("Iban's Staff", ItemID.IBANSTAFF, 1),
+				new ItemReward("Klank's gauntlets", ItemID.KLANKS_GAUNTLETS, 1));
+	}
+
+	@Override
+	public List<UnlockReward> getUnlockRewards()
+	{
+		return Collections.singletonList(new UnlockReward("Ability to cast Iban Blast"));
 	}
 
 	@Override

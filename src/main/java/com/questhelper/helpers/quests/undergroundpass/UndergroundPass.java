@@ -384,7 +384,8 @@ public class UndergroundPass extends BasicQuestHelper
 		crossThePit.addSubSteps(collectPlank);
 		climbOverRockslide4 = new ObjectStep(this, ObjectID.ROCKSLIDE2_OBSTACLE_UPASS, new WorldPoint(2491, 9691, 0), "Climb-over rockslide");
 		climbOverRockslide5 = new ObjectStep(this, ObjectID.ROCKSLIDE2_OBSTACLE_UPASS, new WorldPoint(2482, 9679, 0), "Climb-over rockslide");
-		crossTheGrid = new DetailedQuestStep(this, "Cross the grid by trial and error. Keep health above 15, and remember the path for Regicide.");
+		crossTheGrid = new GridPathStep(this, "Cross the grid to the lever by trial and error. Cells you've crossed safely and the row past the grid " +
+			"are marked green, cells you fell through red. Keep health above 15, and remember the path for Regicide.");
 		pullLeverAfterGrid = new ObjectStep(this, ObjectID.PORTCULLIS_LEVER_UP, "Pull the lever to raise the gate.");
 		crossTheGrid.addSubSteps(climbOverRockslide4, climbOverRockslide5, pullLeverAfterGrid);
 

@@ -42,7 +42,7 @@ public class ColdWar extends BasicQuestHelper
 		isInPingPongRoom, isPreWarRoom, isInIcelordPit, isInIcelordRoom, isEmoting, isInPenguinRooms, guardMoved;
 
 	QuestStep talkToLarry, talkToLarryAgain, usePlankOnFirmSnow, useSpadeOnBirdHide, learnPenguinEmotes,
-		talkToLarryAfterEmotes, returnToRelleka, talkToLarryInRelleka, enterPoh, makeClockwork, makePenguin,
+		talkToLarryAfterEmotes, returnToRellekka, talkToLarryInRellekka, enterPoh, makeClockwork, makePenguin,
 		bringSuitToLarry, talkToLarryOnIcebergWithSuit, tuxedoTime, enterPenguinPen, talkToZooPenguin, emoteAtPenguin,
 		exitSuit, talkToLarryMissionReport, readMissionReport, tuxedoTimeLumbridge, talkToThing, emoteAtPenguinInLumbridge,
 		returnToZooPenguin, returnToThing, fredTheFarmer, stealCowbell, askThingAboutOutpost, tellLarryAboutOutpost, kgpAgent,
@@ -73,13 +73,13 @@ public class ColdWar extends BasicQuestHelper
 
 		steps.put(10, learnPenguinEmotes);
 
-		ConditionalStep larryInAfterEmotes = new ConditionalStep(this, talkToLarryInRelleka);
+		ConditionalStep larryInAfterEmotes = new ConditionalStep(this, talkToLarryInRellekka);
 		larryInAfterEmotes.addStep(isOnIceberg, talkToLarryAfterEmotes);
 		steps.put(15, larryInAfterEmotes);
 
-		ConditionalStep larryInRelleka = new ConditionalStep(this, talkToLarryInRelleka);
-		larryInRelleka.addStep(isOnIceberg, returnToRelleka);
-		steps.put(20, larryInRelleka);
+		ConditionalStep larryInRellekka = new ConditionalStep(this, talkToLarryInRellekka);
+		larryInRellekka.addStep(isOnIceberg, returnToRellekka);
+		steps.put(20, larryInRellekka);
 
 		ConditionalStep clockworkPenguin = new ConditionalStep(this, enterPoh);
 		clockworkPenguin.addStep(clockworkSuit, bringSuitToLarry);
@@ -284,9 +284,12 @@ public class ColdWar extends BasicQuestHelper
 		talkToLarryAfterEmotes = new NpcStep(this, NpcID.PENG_LARRY_ICE, new WorldPoint(2670,3988,1), "Talk to Larry again.");
 		talkToLarryAfterEmotes.addDialogStep("That's crazy!");
 
-		returnToRelleka = new ObjectStep(this, ObjectID.PENG_ROW_BOAT_CLICKZONE, "Click the boat to return to Relleka.");
+		returnToRellekka = new ObjectStep(this, ObjectID.PENG_ROW_BOAT_CLICKZONE, "Take the boat back to Rellekka, or right-click Travel on Larry.");
+		// The boat is a clickzone object that can't be outlined
+		((ObjectStep) returnToRellekka).setForceClickboxHighlight(true);
+		returnToRellekka.addDialogStep("Yes");
 
-		talkToLarryInRelleka = new NpcStep(this, NpcID.PENG_LARRY_RELL, new WorldPoint(2707,3732,0), "Talk to Larry in Relleka.");
+		talkToLarryInRellekka = new NpcStep(this, NpcID.PENG_LARRY_RELL, new WorldPoint(2707,3732,0), "Talk to Larry in Rellekka.");
 
 		enterPoh = new DetailedQuestStep(this, "Travel to your POH or another POH with a Crafting table 3 or 4.", clockworkOrSteelBar, plank, silk);
 
@@ -464,8 +467,8 @@ public class ColdWar extends BasicQuestHelper
 		List<PanelDetails> allSteps = new ArrayList<>();
 
 		allSteps.add(new PanelDetails("Larry's Story", Arrays.asList(talkToLarry, talkToLarryAgain), oakPlanks, steelNails, hammer, spade));
-		allSteps.add(new PanelDetails("Penguin Stake-out", Arrays.asList(usePlankOnFirmSnow, useSpadeOnBirdHide, learnPenguinEmotes, talkToLarryAfterEmotes, returnToRelleka), oakPlanks, steelNails, hammer, spade));
-		allSteps.add(new PanelDetails("A Clockwork Penguin", Arrays.asList(talkToLarryInRelleka, enterPoh, makeClockwork, makePenguin, bringSuitToLarry, talkToLarryOnIcebergWithSuit), plank, clockworkOrSteelBar, silk));
+		allSteps.add(new PanelDetails("Penguin Stake-out", Arrays.asList(usePlankOnFirmSnow, useSpadeOnBirdHide, learnPenguinEmotes, talkToLarryAfterEmotes, returnToRellekka), oakPlanks, steelNails, hammer, spade));
+		allSteps.add(new PanelDetails("A Clockwork Penguin", Arrays.asList(talkToLarryInRellekka, enterPoh, makeClockwork, makePenguin, bringSuitToLarry, talkToLarryOnIcebergWithSuit), plank, clockworkOrSteelBar, silk));
 		allSteps.add(new PanelDetails("Ardougne Mission Report", Arrays.asList(tuxedoTime, enterPenguinPen, talkToZooPenguin, talkToLarryMissionReport), clockworkSuit));
 		allSteps.add(new PanelDetails("Lumbridge Mission Report", Arrays.asList(tuxedoTimeLumbridge, talkToThing, returnToZooPenguin, returnToThing, fredTheFarmer, stealCowbell, askThingAboutOutpost), clockworkSuit, rawCodOrCharos, feathers, swampTar, mahoganyPlank, leather, combatGear));
 		allSteps.add(new PanelDetails("Penguin Outpost", Arrays.asList(tellLarryAboutOutpost, kgpAgent, noodle1, noodle2, kgpAgent2, enterAvalanche), clockworkSuit, feathers, swampTar, mahoganyPlank, leather, combatGear));

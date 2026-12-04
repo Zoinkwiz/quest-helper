@@ -31,7 +31,7 @@ public class ColdWar extends BasicQuestHelper
 	//Items Required
 	ItemRequirement oakPlanks, oakPlankHighlight, steelNails, hammer, spade, spadeHighlight, clockworkOrSteelBar,
 		clockwork, steelBar, plank, silk, rawCodOrCharos, swampTar, feathers, mahoganyPlank, leather, cowbell,
-	    clockworkBookHighlight, clockworkSuit, clockworkSuitHighlight, missionReportHighlight, lumbridgeMissionReport, mahoganyPlankHighlight, leatherHighlight,
+	    clockworkSuit, clockworkSuitHighlight, lumbridgeMissionReport, mahoganyPlankHighlight, leatherHighlight,
 		bongos, kgpId;
 
 	//Items Recommended
@@ -39,16 +39,16 @@ public class ColdWar extends BasicQuestHelper
 
 	Requirement isOnIceberg, birdHideBuilt, tableNearby, isPenguin, isInPenguinPen, isAtZoo, isAtLumbridgeSheepFarm,
 		isInAgilityStart, isInAgilityWater, isInAgilityStones, isInAgilityTreadSoftly, isInAgilityCrossIce, isInAgilityDone,
-		isInPingPongRoom, isPreWarRoom, isInIcelordPit, isInIcelordRoom, isEmoting, isInPenguinRooms, guardMoved, notPenguin;
+		isPreWarRoom, isInIcelordPit, isInIcelordRoom, isEmoting, isInPenguinRooms, guardMoved, notPenguin;
 
 	QuestStep talkToLarry, talkToLarryAgain, usePlankOnFirmSnow, useSpadeOnBirdHide, learnPenguinEmotes,
 		talkToLarryAfterEmotes, returnToRellekka, talkToLarryInRellekka, enterPoh, makeClockwork, makePenguin,
 		bringSuitToLarry, talkToLarryOnIcebergWithSuit, tuxedoTime, enterPenguinPen, talkToZooPenguin, emoteAtPenguin,
-		exitSuit, readMissionReport, tuxedoTimeLumbridge, talkToThing, emoteAtPenguinInLumbridge,
+		exitSuit, tuxedoTimeLumbridge, talkToThing, emoteAtPenguinInLumbridge,
 		returnToZooPenguin, returnToThing, fredTheFarmer, stealCowbell, askThingAboutOutpost, tellLarryAboutOutpost, kgpAgent,
 		emoteAtPenguinOutpost, noodle1, noodle2, kgpAgent2, enterAvalanche, kgpAgentInAvalanche, enterAgilityCourse, agilityCourse,
 		agilityEnterWater, agilityExitWater, agilityJumpStones, agilityTreadSoftly, agilityCrossIce, agilityDone,
-		tellLarryAboutArmy, kgpBeforePingPong, pingPong1, removePenguinSuitForBongos, makeBongos, pingPong2,
+		tellLarryAboutArmy, pingPong1, removePenguinSuitForBongos, makeBongos, pingPong2,
 		pingPong3, openControlDoor, enterWarRoom, exitIcelordPen, killIcelords, useChasm, tellLarryPlans,
 		enterAvalanche2, enterAvalanche3, travelToZoo, tuxedoTimeForPhrase, enterPenguinPenForPhrase, tuxedoTimeLumbridgeForPhrase,
 		exitSuitAtZoo, exitSuitForFred, tuxedoTimeForOutpost, leavePenguinPen, leavePenguinPenAfterPhrase, exitSuitBeforeZoo,
@@ -57,7 +57,7 @@ public class ColdWar extends BasicQuestHelper
 
 	//Zones
 	Zone onIceberg, inPenguinPen, inPenguinPen2, atZoo, atLumbridgeSheepFarm, inAgilityStart, inAgilityWater, inAgilityStones,
-		inAgilityTreadSoftly, inAgilityCrossIce, inAgilityDone, inPingPongRoom, preWarRoom, warRoom, inIcelordPit, inIcelordRoom, inPenguinRooms;
+		inAgilityTreadSoftly, inAgilityCrossIce, inAgilityDone, preWarRoom, warRoom, inIcelordPit, inIcelordRoom, inPenguinRooms;
 
 	@Override
 	public Map<Integer, QuestStep> loadSteps()
@@ -227,13 +227,9 @@ public class ColdWar extends BasicQuestHelper
 			1);
 		teleportArdougne = new ItemRequirement("Teleport to Ardougne", ItemID.POH_TABLET_ARDOUGNETELEPORT, 4);
 
-		clockworkBookHighlight = new ItemRequirement("Clockwork book", ItemID.PENG_BOOK);
-		clockworkBookHighlight.setHighlightInInventory(true);
 		clockworkSuit = new ItemRequirement("Clockwork suit", ItemID.PENG_SUIT_UNWOUND);
 		clockworkSuitHighlight = new ItemRequirement("Clockwork suit", ItemID.PENG_SUIT_UNWOUND);
 		clockworkSuitHighlight.setHighlightInInventory(true);
-		missionReportHighlight = new ItemRequirement("Mission report", ItemID.PENG_REPORT_1);
-		missionReportHighlight.setHighlightInInventory(true);
 		lumbridgeMissionReport = new ItemRequirement("Lumbridge mission report", ItemID.PENG_REPORT_2);
 		mahoganyPlankHighlight = new ItemRequirement("Mahogany Plank", ItemID.PLANK_MAHOGANY);
 		mahoganyPlankHighlight.setHighlightInInventory(true);
@@ -259,7 +255,6 @@ public class ColdWar extends BasicQuestHelper
 		inAgilityTreadSoftly = new Zone(new WorldPoint(2635, 4064, 1), new WorldPoint(2662, 4088, 1));
 		inAgilityCrossIce = new Zone(new WorldPoint(2663, 4068, 1), new WorldPoint(2666, 4084, 1));
 		inAgilityDone = new Zone(new WorldPoint(2652, 4035, 1), new WorldPoint(2666, 4042, 1));
-		inPingPongRoom = new Zone(new WorldPoint(2664, 10394, 0), new WorldPoint(2672, 10399, 0));
 		preWarRoom = new Zone(new WorldPoint(2641, 10410, 0), new WorldPoint(2671, 10419, 0));
 		warRoom = new Zone(new WorldPoint(2672, 10405, 0), new WorldPoint(2690, 10430, 0));
 		inIcelordPit = new Zone(new WorldPoint(2639, 10422, 0), new WorldPoint(2652, 10428, 0));
@@ -286,7 +281,6 @@ public class ColdWar extends BasicQuestHelper
 		isInAgilityTreadSoftly = new ZoneRequirement(inAgilityTreadSoftly);
 		isInAgilityCrossIce = new ZoneRequirement(inAgilityCrossIce);
 		isInAgilityDone = new ZoneRequirement(inAgilityDone);
-		isInPingPongRoom = new ZoneRequirement(inPingPongRoom);
 		isPreWarRoom = new ZoneRequirement(preWarRoom, warRoom);
 		isInIcelordPit = new ZoneRequirement(inIcelordPit);
 		isInIcelordRoom = new ZoneRequirement(inIcelordRoom);
@@ -340,7 +334,6 @@ public class ColdWar extends BasicQuestHelper
 		talkToLarryOnIcebergWithSuit = new NpcStep(this, NpcID.PENG_LARRY_ICE, new WorldPoint(2670,3988,1), "Talk to Larry on the iceberg.");
 		talkToLarryOnIcebergWithSuit.addDialogSteps("It looks like a warning message to keep us away.", "Yes");
 
-		readMissionReport = new DetailedQuestStep(this, "Read the mission report.", missionReportHighlight);
 
 		tuxedoTime = new NpcStep(this, NpcID.PENG_LARRY_ZOO, new WorldPoint(2597, 3266, 0), "Unequip cape and weapons and right-click Tuxedo-time Larry at the Ardougne Zoo.");
 		tuxedoTime.addDialogStep("Yes");
@@ -450,8 +443,6 @@ public class ColdWar extends BasicQuestHelper
 		tellLarryAboutArmy = new NpcStep(this, NpcID.PENG_LARRY_ICE,  new WorldPoint(2670,3988,1), "Tell Larry about the penguin army.");
 		tellLarryAboutArmy.addSubSteps(removePenguinSuitAfterAgility);
 
-		kgpBeforePingPong = new NpcStep(this, NpcID.PENG_KGP, new WorldPoint(2655, 10408, 0), "Re-enter the outpost and talk to the KGP agent north of the entrance.");
-		((NpcStep) kgpBeforePingPong).setMaxRoamRange(2);
 
 		pingPong1 = new NpcStep(this, NpcID.PENG_PING, new WorldPoint(2668,10396,0), "Talk to Ping or Pong in the room to the east.");
 		((NpcStep) pingPong1).addAlternateNpcs(NpcID.PENG_PONG);

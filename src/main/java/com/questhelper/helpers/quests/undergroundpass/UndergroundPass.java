@@ -116,7 +116,8 @@ public class UndergroundPass extends BasicQuestHelper
 		rope2 = new ItemRequirement("Rope, multiple in case you fail an agility check", ItemID.ROPE);
 		ropeHighlight = new ItemRequirement("Rope", ItemID.ROPE);
 		ropeHighlight.setHighlightInInventory(true);
-		bow = new ItemRequirement("Bow (not crossbow)", ItemCollections.BOWS, 1, true).isNotConsumed();
+		bow = new ItemRequirement("Bow (not crossbow)", ItemCollections.BOWS).isNotConsumed();
+		bow.addAlternates(ItemID.VENATOR_BOW, ItemID.VENATOR_BOW_ORNAMENT);
 		arrows = new ItemRequirement("Arrows (metal, unpoisoned)", ItemCollections.METAL_ARROWS);
 		arrowsHighlight = arrows.highlighted();
 		spade = new ItemRequirement("Spade", ItemID.SPADE).isNotConsumed();
@@ -150,7 +151,6 @@ public class UndergroundPass extends BasicQuestHelper
 		fireArrow.setHighlightInInventory(true);
 		fireArrow.addAlternates(ItemID.IRON_UNLITARROW, ItemID.STEEL_UNLITARROW, ItemID.MITHRIL_UNLITARROW, ItemID.ADAMANT_UNLITARROW, ItemID.RUNE_UNLITARROW);
 		litArrow = new ItemRequirement("Lit Arrow", ItemID.LITARROW);
-		litArrow.setHighlightInInventory(true);
 		litArrow.addAlternates(ItemID.IRON_LITARROW, ItemID.STEEL_LITARROW, ItemID.MITHRIL_LITARROW, ItemID.ADAMANT_LITARROW, ItemID.RUNE_LITARROW);
 		litArrowEquipped = new ItemRequirement("Lit Arrow", ItemID.LITARROW, 1, true);
 		litArrowEquipped.addAlternates(ItemID.IRON_LITARROW, ItemID.STEEL_LITARROW, ItemID.MITHRIL_LITARROW, ItemID.ADAMANT_LITARROW, ItemID.RUNE_LITARROW);
@@ -343,10 +343,11 @@ public class UndergroundPass extends BasicQuestHelper
 
 		searchBagForCloth = new ObjectStep(this, ObjectID.UPASS_GEAR, new WorldPoint(2452, 9715, 0), "Search the abandoned equipment for an oily cloth.");
 		useClothOnArrow = new DetailedQuestStep(this, "Use the oily cloth on an arrow.", oilyClothHighlight, arrowsHighlight);
-		lightArrow = new DetailedQuestStep(this, "Use the tinderbox on the fire arrow. If you don't have a tinderbox, use the arrow on the nearby fire instead.", fireArrow, tinderboxHighlight);
+		lightArrow = new ObjectStep(this, ObjectID.FIRE, "Use the fire arrow on the fire next to Koftik to light it. You can also use a tinderbox on the arrow.", fireArrow);
+		lightArrow.addIcon(ItemID.UNLITARROW);
 		walkNorthEastOfBridge = new DetailedQuestStep(this, new WorldPoint(2447, 9722, 0), "Walk to the room north of Koftik.",
-			litArrowEquipped);
-		shootBridgeRope = new ObjectStep(this, ObjectID.OLDBRIDGE_GUIDEROPE, "Wield a lit arrow and shoot the guide-rope.", bow, litArrowEquipped);
+			bow, litArrow);
+		shootBridgeRope = new ObjectStep(this, ObjectID.OLDBRIDGE_GUIDEROPE, "Wield your bow and the lit arrow, then shoot the guide-rope.", bow.equipped().highlighted(), litArrowEquipped.highlighted());
 		shootBridgeRope.addSubSteps(searchBagForCloth, useClothOnArrow, lightArrow, walkNorthEastOfBridge);
 
 		leaveFallArea = new ObjectStep(this, ObjectID.CAVEROCKPILE, new WorldPoint(2443, 9652, 0), "Follow the path west to leave.");
@@ -592,7 +593,7 @@ public class UndergroundPass extends BasicQuestHelper
 		crossTheBridge.addStep(isBeforeRockslide1, climbOverRockslide1);
 		crossTheBridge.addStep(isBeforeRockslide2, climbOverRockslide2);
 		crossTheBridge.addStep(isBeforeRockslide3, climbOverRockslide3);
-		crossTheBridge.addStep(new Conditions(isNorthEastOfBridge, litArrowEquipped), shootBridgeRope);
+		crossTheBridge.addStep(new Conditions(isNorthEastOfBridge, litArrow), shootBridgeRope);
 		crossTheBridge.addStep(new Conditions(new Conditions(LogicType.OR, isBeforeBridge, isNorthEastOfBridge), litArrow), walkNorthEastOfBridge);
 		crossTheBridge.addStep(new Conditions(new Conditions(LogicType.OR, isBeforeBridge, isNorthEastOfBridge), fireArrow), lightArrow);
 		crossTheBridge.addStep(new Conditions(new Conditions(LogicType.OR, isBeforeBridge, isNorthEastOfBridge), oilyCloth), useClothOnArrow);

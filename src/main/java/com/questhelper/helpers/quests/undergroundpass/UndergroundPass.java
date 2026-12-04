@@ -75,9 +75,9 @@ public class UndergroundPass extends BasicQuestHelper
 	ItemRequirement food, staminaPotions, coins, telegrabRunes;
 
 	Requirement inCastleFloor2, inWestArdougne, isBeforeRockslide1, isBeforeRockslide2, isBeforeRockslide3,
-		isBeforeBridge, isNorthEastOfBridge, isBeforeThePit, isAfterThePit, isBeforeTheGrid, isAtTheGrid, isAfterTheGrid, isBeforeTrap1,
-		isBeforeTrap2, isBeforeTrap3, isBeforeTrap4, isBeforeTrap5, isInWellArea, isBeforePlank2, isBeforePlank3,
-		isAtOrb1, haveOrb1, haveOrb2, haveOrb3, haveOrb4, isInsideCell, isBeforeLedge, isAfterMaze,
+		isBeforeBridge, isNorthEastOfBridge, isBeforeThePit, isAfterThePit, isBeforeTheGrid, isAtTheGrid, isAfterTheGrid, isInTrapCorridor,
+		isInWellArea, isBeforePlank2, isBeforePlank3,
+		isAtOrb1, isAtOrb3, isOnOrb3Path1, isOnOrb3Path2, isOnOrb3Path3, isOnOrb3Path4, haveOrb1, haveOrb2, haveOrb3, haveOrb4, isInsideCell, isBeforeLedge, isAfterMaze,
 		isInUnicornArea, isInUnicornArea2, haveUnicornHorn, isInKnightsArea, haveBadgeJerro,
 		haveBadgeCarl, haveBadgeHarry, isBeforeIbansDoor, isInDwarfCavern, haveKlanksGauntlets, isInFinalArea,
 		dollImbued, pouredBrew, dollAshed, kalragKilled, doveSmeared, clothInBag, isInFallArea, isInUndergroundSection2,
@@ -87,8 +87,9 @@ public class UndergroundPass extends BasicQuestHelper
 	DetailedQuestStep goToArdougneCastleFloor2, talkToKingLathas, goDownCastleStairs, enterWestArdougne, talkToKoftik,
 		enterTheDungeon, climbOverRockslide1, climbOverRockslide2, climbOverRockslide3, talkToKoftikAtBridge,
 		useClothOnArrow, lightArrow, walkNorthEastOfBridge, shootBridgeRope, collectPlank, searchBagForCloth,
-		crossThePit, climbOverRockslide4, climbOverRockslide5, crossTheGrid, pullLeverAfterGrid, passTrap1,
-		passTrap2, passTrap3, passTrap4, passTrap5, plankRock1, plankRock2, plankRock3, collectOrb1, collectOrb2,
+		crossThePit, climbOverRockslide4, climbOverRockslide5, crossTheGrid, pullLeverAfterGrid, passTraps,
+		plankRock1, plankRock2, plankRock3, collectOrb1, collectOrb2,
+		plankOrb3Rock1, plankOrb3Rock2, plankOrb3Rock3, plankOrb3Rock4, plankOrb3Rock5,
 		collectOrb3, collectOrb4, orbsToFurnace, climbDownWell, pickCellLock, digMud, crossLedge, navigateMaze,
 		goThroughPipe, searchUnicornCage, useRailingOnBoulder, searchUnicornCageAgain, leaveUnicornArea,
 		walkToKnights, killJerro, killCarl, killHarry, useBadgeJerroOnWell, useBadgeHarryOnWell, useBadgeCarlOnWell,
@@ -103,8 +104,8 @@ public class UndergroundPass extends BasicQuestHelper
 	//Zones
 	Zone castleFloor2, westArdougne, beforeRockslide1, beforeRockslide2, beforeRockslide3, beforeBridge,
 		northEastOfBridge, westOfBridge, beforeThePit, afterThePit, beforeTheGrid, atTheGrid, afterTheGrid,
-		beforeTrap1, beforeTrap2, beforeTrap3, beforeTrap4, beforeTrap5, wellArea, beforePlank2, beforePlank3,
-		atOrb1, insideCell, beforeLedge, afterMaze, afterMazeShortcut, inUnicornArea, inUnicornArea2, inKnightsArea1,
+		trapCorridor, wellArea, beforePlank2, beforePlank3,
+		atOrb1, atOrb3, orb3Path1, orb3Path2, orb3Path3, orb3Path4, insideCell, beforeLedge, afterMaze, afterMazeShortcut, inUnicornArea, inUnicornArea2, inKnightsArea1,
 		inKnightsArea2, inKnightsArea3, beforeIbansDoor, inDwarfCavern, inFinalArea, inTemple, inFallArea,
 		inUndergroundSection2P1, inUndergroundSection2P2, inUndergroundSection2P3, inUndergroundSection2P4,
 		inUndergroundSection3, inMaze1, inMaze2, inPostIbanArea;
@@ -222,15 +223,18 @@ public class UndergroundPass extends BasicQuestHelper
 		beforeTheGrid = new Zone(new WorldPoint(2482, 9668, 0), new WorldPoint(2494, 9690, 0));
 		atTheGrid = new Zone(new WorldPoint(2467, 9672, 0), new WorldPoint(2482, 9684, 0));
 		afterTheGrid = new Zone(new WorldPoint(2466, 9672, 0), new WorldPoint(2466, 9683, 0));
-		beforeTrap1 = new Zone(new WorldPoint(2444, 9668, 0), new WorldPoint(2465, 9690, 0));
-		beforeTrap2 = new Zone(new WorldPoint(2441, 9676, 0), new WorldPoint(2442, 9678, 0));
-		beforeTrap3 = new Zone(new WorldPoint(2436, 9675, 0), new WorldPoint(2439, 9683, 0));
-		beforeTrap4 = new Zone(new WorldPoint(2433, 9675, 0), new WorldPoint(2434, 9677, 0));
-		beforeTrap5 = new Zone(new WorldPoint(2431, 9675, 0), new WorldPoint(2431, 9677, 0));
+		trapCorridor = new Zone(new WorldPoint(2431, 9668, 0), new WorldPoint(2465, 9690, 0));
 		wellArea = new Zone(new WorldPoint(2409, 9663, 0), new WorldPoint(2430, 9680, 0));
 		beforePlank2 = new Zone(new WorldPoint(2416, 9682, 0), new WorldPoint(2420, 9684, 0));
 		beforePlank3 = new Zone(new WorldPoint(2414, 9686, 0), new WorldPoint(2420, 9688, 0));
 		atOrb1 = new Zone(new WorldPoint(2412, 9690, 0), new WorldPoint(2422, 9698, 0));
+		// The stretches between the flat rocks on the path to the third orb, from east to west. They include the rocks, which the
+		// player stands on while crossing them, so the step doesn't switch to another one in between.
+		orb3Path1 = new Zone(new WorldPoint(2404, 9673, 0), new WorldPoint(2408, 9678, 0));
+		orb3Path2 = new Zone(new WorldPoint(2401, 9673, 0), new WorldPoint(2403, 9678, 0));
+		orb3Path3 = new Zone(new WorldPoint(2396, 9673, 0), new WorldPoint(2400, 9678, 0));
+		orb3Path4 = new Zone(new WorldPoint(2393, 9673, 0), new WorldPoint(2395, 9678, 0));
+		atOrb3 = new Zone(new WorldPoint(2384, 9674, 0), new WorldPoint(2392, 9679, 0));
 
 		insideCell = new Zone(new WorldPoint(2392, 9650, 0), new WorldPoint(2394, 9654, 0));
 		beforeLedge = new Zone(new WorldPoint(2374, 9639, 0), new WorldPoint(2395, 9647, 0));
@@ -269,11 +273,7 @@ public class UndergroundPass extends BasicQuestHelper
 		isBeforeTheGrid = new ZoneRequirement(beforeTheGrid);
 		isAtTheGrid = new ZoneRequirement(atTheGrid);
 		isAfterTheGrid = new ZoneRequirement(afterTheGrid);
-		isBeforeTrap1 = new ZoneRequirement(beforeTrap1);
-		isBeforeTrap2 = new ZoneRequirement(beforeTrap2);
-		isBeforeTrap3 = new ZoneRequirement(beforeTrap3);
-		isBeforeTrap4 = new ZoneRequirement(beforeTrap4);
-		isBeforeTrap5 = new ZoneRequirement(beforeTrap5);
+		isInTrapCorridor = new ZoneRequirement(trapCorridor);
 		usedOrb1 = new VarbitRequirement(VarbitID.UPASS_CAVEORB_4, 1);
 		usedOrb2 = new VarbitRequirement(VarbitID.UPASS_CAVEORB_3, 1);
 		usedOrb3 = new VarbitRequirement(VarbitID.UPASS_CAVEORB_2, 1);
@@ -290,6 +290,11 @@ public class UndergroundPass extends BasicQuestHelper
 		isBeforePlank2 = new ZoneRequirement(beforePlank2);
 		isBeforePlank3 = new ZoneRequirement(beforePlank3);
 		isAtOrb1 = new ZoneRequirement(atOrb1);
+		isOnOrb3Path1 = new ZoneRequirement(orb3Path1);
+		isOnOrb3Path2 = new ZoneRequirement(orb3Path2);
+		isOnOrb3Path3 = new ZoneRequirement(orb3Path3);
+		isOnOrb3Path4 = new ZoneRequirement(orb3Path4);
+		isAtOrb3 = new ZoneRequirement(atOrb3);
 		isInsideCell = new ZoneRequirement(insideCell);
 		isBeforeLedge = new ZoneRequirement(beforeLedge);
 		isInMaze = new ZoneRequirement(inMaze1, inMaze2);
@@ -389,12 +394,7 @@ public class UndergroundPass extends BasicQuestHelper
 		pullLeverAfterGrid = new ObjectStep(this, ObjectID.PORTCULLIS_LEVER_UP, "Pull the lever to raise the gate.");
 		crossTheGrid.addSubSteps(climbOverRockslide4, climbOverRockslide5, pullLeverAfterGrid);
 
-		passTrap1 = new ObjectStep(this, ObjectID.UPASS_SPEARTRAP, new WorldPoint(2443, 9678, 0), "Either disable or walk past the traps.");
-		passTrap2 = new ObjectStep(this, ObjectID.UPASS_SPEARTRAP, new WorldPoint(2440, 9678, 0), "Either disable or walk past the traps.");
-		passTrap3 = new ObjectStep(this, ObjectID.UPASS_SPEARTRAP, new WorldPoint(2435, 9676, 0), "Either disable or walk past the traps.");
-		passTrap4 = new ObjectStep(this, ObjectID.UPASS_SPEARTRAP, new WorldPoint(2432, 9676, 0), "Either disable or walk past the traps.");
-		passTrap5 = new ObjectStep(this, ObjectID.UPASS_SPEARTRAP, new WorldPoint(2430, 9676, 0), "Either disable or walk past the traps.");
-		passTrap1.addSubSteps(passTrap2, passTrap3, passTrap4, passTrap5);
+		passTraps = new ObjectStep(this, ObjectID.UPASS_SPEARTRAP, "Either disable or walk past the traps to the west.");
 
 		collectOrb1 = new ObjectStep(this, ORB_OF_LIGHT1, "Take the first orb of light.");
 		plankRock1 = new ObjectStep(this, ObjectID.UPASS_DOUBLE_SPRINGTRAP_TRIGGER, new WorldPoint(2418, 9681, 0), "Use a plank on the flat rock to cross it.", plankHighlight);
@@ -407,10 +407,25 @@ public class UndergroundPass extends BasicQuestHelper
 
 		collectOrb2 = new ObjectStep(this, ORB_OF_LIGHT2, new WorldPoint(2385, 9685, 0), "Take the second orb of light north west of the well.");
 		collectOrb3 = new ObjectStep(this, ORB_OF_LIGHT3, new WorldPoint(2386, 9677, 0), "Take the third orb of light west of the well. Remember to use a plank on the flat rocks to cross them.");
+		plankOrb3Rock1 = new ObjectStep(this, ObjectID.UPASS_DOUBLE_SPRINGTRAP_TRIGGER, new WorldPoint(2408, 9674, 0), "Use a plank on the flat rock to cross it.", plankHighlight);
+		plankOrb3Rock1.addIcon(ItemID.WOODPLANK);
+		plankOrb3Rock2 = new ObjectStep(this, ObjectID.UPASS_DOUBLE_SPRINGTRAP_TRIGGER, new WorldPoint(2404, 9675, 0), "Use a plank on the flat rock to cross it.", plankHighlight);
+		plankOrb3Rock2.addIcon(ItemID.WOODPLANK);
+		plankOrb3Rock3 = new ObjectStep(this, ObjectID.UPASS_DOUBLE_SPRINGTRAP_TRIGGER, new WorldPoint(2401, 9675, 0), "Use a plank on the flat rock to cross it.", plankHighlight);
+		plankOrb3Rock3.addIcon(ItemID.WOODPLANK);
+		plankOrb3Rock4 = new ObjectStep(this, ObjectID.UPASS_DOUBLE_SPRINGTRAP_TRIGGER, new WorldPoint(2396, 9677, 0), "Use a plank on the flat rock to cross it.", plankHighlight);
+		plankOrb3Rock4.addIcon(ItemID.WOODPLANK);
+		plankOrb3Rock5 = new ObjectStep(this, ObjectID.UPASS_DOUBLE_SPRINGTRAP_TRIGGER, new WorldPoint(2393, 9676, 0), "Use a plank on the flat rock to cross it.", plankHighlight);
+		plankOrb3Rock5.addIcon(ItemID.WOODPLANK);
+		collectOrb3.addSubSteps(plankOrb3Rock1, plankOrb3Rock2, plankOrb3Rock3, plankOrb3Rock4, plankOrb3Rock5);
 		collectOrb4 = new ObjectStep(this, ObjectID.UPASS_LOGTRAP_TRIGGER, new WorldPoint(2382, 9668, 0), "Search the flat rock to remove the trap and take the fourth orb to the south west of the well.");
 		collectOrb4.addDialogStep("Yes, I'll give it a go.");
-		orbsToFurnace = new ObjectStep(this, ObjectID.FURNACE_UPASS, new WorldPoint(2455, 9683, 0), "Return to the furnace to the east, and use the orbs on it.");
-		climbDownWell = new ObjectStep(this, ObjectID.CAVE_WELL, new WorldPoint(2417, 9675, 0), "Climb down the well.");
+		// The wall traps between the furnace and the well have to be passed again on the way there and back
+		orbsToFurnace = new ObjectStep(this, ObjectID.FURNACE_UPASS, new WorldPoint(2455, 9683, 0), "Return to the furnace to the east, and use the orbs on it. " +
+			"Either disable or walk past the traps on the way.", true)
+			.addAlternateObjects(ObjectID.UPASS_SPEARTRAP);
+		climbDownWell = new ObjectStep(this, ObjectID.CAVE_WELL, new WorldPoint(2417, 9675, 0), "Climb down the well. Either disable or walk past the traps on the way.", true)
+			.addAlternateObjects(ObjectID.UPASS_SPEARTRAP);
 
 		navigateMaze = new DetailedQuestStep(this, "Navigate the maze, or use the shortcut to the south with 50 Thieving.");
 		pickCellLock = new ObjectStep(this, ObjectID.CAVE_RAILINGS2, new WorldPoint(2393, 9655, 0), "Pick the lock to enter the cell.");
@@ -608,8 +623,23 @@ public class UndergroundPass extends BasicQuestHelper
 		theUndergroundPass.addStep(isAtTheGrid, crossTheGrid);
 		theUndergroundPass.addStep(isAfterTheGrid, pullLeverAfterGrid);
 		theUndergroundPass.addStep(destroyedAllOrbs, climbDownWell);
+		// The flat rocks on the north path have to be crossed again on the way back from the first orb
+		theUndergroundPass.addStep(new Conditions(orb1, isAtOrb1), plankRock3);
+		theUndergroundPass.addStep(new Conditions(orb1, isBeforePlank3), plankRock2);
+		theUndergroundPass.addStep(new Conditions(orb1, isBeforePlank2), plankRock1);
+		// The same goes for the flat rocks on the path to the third orb, which is a dead end
+		theUndergroundPass.addStep(new Conditions(orb3, isAtOrb3), plankOrb3Rock5);
+		theUndergroundPass.addStep(new Conditions(orb3, isOnOrb3Path4), plankOrb3Rock4);
+		theUndergroundPass.addStep(new Conditions(orb3, isOnOrb3Path3), plankOrb3Rock3);
+		theUndergroundPass.addStep(new Conditions(orb3, isOnOrb3Path2), plankOrb3Rock2);
+		theUndergroundPass.addStep(new Conditions(orb3, isOnOrb3Path1), plankOrb3Rock1);
 		theUndergroundPass.addStep(new Conditions(haveOrb1, haveOrb2, haveOrb3, haveOrb4), orbsToFurnace);
 		theUndergroundPass.addStep(new Conditions(haveOrb1, haveOrb2, haveOrb3), collectOrb4);
+		theUndergroundPass.addStep(new Conditions(haveOrb1, haveOrb2, isInWellArea), plankOrb3Rock1);
+		theUndergroundPass.addStep(new Conditions(haveOrb1, haveOrb2, isOnOrb3Path1), plankOrb3Rock2);
+		theUndergroundPass.addStep(new Conditions(haveOrb1, haveOrb2, isOnOrb3Path2), plankOrb3Rock3);
+		theUndergroundPass.addStep(new Conditions(haveOrb1, haveOrb2, isOnOrb3Path3), plankOrb3Rock4);
+		theUndergroundPass.addStep(new Conditions(haveOrb1, haveOrb2, isOnOrb3Path4), plankOrb3Rock5);
 		theUndergroundPass.addStep(new Conditions(haveOrb1, haveOrb2), collectOrb3);
 		theUndergroundPass.addStep(new Conditions(haveOrb1), collectOrb2);
 		theUndergroundPass.addStep(isInWellArea, plankRock1);
@@ -617,11 +647,7 @@ public class UndergroundPass extends BasicQuestHelper
 		theUndergroundPass.addStep(isBeforePlank3, plankRock3);
 		theUndergroundPass.addStep(isAtOrb1, collectOrb1);
 
-		theUndergroundPass.addStep(isBeforeTrap1, passTrap1);
-		theUndergroundPass.addStep(isBeforeTrap2, passTrap2);
-		theUndergroundPass.addStep(isBeforeTrap3, passTrap3);
-		theUndergroundPass.addStep(isBeforeTrap4, passTrap4);
-		theUndergroundPass.addStep(isBeforeTrap5, passTrap5);
+		theUndergroundPass.addStep(isInTrapCorridor, passTraps);
 
 		ConditionalStep travelThroughPassSection2 = new ConditionalStep(this, crossTheBridge);
 		travelThroughPassSection2.addStep(isInUndergroundSection2, theUndergroundPass);
@@ -800,7 +826,7 @@ public class UndergroundPass extends BasicQuestHelper
 		List<PanelDetails> allSteps = new ArrayList<>();
 		allSteps.add(new PanelDetails("Starting out", Arrays.asList(talkToKingLathas, talkToKoftik)));
 		allSteps.add(new PanelDetails("The Underground Pass", Arrays.asList(talkToKoftikAtBridge, shootBridgeRope, crossThePit,
-			crossTheGrid, passTrap1, collectOrb1, collectOrb2, collectOrb3, collectOrb4, orbsToFurnace,
+			crossTheGrid, passTraps, collectOrb1, collectOrb2, collectOrb3, collectOrb4, orbsToFurnace,
 			climbDownWell), rope2, bow, arrows, spade, plank, bucket, tinderbox, combatEquipment));
 		allSteps.add(new PanelDetails("Descending Deeper", Arrays.asList(navigateMaze, searchUnicornCage, useRailingOnBoulder)));
 		allSteps.add(new PanelDetails("Cold-blooded Killing", Arrays.asList(searchUnicornCageAgain, walkToKnights, killJerro, killHarry, killCarl, useBadgeJerroOnWell, openIbansDoor)));

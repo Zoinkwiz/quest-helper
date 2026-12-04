@@ -44,13 +44,15 @@ public class ColdWar extends BasicQuestHelper
 	QuestStep talkToLarry, talkToLarryAgain, usePlankOnFirmSnow, useSpadeOnBirdHide, learnPenguinEmotes,
 		talkToLarryAfterEmotes, returnToRellekka, talkToLarryInRellekka, enterPoh, makeClockwork, makePenguin,
 		bringSuitToLarry, talkToLarryOnIcebergWithSuit, tuxedoTime, enterPenguinPen, talkToZooPenguin, emoteAtPenguin,
-		exitSuit, talkToLarryMissionReport, readMissionReport, tuxedoTimeLumbridge, talkToThing, emoteAtPenguinInLumbridge,
+		exitSuit, readMissionReport, tuxedoTimeLumbridge, talkToThing, emoteAtPenguinInLumbridge,
 		returnToZooPenguin, returnToThing, fredTheFarmer, stealCowbell, askThingAboutOutpost, tellLarryAboutOutpost, kgpAgent,
 		emoteAtPenguinOutpost, noodle1, noodle2, kgpAgent2, enterAvalanche, kgpAgentInAvalanche, enterAgilityCourse, agilityCourse,
 		agilityEnterWater, agilityExitWater, agilityJumpStones, agilityTreadSoftly, agilityCrossIce, agilityDone,
 		tellLarryAboutArmy, kgpBeforePingPong, pingPong1, removePenguinSuitForBongos, makeBongos, pingPong2,
 		pingPong3, openControlDoor, enterWarRoom, exitIcelordPen, killIcelords, useChasm, tellLarryPlans,
-		enterAvalanche2, enterAvalanche3;
+		enterAvalanche2, enterAvalanche3, travelToZoo, tuxedoTimeForPhrase, enterPenguinPenForPhrase, tuxedoTimeLumbridgeForPhrase,
+		exitSuitAtZoo, exitSuitForFred, tuxedoTimeForOutpost, leavePenguinPen, leavePenguinPenAfterPhrase, exitSuitBeforeZoo,
+		exitSuitBeforeIceberg;
 
 	//Zones
 	Zone onIceberg, inPenguinPen, inPenguinPen2, atZoo, atLumbridgeSheepFarm, inAgilityStart, inAgilityWater, inAgilityStones,
@@ -100,22 +102,40 @@ public class ColdWar extends BasicQuestHelper
 		ConditionalStep lumbridgeVisit1 = new ConditionalStep(this, tuxedoTimeLumbridge);
 		lumbridgeVisit1.addStep(new Conditions(isEmoting), emoteAtPenguinInLumbridge);
 		lumbridgeVisit1.addStep(new Conditions(isPenguin, isAtLumbridgeSheepFarm), talkToThing);
+		lumbridgeVisit1.addStep(isInPenguinPen, leavePenguinPen);
 		lumbridgeVisit1.addStep(new Conditions(isPenguin, isAtZoo), exitSuit);
 		steps.put(45, lumbridgeVisit1);
 
-		steps.put(50, returnToZooPenguin);
+		ConditionalStep getPhrase = new ConditionalStep(this, travelToZoo);
+		getPhrase.addStep(isEmoting, emoteAtPenguin);
+		getPhrase.addStep(isInPenguinPen, returnToZooPenguin);
+		getPhrase.addStep(new Conditions(isPenguin, isAtZoo), enterPenguinPenForPhrase);
+		getPhrase.addStep(isAtZoo, tuxedoTimeForPhrase);
+		getPhrase.addStep(isPenguin, exitSuitBeforeZoo);
+		steps.put(50, getPhrase);
 
-		steps.put(55, returnToThing);
+		ConditionalStep givePhrase = new ConditionalStep(this, tuxedoTimeLumbridgeForPhrase);
+		givePhrase.addStep(isEmoting, emoteAtPenguinInLumbridge);
+		givePhrase.addStep(new Conditions(isPenguin, isAtLumbridgeSheepFarm), returnToThing);
+		givePhrase.addStep(isInPenguinPen, leavePenguinPenAfterPhrase);
+		givePhrase.addStep(new Conditions(isPenguin, isAtZoo), exitSuitAtZoo);
+		steps.put(55, givePhrase);
 
-		steps.put(60, fredTheFarmer);
+		ConditionalStep talkToFred = new ConditionalStep(this, fredTheFarmer);
+		talkToFred.addStep(isPenguin, exitSuitForFred);
+		steps.put(60, talkToFred);
 
+		// The cowbell isn't needed for the sheep-penguins, but it's on the way and needed later
 		ConditionalStep outpostInfo = new ConditionalStep(this, stealCowbell);
-		outpostInfo.addStep(cowbell, askThingAboutOutpost);
+		outpostInfo.addStep(isEmoting, emoteAtPenguinInLumbridge);
+		outpostInfo.addStep(isPenguin, askThingAboutOutpost);
+		outpostInfo.addStep(cowbell, tuxedoTimeForOutpost);
 		steps.put(65, outpostInfo);
 
 		ConditionalStep enterTheIceberg = new ConditionalStep(this, tellLarryAboutOutpost);
 		enterTheIceberg.addStep(isEmoting, emoteAtPenguinOutpost);
 		enterTheIceberg.addStep(isOnIceberg, kgpAgent);
+		enterTheIceberg.addStep(isPenguin, exitSuitBeforeIceberg);
 		steps.put(70, enterTheIceberg);
 
 		steps.put(75, noodle1);
@@ -320,9 +340,8 @@ public class ColdWar extends BasicQuestHelper
 
 		emoteAtPenguin = new PuzzleWrapperStep(this, new PenguinEmote(this), "Perform the correct series of emotes to the penguin.");
 
+		leavePenguinPen = new ObjectStep(this, ObjectID.PENG_ARDOUGNE_ENCLOSURE_DOOR, new WorldPoint(2594, 3266, 0), "Leave the penguin pen.");
 		exitSuit = new NpcStep(this, NpcID.PENG_LARRY_ZOO, new WorldPoint(2597, 3266, 0), "Talk to Larry to exit the penguin suit.");
-		talkToLarryMissionReport = new NpcStep(this, NpcID.PENG_LARRY_ZOO, new WorldPoint(2597, 3266, 0), "Talk to Larry about the mission report, then travel to the sheep farm in Lumbridge.");
-		talkToLarryMissionReport.addSubSteps(exitSuit);
 
 		tuxedoTimeLumbridge = new NpcStep(this, NpcID.PENG_LARRY_ZOO, new WorldPoint(3212, 3263, 0), "Tuxedo-time Larry in the Lumbridge sheep farm.");
 
@@ -330,24 +349,53 @@ public class ColdWar extends BasicQuestHelper
 
 		emoteAtPenguinInLumbridge = new PuzzleWrapperStep(this, new PenguinEmote(this), "Perform the correct series of emotes to the penguin.");
 
-		returnToZooPenguin = new NpcStep(this, NpcID.PENG_ZOO, new WorldPoint(2596, 3270, 0), "Return to the Ardougne Zoo penguin with either a raw cod, or wearing the ring of charos.", rawCodOrCharos);
+		exitSuitBeforeZoo = new NpcStep(this, NpcID.PENG_LARRY_ZOO, new WorldPoint(3212, 3263, 0), "Talk to Larry to leave the penguin suit.");
+
+		travelToZoo = new NpcStep(this, NpcID.PENG_LARRY_ZOO, new WorldPoint(3212, 3263, 0), "Go back to the Ardougne Zoo. Larry in the Lumbridge sheep farm " +
+			"can teleport you there.", rawCodOrCharos);
+		travelToZoo.addDialogStep("Yes");
+
+		tuxedoTimeForPhrase = new NpcStep(this, NpcID.PENG_LARRY_ZOO, new WorldPoint(2597, 3266, 0), "Unequip your cape and weapons and right-click Tuxedo-time on Larry.", rawCodOrCharos);
+		tuxedoTimeForPhrase.addDialogStep("Yes");
+
+		enterPenguinPenForPhrase = new ObjectStep(this, ObjectID.PENG_ARDOUGNE_ENCLOSURE_DOOR, new WorldPoint(2594, 3266, 0), "Enter the penguin pen.", rawCodOrCharos);
+
+		returnToZooPenguin = new NpcStep(this, NpcID.PENG_ZOO, new WorldPoint(2596, 3270, 0), "Ask the zoo penguin for the secret phrase. " +
+			"Have a raw cod in your inventory or wear the Ring of Charos (a).", rawCodOrCharos);
 		returnToZooPenguin.addDialogSteps(
 			"I need that phrase!", "The penguins in Lumbridge refuse to talk to me.",
-			"I must have left the outpost before they gave out the phrase.", "Sure!");
+			"I must have left the outpost before they gave out the phrase.", "Uh, I forgot what the phrase was.", "Sure!");
+		returnToZooPenguin.addSubSteps(exitSuitBeforeZoo, travelToZoo, tuxedoTimeForPhrase, enterPenguinPenForPhrase);
+
+		exitSuitAtZoo = new NpcStep(this, NpcID.PENG_LARRY_ZOO, new WorldPoint(2597, 3266, 0), "Talk to Larry to leave the penguin suit.");
+
+		tuxedoTimeLumbridgeForPhrase = new NpcStep(this, NpcID.PENG_LARRY_ZOO, new WorldPoint(3212, 3263, 0), "Go back to the Lumbridge sheep farm " +
+			"and Tuxedo-time Larry. Larry won't teleport you there this time.", clockworkSuit);
 
 		returnToThing = new NpcStep(this, NpcID.SHEEP_SHEARER_THE_THING, new WorldPoint(3201, 3266, 0), "Speak to the sheep-penguins again in the Lumbridge sheep farm.", clockworkSuit);
+		leavePenguinPenAfterPhrase = new ObjectStep(this, ObjectID.PENG_ARDOUGNE_ENCLOSURE_DOOR, new WorldPoint(2594, 3266, 0), "Leave the penguin pen.");
+		returnToThing.addSubSteps(leavePenguinPenAfterPhrase, exitSuitAtZoo, tuxedoTimeLumbridgeForPhrase);
+
+		exitSuitForFred = new NpcStep(this, NpcID.PENG_LARRY_ZOO, new WorldPoint(3212, 3263, 0), "Talk to Larry to leave the penguin suit.");
 
 		fredTheFarmer = new NpcStep(this, NpcID.FRED_THE_FARMER, new WorldPoint(3189, 3273, 0), "Talk to Fred the Farmer without the penguin suit.");
 		fredTheFarmer.addDialogStep("I need to talk to you about penguins.");
 		fredTheFarmer.addDialogStep("Bully Fred");
+		fredTheFarmer.addSubSteps(exitSuitForFred);
 
-		stealCowbell = new ObjectStep(this, ObjectID.FAT_COW, new WorldPoint(3172, 3318, 0), "Steal a cowbell from a dairy cow.");
+		stealCowbell = new ObjectStep(this, ObjectID.FAT_COW, new WorldPoint(3172, 3318, 0), "Steal a cowbell from a dairy cow north of the sheep farm. " +
+			"You'll need it later in the quest.");
+
+		tuxedoTimeForOutpost = new NpcStep(this, NpcID.PENG_LARRY_ZOO, new WorldPoint(3212, 3263, 0), "Tuxedo-time Larry in the Lumbridge sheep farm.", clockworkSuit);
 
 		askThingAboutOutpost = new NpcStep(this, NpcID.SHEEP_SHEARER_THE_THING, new WorldPoint(3201, 3266, 0), "Speak to the sheep-penguins once again in the Lumbridge sheep farm to learn about the outpost.", clockworkSuit);
 		askThingAboutOutpost.addDialogStep("The Farmer is harmless.");
+		askThingAboutOutpost.addSubSteps(tuxedoTimeForOutpost);
 
 		tellLarryAboutOutpost = new NpcStep(this, NpcID.PENG_LARRY_ZOO, new WorldPoint(3212, 3263, 0), "Tell Larry about the outpost and travel back to the iceberg.", swampTar, feathers, lumbridgeMissionReport);
 		tellLarryAboutOutpost.addDialogStep("Yes");
+		exitSuitBeforeIceberg = new NpcStep(this, NpcID.PENG_LARRY_ZOO, new WorldPoint(3212, 3263, 0), "Talk to Larry to leave the penguin suit.");
+		tellLarryAboutOutpost.addSubSteps(exitSuitBeforeIceberg);
 
 		kgpAgent = new NpcStep(this, NpcID.PENG_KGP, new WorldPoint(2639, 4008, 1), "Jump in the penguin suit and talk to the KGP Agent on the north west portion of the iceberg.");
 
@@ -469,7 +517,7 @@ public class ColdWar extends BasicQuestHelper
 		allSteps.add(new PanelDetails("Larry's Story", Arrays.asList(talkToLarry, talkToLarryAgain), oakPlanks, steelNails, hammer, spade));
 		allSteps.add(new PanelDetails("Penguin Stake-out", Arrays.asList(usePlankOnFirmSnow, useSpadeOnBirdHide, learnPenguinEmotes, talkToLarryAfterEmotes, returnToRellekka), oakPlanks, steelNails, hammer, spade));
 		allSteps.add(new PanelDetails("A Clockwork Penguin", Arrays.asList(talkToLarryInRellekka, enterPoh, makeClockwork, makePenguin, bringSuitToLarry, talkToLarryOnIcebergWithSuit), plank, clockworkOrSteelBar, silk));
-		allSteps.add(new PanelDetails("Ardougne Mission Report", Arrays.asList(tuxedoTime, enterPenguinPen, talkToZooPenguin, talkToLarryMissionReport), clockworkSuit));
+		allSteps.add(new PanelDetails("Ardougne Mission Report", Arrays.asList(tuxedoTime, enterPenguinPen, talkToZooPenguin, leavePenguinPen, exitSuit), clockworkSuit));
 		allSteps.add(new PanelDetails("Lumbridge Mission Report", Arrays.asList(tuxedoTimeLumbridge, talkToThing, returnToZooPenguin, returnToThing, fredTheFarmer, stealCowbell, askThingAboutOutpost), clockworkSuit, rawCodOrCharos, feathers, swampTar, mahoganyPlank, leather, combatGear));
 		allSteps.add(new PanelDetails("Penguin Outpost", Arrays.asList(tellLarryAboutOutpost, kgpAgent, noodle1, noodle2, kgpAgent2, enterAvalanche), clockworkSuit, feathers, swampTar, mahoganyPlank, leather, combatGear));
 		allSteps.add(new PanelDetails("Briefing and Agility", Arrays.asList(kgpAgentInAvalanche, agilityCourse, tellLarryAboutArmy), clockworkSuit, mahoganyPlank, leather, combatGear));

@@ -357,7 +357,10 @@ public class UndergroundPass extends BasicQuestHelper
 		shootBridgeRope = new ObjectStep(this, ObjectID.OLDBRIDGE_GUIDEROPE, "Wield your bow and the lit arrow, then shoot the guide-rope.", bow.equipped().highlighted(), litArrowEquipped.highlighted());
 		shootBridgeRope.addSubSteps(searchBagForCloth, useClothOnArrow, lightArrow, walkNorthEastOfBridge);
 
-		leaveFallArea = new ObjectStep(this, ObjectID.CAVEROCKPILE, new WorldPoint(2443, 9652, 0), "Follow the path west to leave.");
+		leaveFallArea = new ObjectStep(this, ObjectID.CAVEROCKPILE, new WorldPoint(2443, 9652, 0), "Follow the path west to leave, climbing over the rockslides on the way.", true)
+			.addAlternateObjects(ObjectID.ROCKSLIDE2_OBSTACLE_UPASS);
+		// The arrow would point at the closest rockslide, which can be one you've already climbed
+		leaveFallArea.setHideWorldArrow(true);
 		leaveFallArea.setLinePoints(Arrays.asList(
 			new WorldPoint(2485, 9648, 0),
 			new WorldPoint(2485, 9645, 0),
@@ -431,7 +434,10 @@ public class UndergroundPass extends BasicQuestHelper
 		climbDownWell = new ObjectStep(this, ObjectID.CAVE_WELL, new WorldPoint(2417, 9675, 0), "Climb down the well. Either disable or walk past the traps on the way.", true)
 			.addAlternateObjects(ObjectID.UPASS_SPEARTRAP);
 
-		navigateMaze = new DetailedQuestStep(this, "Navigate the maze, or use the shortcut to the south with 50 Thieving.");
+		navigateMaze = new DetailedQuestStep(this, "If you have 50 Thieving, pick the lock of the gate to the south to skip the maze. " +
+			"Otherwise, cross the marked stone bridges. If you fall off a bridge, climb back up and try it again.");
+		navigateMaze.addHighlightZones(new Zone[]{new Zone(new WorldPoint(2380, 9634, 0)), new Zone(new WorldPoint(2387, 9631, 0)),
+			new Zone(new WorldPoint(2392, 9627, 0)), new Zone(new WorldPoint(2399, 9632, 0)), new Zone(new WorldPoint(2406, 9637, 0))});
 		pickCellLock = new ObjectStep(this, ObjectID.CAVE_RAILINGS2, new WorldPoint(2393, 9655, 0), "Pick the lock to enter the cell.");
 		digMud = new ObjectStep(this, ObjectID.UPASS_MUD, new WorldPoint(2393, 9650, 0), "Dig the loose mud.", spadeHighlight);
 		digMud.addIcon(ItemID.SPADE);
@@ -472,8 +478,11 @@ public class UndergroundPass extends BasicQuestHelper
 
 		goBackUpToIbansCavern = new ObjectStep(this, ObjectID.CAVEWALLTUNNEL_UPASS_UP, new WorldPoint(2336, 9793, 0), "Return up to Iban's Cavern.");
 
+		// The two bridges over the gaps between the south east corner and the rest of the area
+		Zone[] witchAreaBridges = {new Zone(new WorldPoint(2156, 4582, 1)), new Zone(new WorldPoint(2147, 4583, 1))};
 		pickUpWitchsCat = new NpcStep(this, NpcID.CAVEWITCHCAT_VIS, new WorldPoint(2131, 4602, 1), "Start from the south east corner of the bridges, and go northwest along them and retrieve the witch's cat.");
 		pickUpWitchsCat.addSubSteps(goBackUpToIbansCavern);
+		pickUpWitchsCat.addHighlightZones(witchAreaBridges);
 		pickUpWitchsCat.setLinePoints(Arrays.asList(
 			new WorldPoint(2149, 4547, 1),
 			new WorldPoint(2172, 4547, 1),
@@ -492,9 +501,15 @@ public class UndergroundPass extends BasicQuestHelper
 
 		useCatOnDoor = new ObjectStep(this, ObjectID.CAVEWITCH_DOOR, new WorldPoint(2158, 4566, 1), "Use the cat on the witch's door in the south east corner of the area to distract her.", witchsCat);
 		useCatOnDoor.addIcon(ItemID.CAVEWITCHCAT);
-		searchWitchsChest = new ObjectStep(this, ObjectID.CAVEWITCHCHEST, new WorldPoint(2157, 4564, 1), "Search the chest in the witch's house. You'll need 4 empty inventory slots.");
+		useCatOnDoor.addHighlightZones(witchAreaBridges);
+		searchWitchsChest = new ObjectStep(this, ObjectID.CAVEWITCHCHEST, new WorldPoint(2157, 4564, 1), "Open the witch's door and search the chest inside. You'll need 4 empty inventory slots.", true)
+			.addAlternateObjects(ObjectID.CAVEWITCH_DOOR);
 
-		killHolthion = new NpcStep(this, NpcID.HOLTHION_VIS, new WorldPoint(2133, 4555, 1), "From the south east corner of the area, head west then south along the pathways. Kill Holthion and pick up his amulet.", amuletHolthion);
+		killHolthion = new NpcStep(this, NpcID.HOLTHION_VIS, new WorldPoint(2133, 4555, 1), "Leave the witch's house through the door. From the south east corner of the area, head west then south along the pathways. " +
+			"Kill Holthion and pick up his amulet.", amuletHolthion);
+		Zone holthionBridge = new Zone(new WorldPoint(2142, 4562, 1));
+		killHolthion.addHighlightZones(witchAreaBridges);
+		killHolthion.addHighlightZone(holthionBridge);
 		killHolthion.setLinePoints(Arrays.asList(
 			new WorldPoint(2169, 4582, 1),
 			new WorldPoint(2152, 4582, 1),
@@ -512,6 +527,9 @@ public class UndergroundPass extends BasicQuestHelper
 		useAshOnDoll = new DetailedQuestStep(this, "Use the ashes on the doll.", ibansAshes, dollOfIbanHighlighted);
 		useDoveOnDoll = new DetailedQuestStep(this, "Use the dove on the doll.", ibansDove, dollOfIbanHighlighted);
 		returnToDwarfs = new ObjectStep(this, ObjectID.CAVEWALLTUNNEL_UPASS_DOWN, new WorldPoint(2150, 4545, 1), "Return to the dwarf encampment on the lower level.");
+		// The way back crosses the same bridges as the way to Holthion
+		returnToDwarfs.addHighlightZones(witchAreaBridges);
+		returnToDwarfs.addHighlightZone(holthionBridge);
 		pickUpBucket = new ItemStep(this, new WorldPoint(2309, 9798, 0), "Pick up a bucket in the large dwarf encampment building.", bucket);
 		pickUpTinderbox = new ItemStep(this, new WorldPoint(2324, 9800, 0), "Pick up a tinderbox in the small dwarf encampment building.", tinderbox);
 		useBucketOnBrew = new ObjectStep(this, ObjectID.UPASSDWARFBREWBARREL, new WorldPoint(2327, 9799, 0), "Use a bucket on the brew barrel in the dwarf encampment on the south west.", bucketHighlight);
@@ -538,9 +556,14 @@ public class UndergroundPass extends BasicQuestHelper
 			new WorldPoint(2140, 4702, 1),
 			new WorldPoint(2136, 4702, 1)
 		));
+		Zone northWestBridge = new Zone(new WorldPoint(2121, 4686, 1));
+		searchCage.addHighlightZone(northWestBridge);
 		searchCage.addSubSteps(ascendToHalfSoulless, useDoveOnDoll);
 
 		killDisciple = new NpcStep(this, NpcID.IBANMONK_VIS, new WorldPoint(2163, 4648, 1), "Travel along the pathways from the north west corner of the area to the middle. Kill a disciple of Iban and take their robes.", true, dollOfIban);
+		// The line starts in the north west corner, so it crosses the bridge there as well
+		Zone templeBridge = new Zone(new WorldPoint(2162, 4663, 1));
+		killDisciple.addHighlightZones(new Zone[]{northWestBridge, templeBridge});
 		killDisciple.setLinePoints(Arrays.asList(
 			new WorldPoint(2117, 4686, 1),
 			new WorldPoint(2128, 4686, 1),
@@ -563,6 +586,7 @@ public class UndergroundPass extends BasicQuestHelper
 			new WorldPoint(2161, 4654, 1)
 		));
 		enterTemple = new ObjectStep(this, ObjectID.UPASS_TEMPLEDOOR_CLOSED_RIGHT, new WorldPoint(2144, 4648, 1), "Enter the Temple of Iban wearing monk robes. Prepare to use Iban's doll on the well, as Iban can deal lots of damage quickly.", robeTopEquipped, robeBottomEquipped);
+		enterTemple.addHighlightZones(new Zone[]{northWestBridge, templeBridge, new Zone(new WorldPoint(2161, 4654, 1))});
 		enterTemple.setLinePoints(Arrays.asList(
 			new WorldPoint(2117, 4686, 1),
 			new WorldPoint(2128, 4686, 1),

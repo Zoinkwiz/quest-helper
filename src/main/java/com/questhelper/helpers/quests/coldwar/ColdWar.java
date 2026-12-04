@@ -31,7 +31,7 @@ public class ColdWar extends BasicQuestHelper
 	//Items Required
 	ItemRequirement oakPlanks, oakPlankHighlight, steelNails, hammer, spade, spadeHighlight, clockworkOrSteelBar,
 		clockwork, steelBar, plank, silk, rawCodOrCharos, swampTar, feathers, mahoganyPlank, leather, cowbell,
-	    clockworkBookHighlight, clockworkSuit, clockworkSuitHighlight, missionReportHighlight, lumbridgeMissionReport, mahoganyPlankHighlight, leatherHighlight,
+	    clockworkSuit, clockworkSuitHighlight, lumbridgeMissionReport, mahoganyPlankHighlight, leatherHighlight,
 		bongos, kgpId;
 
 	//Items Recommended
@@ -39,22 +39,25 @@ public class ColdWar extends BasicQuestHelper
 
 	Requirement isOnIceberg, birdHideBuilt, tableNearby, isPenguin, isInPenguinPen, isAtZoo, isAtLumbridgeSheepFarm,
 		isInAgilityStart, isInAgilityWater, isInAgilityStones, isInAgilityTreadSoftly, isInAgilityCrossIce, isInAgilityDone,
-		isInPingPongRoom, isPreWarRoom, isInIcelordPit, isInIcelordRoom, isEmoting, isInPenguinRooms, guardMoved;
+		isPreWarRoom, isInIcelordPit, isInIcelordRoom, isEmoting, isInPenguinRooms, guardMoved, notPenguin;
 
 	QuestStep talkToLarry, talkToLarryAgain, usePlankOnFirmSnow, useSpadeOnBirdHide, learnPenguinEmotes,
-		talkToLarryAfterEmotes, returnToRelleka, talkToLarryInRelleka, enterPoh, makeClockwork, makePenguin,
+		talkToLarryAfterEmotes, returnToRellekka, talkToLarryInRellekka, enterPoh, makeClockwork, makePenguin,
 		bringSuitToLarry, talkToLarryOnIcebergWithSuit, tuxedoTime, enterPenguinPen, talkToZooPenguin, emoteAtPenguin,
-		exitSuit, talkToLarryMissionReport, readMissionReport, tuxedoTimeLumbridge, talkToThing, emoteAtPenguinInLumbridge,
+		exitSuit, tuxedoTimeLumbridge, talkToThing, emoteAtPenguinInLumbridge,
 		returnToZooPenguin, returnToThing, fredTheFarmer, stealCowbell, askThingAboutOutpost, tellLarryAboutOutpost, kgpAgent,
 		emoteAtPenguinOutpost, noodle1, noodle2, kgpAgent2, enterAvalanche, kgpAgentInAvalanche, enterAgilityCourse, agilityCourse,
 		agilityEnterWater, agilityExitWater, agilityJumpStones, agilityTreadSoftly, agilityCrossIce, agilityDone,
-		tellLarryAboutArmy, kgpBeforePingPong, pingPong1, removePenguinSuitForBongos, makeBongos, pingPong2,
+		tellLarryAboutArmy, pingPong1, removePenguinSuitForBongos, makeBongos, pingPong2,
 		pingPong3, openControlDoor, enterWarRoom, exitIcelordPen, killIcelords, useChasm, tellLarryPlans,
-		enterAvalanche2, enterAvalanche3;
+		enterAvalanche2, enterAvalanche3, travelToZoo, tuxedoTimeForPhrase, enterPenguinPenForPhrase, tuxedoTimeLumbridgeForPhrase,
+		exitSuitAtZoo, exitSuitForFred, tuxedoTimeForOutpost, leavePenguinPen, leavePenguinPenAfterPhrase, exitSuitBeforeZoo,
+		exitSuitBeforeIceberg, tuxedoTimeForKgp, tuxedoTimeForDebrief, tuxedoTimeForPingPong, tuxedoTimeForBand,
+		removePenguinSuitAfterAgility, stealCowbellForBand;
 
 	//Zones
 	Zone onIceberg, inPenguinPen, inPenguinPen2, atZoo, atLumbridgeSheepFarm, inAgilityStart, inAgilityWater, inAgilityStones,
-		inAgilityTreadSoftly, inAgilityCrossIce, inAgilityDone, inPingPongRoom, preWarRoom, inIcelordPit, inIcelordRoom, inPenguinRooms;
+		inAgilityTreadSoftly, inAgilityCrossIce, inAgilityDone, preWarRoom, warRoom, inIcelordPit, inIcelordRoom, inPenguinRooms;
 
 	@Override
 	public Map<Integer, QuestStep> loadSteps()
@@ -73,13 +76,13 @@ public class ColdWar extends BasicQuestHelper
 
 		steps.put(10, learnPenguinEmotes);
 
-		ConditionalStep larryInAfterEmotes = new ConditionalStep(this, talkToLarryInRelleka);
+		ConditionalStep larryInAfterEmotes = new ConditionalStep(this, talkToLarryInRellekka);
 		larryInAfterEmotes.addStep(isOnIceberg, talkToLarryAfterEmotes);
 		steps.put(15, larryInAfterEmotes);
 
-		ConditionalStep larryInRelleka = new ConditionalStep(this, talkToLarryInRelleka);
-		larryInRelleka.addStep(isOnIceberg, returnToRelleka);
-		steps.put(20, larryInRelleka);
+		ConditionalStep larryInRellekka = new ConditionalStep(this, talkToLarryInRellekka);
+		larryInRellekka.addStep(isOnIceberg, returnToRellekka);
+		steps.put(20, larryInRellekka);
 
 		ConditionalStep clockworkPenguin = new ConditionalStep(this, enterPoh);
 		clockworkPenguin.addStep(clockworkSuit, bringSuitToLarry);
@@ -100,22 +103,41 @@ public class ColdWar extends BasicQuestHelper
 		ConditionalStep lumbridgeVisit1 = new ConditionalStep(this, tuxedoTimeLumbridge);
 		lumbridgeVisit1.addStep(new Conditions(isEmoting), emoteAtPenguinInLumbridge);
 		lumbridgeVisit1.addStep(new Conditions(isPenguin, isAtLumbridgeSheepFarm), talkToThing);
+		lumbridgeVisit1.addStep(isInPenguinPen, leavePenguinPen);
 		lumbridgeVisit1.addStep(new Conditions(isPenguin, isAtZoo), exitSuit);
 		steps.put(45, lumbridgeVisit1);
 
-		steps.put(50, returnToZooPenguin);
+		ConditionalStep getPhrase = new ConditionalStep(this, travelToZoo);
+		getPhrase.addStep(isEmoting, emoteAtPenguin);
+		getPhrase.addStep(isInPenguinPen, returnToZooPenguin);
+		getPhrase.addStep(new Conditions(isPenguin, isAtZoo), enterPenguinPenForPhrase);
+		getPhrase.addStep(isAtZoo, tuxedoTimeForPhrase);
+		getPhrase.addStep(isPenguin, exitSuitBeforeZoo);
+		steps.put(50, getPhrase);
 
-		steps.put(55, returnToThing);
+		ConditionalStep givePhrase = new ConditionalStep(this, tuxedoTimeLumbridgeForPhrase);
+		givePhrase.addStep(isEmoting, emoteAtPenguinInLumbridge);
+		givePhrase.addStep(new Conditions(isPenguin, isAtLumbridgeSheepFarm), returnToThing);
+		givePhrase.addStep(isInPenguinPen, leavePenguinPenAfterPhrase);
+		givePhrase.addStep(new Conditions(isPenguin, isAtZoo), exitSuitAtZoo);
+		steps.put(55, givePhrase);
 
-		steps.put(60, fredTheFarmer);
+		ConditionalStep talkToFred = new ConditionalStep(this, fredTheFarmer);
+		talkToFred.addStep(isPenguin, exitSuitForFred);
+		steps.put(60, talkToFred);
 
+		// The cowbell isn't needed for the sheep-penguins, but it's on the way and needed later
 		ConditionalStep outpostInfo = new ConditionalStep(this, stealCowbell);
-		outpostInfo.addStep(cowbell, askThingAboutOutpost);
+		outpostInfo.addStep(isEmoting, emoteAtPenguinInLumbridge);
+		outpostInfo.addStep(isPenguin, askThingAboutOutpost);
+		outpostInfo.addStep(cowbell, tuxedoTimeForOutpost);
 		steps.put(65, outpostInfo);
 
 		ConditionalStep enterTheIceberg = new ConditionalStep(this, tellLarryAboutOutpost);
 		enterTheIceberg.addStep(isEmoting, emoteAtPenguinOutpost);
+		enterTheIceberg.addStep(new Conditions(isOnIceberg, notPenguin), tuxedoTimeForKgp);
 		enterTheIceberg.addStep(isOnIceberg, kgpAgent);
+		enterTheIceberg.addStep(isPenguin, exitSuitBeforeIceberg);
 		steps.put(70, enterTheIceberg);
 
 		steps.put(75, noodle1);
@@ -125,6 +147,7 @@ public class ColdWar extends BasicQuestHelper
 		steps.put(85, kgpAgent2);
 
 		ConditionalStep debriefSteps = new ConditionalStep(this, enterAvalanche);
+		debriefSteps.addStep(notPenguin, tuxedoTimeForDebrief);
 		debriefSteps.addStep(isInPenguinRooms, kgpAgentInAvalanche);
 		steps.put(90, debriefSteps);
 		steps.put(95, debriefSteps);
@@ -138,21 +161,27 @@ public class ColdWar extends BasicQuestHelper
 		agilityCourse.addStep(isInAgilityDone, agilityDone);
 		steps.put(100, agilityCourse);
 
-		steps.put(105, tellLarryAboutArmy);
+		ConditionalStep reportArmy = new ConditionalStep(this, tellLarryAboutArmy);
+		reportArmy.addStep(isPenguin, removePenguinSuitAfterAgility);
+		steps.put(105, reportArmy);
 
 		ConditionalStep goTalkToPingPong = new ConditionalStep(this, enterAvalanche2);
+		goTalkToPingPong.addStep(notPenguin, tuxedoTimeForPingPong);
 		goTalkToPingPong.addStep(isInPenguinRooms, pingPong1);
 		steps.put(110, goTalkToPingPong);
 
 		ConditionalStep gatherInstruments = new ConditionalStep(this, makeBongos);
 		gatherInstruments.addStep(new Conditions(bongos, cowbell, isInPenguinRooms), pingPong2);
+		gatherInstruments.addStep(new Conditions(bongos, cowbell, notPenguin), tuxedoTimeForBand);
 		gatherInstruments.addStep(new Conditions(bongos, cowbell), enterAvalanche3);
-		gatherInstruments.addStep(bongos, stealCowbell);
+		gatherInstruments.addStep(bongos, stealCowbellForBand);
 		gatherInstruments.addStep(isPenguin, removePenguinSuitForBongos);
 		steps.put(115, gatherInstruments);
 
 		ConditionalStep enterControlRoom = new ConditionalStep(this, enterAvalanche3);
+		// You lose the suit when you're caught in the war room, so check the war room first
 		enterControlRoom.addStep(isPreWarRoom, enterWarRoom);
+		enterControlRoom.addStep(notPenguin, tuxedoTimeForBand);
 		enterControlRoom.addStep(guardMoved, openControlDoor);
 		enterControlRoom.addStep(isInPenguinRooms, pingPong3);
 		steps.put(120, enterControlRoom);
@@ -198,13 +227,9 @@ public class ColdWar extends BasicQuestHelper
 			1);
 		teleportArdougne = new ItemRequirement("Teleport to Ardougne", ItemID.POH_TABLET_ARDOUGNETELEPORT, 4);
 
-		clockworkBookHighlight = new ItemRequirement("Clockwork book", ItemID.PENG_BOOK);
-		clockworkBookHighlight.setHighlightInInventory(true);
 		clockworkSuit = new ItemRequirement("Clockwork suit", ItemID.PENG_SUIT_UNWOUND);
 		clockworkSuitHighlight = new ItemRequirement("Clockwork suit", ItemID.PENG_SUIT_UNWOUND);
 		clockworkSuitHighlight.setHighlightInInventory(true);
-		missionReportHighlight = new ItemRequirement("Mission report", ItemID.PENG_REPORT_1);
-		missionReportHighlight.setHighlightInInventory(true);
 		lumbridgeMissionReport = new ItemRequirement("Lumbridge mission report", ItemID.PENG_REPORT_2);
 		mahoganyPlankHighlight = new ItemRequirement("Mahogany Plank", ItemID.PLANK_MAHOGANY);
 		mahoganyPlankHighlight.setHighlightInInventory(true);
@@ -230,8 +255,8 @@ public class ColdWar extends BasicQuestHelper
 		inAgilityTreadSoftly = new Zone(new WorldPoint(2635, 4064, 1), new WorldPoint(2662, 4088, 1));
 		inAgilityCrossIce = new Zone(new WorldPoint(2663, 4068, 1), new WorldPoint(2666, 4084, 1));
 		inAgilityDone = new Zone(new WorldPoint(2652, 4035, 1), new WorldPoint(2666, 4042, 1));
-		inPingPongRoom = new Zone(new WorldPoint(2664, 10394, 0), new WorldPoint(2672, 10399, 0));
 		preWarRoom = new Zone(new WorldPoint(2641, 10410, 0), new WorldPoint(2671, 10419, 0));
+		warRoom = new Zone(new WorldPoint(2672, 10405, 0), new WorldPoint(2690, 10430, 0));
 		inIcelordPit = new Zone(new WorldPoint(2639, 10422, 0), new WorldPoint(2652, 10428, 0));
 		inIcelordRoom = new Zone(new WorldPoint(2636, 10418, 0), new WorldPoint(2656, 10429, 0));
 		inPenguinRooms = new Zone(new WorldPoint(2631, 10370, 0), new WorldPoint(2672, 10408, 0));
@@ -245,6 +270,7 @@ public class ColdWar extends BasicQuestHelper
 			new ObjectCondition(ObjectID.POH_CLOCKMAKING_3),
 			new ObjectCondition(ObjectID.POH_CLOCKMAKING_4));
 		isPenguin = new VarbitRequirement(VarbitID.PENG_TRANSMOG, 1);
+		notPenguin = new VarbitRequirement(VarbitID.PENG_TRANSMOG, 0);
 		isInPenguinPen = new ZoneRequirement(inPenguinPen, inPenguinPen2);
 		isEmoting = new VarbitRequirement(VarbitID.PENG_DOING_GREETING, 1);
 		isAtZoo = new ZoneRequirement(atZoo);
@@ -255,8 +281,7 @@ public class ColdWar extends BasicQuestHelper
 		isInAgilityTreadSoftly = new ZoneRequirement(inAgilityTreadSoftly);
 		isInAgilityCrossIce = new ZoneRequirement(inAgilityCrossIce);
 		isInAgilityDone = new ZoneRequirement(inAgilityDone);
-		isInPingPongRoom = new ZoneRequirement(inPingPongRoom);
-		isPreWarRoom = new ZoneRequirement(preWarRoom);
+		isPreWarRoom = new ZoneRequirement(preWarRoom, warRoom);
 		isInIcelordPit = new ZoneRequirement(inIcelordPit);
 		isInIcelordRoom = new ZoneRequirement(inIcelordRoom);
 		isInPenguinRooms = new ZoneRequirement(inPenguinRooms);
@@ -284,9 +309,12 @@ public class ColdWar extends BasicQuestHelper
 		talkToLarryAfterEmotes = new NpcStep(this, NpcID.PENG_LARRY_ICE, new WorldPoint(2670,3988,1), "Talk to Larry again.");
 		talkToLarryAfterEmotes.addDialogStep("That's crazy!");
 
-		returnToRelleka = new ObjectStep(this, ObjectID.PENG_ROW_BOAT_CLICKZONE, "Click the boat to return to Relleka.");
+		returnToRellekka = new ObjectStep(this, ObjectID.PENG_ROW_BOAT_CLICKZONE, "Take the boat back to Rellekka, or right-click Travel on Larry.");
+		// The boat is a clickzone object that can't be outlined
+		((ObjectStep) returnToRellekka).setForceClickboxHighlight(true);
+		returnToRellekka.addDialogStep("Yes");
 
-		talkToLarryInRelleka = new NpcStep(this, NpcID.PENG_LARRY_RELL, new WorldPoint(2707,3732,0), "Talk to Larry in Relleka.");
+		talkToLarryInRellekka = new NpcStep(this, NpcID.PENG_LARRY_RELL, new WorldPoint(2707,3732,0), "Talk to Larry in Rellekka.");
 
 		enterPoh = new DetailedQuestStep(this, "Travel to your POH or another POH with a Crafting table 3 or 4.", clockworkOrSteelBar, plank, silk);
 
@@ -306,7 +334,6 @@ public class ColdWar extends BasicQuestHelper
 		talkToLarryOnIcebergWithSuit = new NpcStep(this, NpcID.PENG_LARRY_ICE, new WorldPoint(2670,3988,1), "Talk to Larry on the iceberg.");
 		talkToLarryOnIcebergWithSuit.addDialogSteps("It looks like a warning message to keep us away.", "Yes");
 
-		readMissionReport = new DetailedQuestStep(this, "Read the mission report.", missionReportHighlight);
 
 		tuxedoTime = new NpcStep(this, NpcID.PENG_LARRY_ZOO, new WorldPoint(2597, 3266, 0), "Unequip cape and weapons and right-click Tuxedo-time Larry at the Ardougne Zoo.");
 		tuxedoTime.addDialogStep("Yes");
@@ -316,49 +343,88 @@ public class ColdWar extends BasicQuestHelper
 		talkToZooPenguin = new NpcStep(this, NpcID.PENG_ZOO, new WorldPoint(2596, 3270, 0), "Talk to the zoo penguin.");
 
 		emoteAtPenguin = new PuzzleWrapperStep(this, new PenguinEmote(this), "Perform the correct series of emotes to the penguin.");
+		talkToZooPenguin.addSubSteps(emoteAtPenguin);
 
+		leavePenguinPen = new ObjectStep(this, ObjectID.PENG_ARDOUGNE_ENCLOSURE_DOOR, new WorldPoint(2594, 3266, 0), "Leave the penguin pen.");
 		exitSuit = new NpcStep(this, NpcID.PENG_LARRY_ZOO, new WorldPoint(2597, 3266, 0), "Talk to Larry to exit the penguin suit.");
-		talkToLarryMissionReport = new NpcStep(this, NpcID.PENG_LARRY_ZOO, new WorldPoint(2597, 3266, 0), "Talk to Larry about the mission report, then travel to the sheep farm in Lumbridge.");
-		talkToLarryMissionReport.addSubSteps(exitSuit);
 
 		tuxedoTimeLumbridge = new NpcStep(this, NpcID.PENG_LARRY_ZOO, new WorldPoint(3212, 3263, 0), "Tuxedo-time Larry in the Lumbridge sheep farm.");
 
 		talkToThing = new NpcStep(this, NpcID.SHEEP_SHEARER_THE_THING,new WorldPoint(3201, 3266, 0), "Talk to the penguins disguised as a sheep in the Lumbridge sheep farm. You will need to use the same 3 emotes as the penguin from the bird hide cutscene.");
 
 		emoteAtPenguinInLumbridge = new PuzzleWrapperStep(this, new PenguinEmote(this), "Perform the correct series of emotes to the penguin.");
+		talkToThing.addSubSteps(emoteAtPenguinInLumbridge);
 
-		returnToZooPenguin = new NpcStep(this, NpcID.PENG_ZOO, new WorldPoint(2596, 3270, 0), "Return to the Ardougne Zoo penguin with either a raw cod, or wearing the ring of charos.", rawCodOrCharos);
+		exitSuitBeforeZoo = new NpcStep(this, NpcID.PENG_LARRY_ZOO, new WorldPoint(3212, 3263, 0), "Talk to Larry to leave the penguin suit.");
+
+		travelToZoo = new NpcStep(this, NpcID.PENG_LARRY_ZOO, new WorldPoint(3212, 3263, 0), "Go back to the Ardougne Zoo. Larry in the Lumbridge sheep farm " +
+			"can teleport you there.", rawCodOrCharos);
+		travelToZoo.addDialogStep("Yes");
+
+		tuxedoTimeForPhrase = new NpcStep(this, NpcID.PENG_LARRY_ZOO, new WorldPoint(2597, 3266, 0), "Unequip your cape and weapons and right-click Tuxedo-time on Larry.", rawCodOrCharos);
+		tuxedoTimeForPhrase.addDialogStep("Yes");
+
+		enterPenguinPenForPhrase = new ObjectStep(this, ObjectID.PENG_ARDOUGNE_ENCLOSURE_DOOR, new WorldPoint(2594, 3266, 0), "Enter the penguin pen.", rawCodOrCharos);
+
+		returnToZooPenguin = new NpcStep(this, NpcID.PENG_ZOO, new WorldPoint(2596, 3270, 0), "Ask the zoo penguin for the secret phrase. " +
+			"Have a raw cod in your inventory or wear the Ring of Charos (a).", rawCodOrCharos);
 		returnToZooPenguin.addDialogSteps(
 			"I need that phrase!", "The penguins in Lumbridge refuse to talk to me.",
-			"I must have left the outpost before they gave out the phrase.", "Sure!");
+			"I must have left the outpost before they gave out the phrase.", "Uh, I forgot what the phrase was.", "Sure!");
+		returnToZooPenguin.addSubSteps(exitSuitBeforeZoo, travelToZoo, tuxedoTimeForPhrase, enterPenguinPenForPhrase);
+
+		exitSuitAtZoo = new NpcStep(this, NpcID.PENG_LARRY_ZOO, new WorldPoint(2597, 3266, 0), "Talk to Larry to leave the penguin suit.");
+
+		tuxedoTimeLumbridgeForPhrase = new NpcStep(this, NpcID.PENG_LARRY_ZOO, new WorldPoint(3212, 3263, 0), "Go back to the Lumbridge sheep farm " +
+			"and Tuxedo-time Larry. Larry won't teleport you there this time.", clockworkSuit);
 
 		returnToThing = new NpcStep(this, NpcID.SHEEP_SHEARER_THE_THING, new WorldPoint(3201, 3266, 0), "Speak to the sheep-penguins again in the Lumbridge sheep farm.", clockworkSuit);
+		leavePenguinPenAfterPhrase = new ObjectStep(this, ObjectID.PENG_ARDOUGNE_ENCLOSURE_DOOR, new WorldPoint(2594, 3266, 0), "Leave the penguin pen.");
+		returnToThing.addSubSteps(leavePenguinPenAfterPhrase, exitSuitAtZoo, tuxedoTimeLumbridgeForPhrase);
+
+		exitSuitForFred = new NpcStep(this, NpcID.PENG_LARRY_ZOO, new WorldPoint(3212, 3263, 0), "Talk to Larry to leave the penguin suit.");
 
 		fredTheFarmer = new NpcStep(this, NpcID.FRED_THE_FARMER, new WorldPoint(3189, 3273, 0), "Talk to Fred the Farmer without the penguin suit.");
 		fredTheFarmer.addDialogStep("I need to talk to you about penguins.");
 		fredTheFarmer.addDialogStep("Bully Fred");
+		fredTheFarmer.addSubSteps(exitSuitForFred);
 
-		stealCowbell = new ObjectStep(this, ObjectID.FAT_COW, new WorldPoint(3172, 3318, 0), "Steal a cowbell from a dairy cow.");
+		stealCowbell = new ObjectStep(this, ObjectID.FAT_COW, new WorldPoint(3172, 3318, 0), "Steal a cowbell from a dairy cow north of the sheep farm. " +
+			"You'll need it later in the quest.");
+
+		tuxedoTimeForOutpost = new NpcStep(this, NpcID.PENG_LARRY_ZOO, new WorldPoint(3212, 3263, 0), "Tuxedo-time Larry in the Lumbridge sheep farm.", clockworkSuit);
 
 		askThingAboutOutpost = new NpcStep(this, NpcID.SHEEP_SHEARER_THE_THING, new WorldPoint(3201, 3266, 0), "Speak to the sheep-penguins once again in the Lumbridge sheep farm to learn about the outpost.", clockworkSuit);
 		askThingAboutOutpost.addDialogStep("The Farmer is harmless.");
+		askThingAboutOutpost.addSubSteps(tuxedoTimeForOutpost);
 
 		tellLarryAboutOutpost = new NpcStep(this, NpcID.PENG_LARRY_ZOO, new WorldPoint(3212, 3263, 0), "Tell Larry about the outpost and travel back to the iceberg.", swampTar, feathers, lumbridgeMissionReport);
 		tellLarryAboutOutpost.addDialogStep("Yes");
+		exitSuitBeforeIceberg = new NpcStep(this, NpcID.PENG_LARRY_ZOO, new WorldPoint(3212, 3263, 0), "Talk to Larry to leave the penguin suit.");
+		tellLarryAboutOutpost.addSubSteps(exitSuitBeforeIceberg);
 
-		kgpAgent = new NpcStep(this, NpcID.PENG_KGP, new WorldPoint(2639, 4008, 1), "Jump in the penguin suit and talk to the KGP Agent on the north west portion of the iceberg.");
+		tuxedoTimeForKgp = new NpcStep(this, NpcID.PENG_LARRY_ICE, new WorldPoint(2670, 3988, 1), "Tuxedo-time Larry on the iceberg.", clockworkSuit);
 
-		emoteAtPenguinOutpost = new PenguinEmote(this);
+		kgpAgent = new NpcStep(this, NpcID.PENG_KGP, new WorldPoint(2639, 4008, 1), "Talk to the KGP Agent on the north west portion of the iceberg.");
+
+		emoteAtPenguinOutpost = new PuzzleWrapperStep(this, new PenguinEmote(this), "Perform the correct series of emotes to the KGP Agent.");
+		kgpAgent.addSubSteps(tuxedoTimeForKgp, emoteAtPenguinOutpost);
 
 		noodle1 = new NpcStep(this, NpcID.PENG_NOODLE, new WorldPoint(2644,4008,1),"Talk to Noodle.");
 
-		noodle2 = new NpcStep(this, NpcID.PENG_NOODLE,new WorldPoint(2644,4008,1), "Give Noodle the swamp tar to get an ID card and a mission report.", swampTar, feathers);
+		noodle2 = new NpcStep(this, NpcID.PENG_NOODLE,new WorldPoint(2644,4008,1), "Give Noodle the swamp tar and feathers to get an ID card and a mission report. " +
+			"Have a free inventory slot, or you won't get the mission report.", swampTar, feathers);
 		noodle2.addDialogStep("Yeah, I got it.");
 
 		kgpAgent2 = new NpcStep(this, NpcID.PENG_KGP, new WorldPoint(2639, 4008, 1), "Talk to the KGP Agent again.", kgpId);
 		enterAvalanche = new ObjectStep(this, ObjectID.PENG_AVAL_L, new WorldPoint(2638,4011,1),"Enter the avalanche.");
 		enterAvalanche2 = new ObjectStep(this, ObjectID.PENG_AVAL_L, new WorldPoint(2638,4011,1),"Enter the avalanche as a penguin.", clockworkSuit.equipped());
 		enterAvalanche3 = new ObjectStep(this, ObjectID.PENG_AVAL_L, new WorldPoint(2638,4011,1),"Enter the avalanche as a penguin.", clockworkSuit.equipped());
+
+		tuxedoTimeForDebrief = new NpcStep(this, NpcID.PENG_LARRY_ICE, new WorldPoint(2670, 3988, 1), "Tuxedo-time Larry on the iceberg.", clockworkSuit);
+		enterAvalanche.addSubSteps(tuxedoTimeForDebrief);
+		tuxedoTimeForPingPong = new NpcStep(this, NpcID.PENG_LARRY_ICE, new WorldPoint(2670, 3988, 1), "Tuxedo-time Larry on the iceberg.", clockworkSuit);
+		tuxedoTimeForBand = new NpcStep(this, NpcID.PENG_LARRY_ICE, new WorldPoint(2670, 3988, 1), "Tuxedo-time Larry on the iceberg.", clockworkSuit);
 
 		kgpAgentInAvalanche = new NpcStep(this, NpcID.PENG_KGP, new WorldPoint(2647, 10384, 0), "Talk to the KGP Agent in the first room to the west of the entrance.");
 		((NpcStep) kgpAgentInAvalanche).setMaxRoamRange(12);
@@ -373,18 +439,23 @@ public class ColdWar extends BasicQuestHelper
 		agilityDone = new NpcStep(this, NpcID.PENG_AGILITY_INSTRUCTOR, "Talk to the Agility Instructor.");
 		agilityCourse.addSubSteps(enterAgilityCourse, agilityEnterWater, agilityExitWater, agilityJumpStones, agilityTreadSoftly, agilityCrossIce, agilityDone);
 
-		tellLarryAboutArmy = new NpcStep(this, NpcID.PENG_LARRY_ICE,  new WorldPoint(2670,3988,1), "Return to Larry to tell him about the penguin army. You can quickly return to him by removing the penguin suit.");
+		removePenguinSuitAfterAgility = new DetailedQuestStep(this, "Remove the penguin suit to get thrown out of the outpost next to Larry.");
+		tellLarryAboutArmy = new NpcStep(this, NpcID.PENG_LARRY_ICE,  new WorldPoint(2670,3988,1), "Tell Larry about the penguin army.");
+		tellLarryAboutArmy.addSubSteps(removePenguinSuitAfterAgility);
 
-		kgpBeforePingPong = new NpcStep(this, NpcID.PENG_KGP, new WorldPoint(2655, 10408, 0), "Re-enter the outpost and talk to the KGP agent north of the entrance.");
-		((NpcStep) kgpBeforePingPong).setMaxRoamRange(2);
 
 		pingPong1 = new NpcStep(this, NpcID.PENG_PING, new WorldPoint(2668,10396,0), "Talk to Ping or Pong in the room to the east.");
 		((NpcStep) pingPong1).addAlternateNpcs(NpcID.PENG_PONG);
+		pingPong1.addSubSteps(tuxedoTimeForPingPong, enterAvalanche2);
 
 		removePenguinSuitForBongos = new DetailedQuestStep(this, "Remove the penguin suit.");
 
 		makeBongos = new DetailedQuestStep(this, "Use the mahogany plank on the leather to make bongos.", mahoganyPlankHighlight, leatherHighlight);
-		makeBongos.addSubSteps(removePenguinSuitForBongos);
+
+		stealCowbellForBand = new ObjectStep(this, ObjectID.FAT_COW, "Steal a cowbell from a dairy cow. " +
+			"The closest ones are in south-east Rellekka and in Zanaris.");
+		((ObjectStep) stealCowbellForBand).addAlternateObjects(ObjectID.FAIRY_FAT_COW);
+		makeBongos.addSubSteps(removePenguinSuitForBongos, stealCowbellForBand);
 
 		pingPong2 = new NpcStep(this, NpcID.PENG_PING, new WorldPoint(2668,10396,0), "Return to Ping or Pong to give them the bongos and cowbells.", bongos, cowbell);
 		((NpcStep) pingPong2).addAlternateNpcs(NpcID.PENG_PONG);
@@ -392,13 +463,14 @@ public class ColdWar extends BasicQuestHelper
 		pingPong3 = new NpcStep(this, NpcID.PENG_PING, new WorldPoint(2668,10396,0), "Return to Ping or Pong.");
 		((NpcStep) pingPong3).addAlternateNpcs(NpcID.PENG_PONG);
 		pingPong3.addDialogStep("Yes.");
-		pingPong2.addSubSteps(enterAvalanche3, pingPong3);
+		pingPong2.addSubSteps(tuxedoTimeForBand, enterAvalanche3, pingPong3);
 
 		openControlDoor = new ObjectStep(this, ObjectID.PENG_BASE_BOOTH_FRONT, "Open the control room doors via the control panel.");
 
 		enterWarRoom = new ObjectStep(this, ObjectID.PENG_BASE_DOOR, new WorldPoint(2671, 10418, 0), "Enter the war room and walk a few steps in to be captured.");
 
-		killIcelords = new NpcStep(this, NpcID.PENG_ICELORD_WARRIOR01, new WorldPoint(2647, 10425, 0), "Kill icelords until you are able to leave through the door to the west. May take up to 3 kills.", true);
+		killIcelords = new NpcStep(this, NpcID.PENG_ICELORD_WARRIOR01, new WorldPoint(2647, 10425, 0), "Kill icelords until you are able to leave through the door to the west. May take up to 3 kills, " +
+			"and each kill gives 40 Attack experience.", true);
 		((NpcStep) killIcelords).addAlternateNpcs(NpcID.PENG_ICELORD_WARRIOR02, NpcID.PENG_ICELORD_WARRIOR03, NpcID.PENG_ICELORD_WARRIOR04);
 		exitIcelordPen = new ObjectStep(this, ObjectID.PENG_ICELORD_PEN_DOOR, new WorldPoint(2639, 10424, 0), "Leave through the door to the west.");
 		killIcelords.addSubSteps(exitIcelordPen);
@@ -455,7 +527,7 @@ public class ColdWar extends BasicQuestHelper
 		return Arrays.asList(
 				new UnlockReward("Ability to create Penguin Suits"),
 				new UnlockReward("Ability to use the Penguin Agility Course"),
-				new UnlockReward("Abillity to make Bongo Drums"));
+				new UnlockReward("Ability to make Bongo Drums"));
 	}
 
 	@Override
@@ -464,9 +536,9 @@ public class ColdWar extends BasicQuestHelper
 		List<PanelDetails> allSteps = new ArrayList<>();
 
 		allSteps.add(new PanelDetails("Larry's Story", Arrays.asList(talkToLarry, talkToLarryAgain), oakPlanks, steelNails, hammer, spade));
-		allSteps.add(new PanelDetails("Penguin Stake-out", Arrays.asList(usePlankOnFirmSnow, useSpadeOnBirdHide, learnPenguinEmotes, talkToLarryAfterEmotes, returnToRelleka), oakPlanks, steelNails, hammer, spade));
-		allSteps.add(new PanelDetails("A Clockwork Penguin", Arrays.asList(talkToLarryInRelleka, enterPoh, makeClockwork, makePenguin, bringSuitToLarry, talkToLarryOnIcebergWithSuit), plank, clockworkOrSteelBar, silk));
-		allSteps.add(new PanelDetails("Ardougne Mission Report", Arrays.asList(tuxedoTime, enterPenguinPen, talkToZooPenguin, talkToLarryMissionReport), clockworkSuit));
+		allSteps.add(new PanelDetails("Penguin Stake-out", Arrays.asList(usePlankOnFirmSnow, useSpadeOnBirdHide, learnPenguinEmotes, talkToLarryAfterEmotes, returnToRellekka), oakPlanks, steelNails, hammer, spade));
+		allSteps.add(new PanelDetails("A Clockwork Penguin", Arrays.asList(talkToLarryInRellekka, enterPoh, makeClockwork, makePenguin, bringSuitToLarry, talkToLarryOnIcebergWithSuit), plank, clockworkOrSteelBar, silk));
+		allSteps.add(new PanelDetails("Ardougne Mission Report", Arrays.asList(tuxedoTime, enterPenguinPen, talkToZooPenguin, leavePenguinPen, exitSuit), clockworkSuit));
 		allSteps.add(new PanelDetails("Lumbridge Mission Report", Arrays.asList(tuxedoTimeLumbridge, talkToThing, returnToZooPenguin, returnToThing, fredTheFarmer, stealCowbell, askThingAboutOutpost), clockworkSuit, rawCodOrCharos, feathers, swampTar, mahoganyPlank, leather, combatGear));
 		allSteps.add(new PanelDetails("Penguin Outpost", Arrays.asList(tellLarryAboutOutpost, kgpAgent, noodle1, noodle2, kgpAgent2, enterAvalanche), clockworkSuit, feathers, swampTar, mahoganyPlank, leather, combatGear));
 		allSteps.add(new PanelDetails("Briefing and Agility", Arrays.asList(kgpAgentInAvalanche, agilityCourse, tellLarryAboutArmy), clockworkSuit, mahoganyPlank, leather, combatGear));
@@ -478,14 +550,6 @@ public class ColdWar extends BasicQuestHelper
 	}
 
 	@Override
-	public List<Requirement> getGeneralRecommended()
-	{
-		ArrayList<Requirement> req = new ArrayList<>();
-		req.add(new ItemRequirement("Access to a Crafting Table 3", -1));
-		return req;
-	}
-
-	@Override
 	public List<Requirement> getGeneralRequirements()
 	{
 		ArrayList<Requirement> req = new ArrayList<>();
@@ -494,6 +558,7 @@ public class ColdWar extends BasicQuestHelper
 		req.add(new SkillRequirement(Skill.CRAFTING, 30));
 		req.add(new SkillRequirement(Skill.CONSTRUCTION, 34));
 		req.add(new SkillRequirement(Skill.THIEVING, 15));
+		req.add(new ItemRequirement("Access to a Crafting Table 3", -1, -1));
 		return req;
 	}
 }

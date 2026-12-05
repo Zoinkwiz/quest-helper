@@ -119,6 +119,7 @@ public class EnakhrasLament extends BasicQuestHelper
 	VarbitRequirement rPlaced;
 	VarbitRequirement zPlaced;
 	VarbitRequirement goneUpstairs;
+	VarbitRequirement noSigilDoorOpened;
 	VarbitRequirement hasGottenRightArm;
 	VarbitRequirement hasGottenRightLeg;
 	ZoneRequirement inCentreRoom;
@@ -174,6 +175,7 @@ public class EnakhrasLament extends BasicQuestHelper
 	ObjectStep useStoneHeadOnPedestal;
 	ObjectStep useSoftClayOnPedestal;
 	DetailedQuestStep useChiselOnGranite;
+	ObjectStep openCentreDoor;
 	ObjectStep goUpToPuzzles;
 	NpcStep useBread;
 	NpcStep castAirSpell;
@@ -336,6 +338,7 @@ public class EnakhrasLament extends BasicQuestHelper
 		kPlaced = new VarbitRequirement(VarbitID.ENAKH_K_DOOR, 1);
 
 		goneUpstairs = new VarbitRequirement(VarbitID.ENAKH_SEEN_PEDESTAL, 1);
+		noSigilDoorOpened = new VarbitRequirement(VarbitID.ENAKH_ALL_SIGILLOCKS, 0);
 
 		fedBread = new VarbitRequirement(VarbitID.ENAKH_BLOOD_ROOM, 1);
 		meltedFountain = new VarbitRequirement(VarbitID.ENAKH_ICE_ROOM, 1);
@@ -420,22 +423,21 @@ public class EnakhrasLament extends BasicQuestHelper
 		talkToLazimForHead = new NpcStep(this, NpcID.ENAKH_LAZIM, new WorldPoint(3127, 9324, 0), "Talk to Lazim in the temple for the stone head.");
 		talkToLazimForHead.addDialogStep("Do you know where the statue's head is?");
 
-		enterDoor1 = new ObjectStep(this, ObjectID.ENAKH_DOOR_RIGHT_ARM, new WorldPoint(3126, 9337, 0), "Enter the right arm door.", rightArm.highlighted());
-		enterDoor1.addIcon(ItemID.ENAKH_ARM_RIGHT);
-		enterDoor2 = new ObjectStep(this, ObjectID.ENAKH_DOOR_LEFT_LEG, new WorldPoint(3079, 9334, 0), "Enter the left leg door.", leftLeg.highlighted());
-		enterDoor2.addIcon(ItemID.ENAKH_LEG_LEFT);
-		enterDoor3 = new ObjectStep(this, ObjectID.ENAKH_DOOR_LEFT_ARM, new WorldPoint(3082, 9287, 0), "Enter the left arm door.", leftArm.highlighted());
-		enterDoor3.addIcon(ItemID.ENAKH_ARM_LEFT);
-		enterDoor4 = new ObjectStep(this, ObjectID.ENAKH_DOOR_RIGHT_LEG, new WorldPoint(3129, 9290, 0), "Enter the right leg door.", rightLeg.highlighted());
-		enterDoor4.addIcon(ItemID.ENAKH_LEG_RIGHT);
+		enterDoor1 = new ObjectStep(this, ObjectID.ENAKH_DOOR_RIGHT_ARM, new WorldPoint(3126, 9337, 0), "Open the right arm door.", rightArm);
+		enterDoor2 = new ObjectStep(this, ObjectID.ENAKH_DOOR_LEFT_LEG, new WorldPoint(3079, 9334, 0), "Open the left leg door.", leftLeg);
+		enterDoor3 = new ObjectStep(this, ObjectID.ENAKH_DOOR_LEFT_ARM, new WorldPoint(3082, 9287, 0), "Open the left arm door.", leftArm);
+		enterDoor4 = new ObjectStep(this, ObjectID.ENAKH_DOOR_RIGHT_LEG, new WorldPoint(3129, 9290, 0), "Open the right leg door.", rightLeg);
+
+		openCentreDoor = new ObjectStep(this, ObjectID.ENAKH_DOOR_Z_SIGIL, new WorldPoint(3104, 9312, 0), "Open any door to the central room.", true)
+			.addAlternateObjects(ObjectID.ENAKH_DOOR_M_SIGIL, ObjectID.ENAKH_DOOR_R_SIGIL, ObjectID.ENAKH_DOOR_K_SIGIL);
+		openCentreDoor.setMaxObjectDistance(10);
 
 		enterKDoor = new ObjectStep(this, ObjectID.ENAKH_DOOR_K_SIGIL, new WorldPoint(3111, 9312, 0), "Enter the door with a K.", kSigil);
 		enterRDoor = new ObjectStep(this, ObjectID.ENAKH_DOOR_R_SIGIL, new WorldPoint(3104, 9319, 0), "Enter the door with an R.", rSigil);
 		enterMDoor = new ObjectStep(this, ObjectID.ENAKH_DOOR_M_SIGIL, new WorldPoint(3097, 9312, 0), "Enter the door with an M.", mSigil);
 		enterZDoor = new ObjectStep(this, ObjectID.ENAKH_DOOR_Z_SIGIL, new WorldPoint(3104, 9305, 0), "Enter the door with a Z.", zSigil);
 
-		goUpToPuzzles = new ObjectStep(this, ObjectID.ENAKH_TEMPLE_LADDERUP, new WorldPoint(3104, 9309, 0), "Open the central room's doors using the metal " +
-			"letters. Go up the ladder in the central room.");
+		goUpToPuzzles = new ObjectStep(this, ObjectID.ENAKH_TEMPLE_LADDERUP, new WorldPoint(3104, 9309, 0), "Go up the ladder in the central room.");
 
 		useSoftClayOnPedestal = new ObjectStep(this, ObjectID.ENAKH_PEDESTAL_MULTILOC, new WorldPoint(3104, 9312, 1),
 			"Use soft clay on the pedestal.", softClay.highlighted());
@@ -524,7 +526,9 @@ public class EnakhrasLament extends BasicQuestHelper
 		exploreBottomLayer.addStep(new Conditions(camelHead, inPuzzleFloor), useStoneHeadOnPedestal);
 		exploreBottomLayer.addStep(camelMould, useChiselOnGranite);
 		exploreBottomLayer.addStep(inPuzzleFloor, useSoftClayOnPedestal);
-		exploreBottomLayer.addStep(new Conditions(gottenLimbs, inTempleGroundFloor, openedDoor1, openedDoor2, openedDoor3, openedDoor4), goUpToPuzzles);
+		var openedLimbDoors = new Conditions(gottenLimbs, inTempleGroundFloor, openedDoor1, openedDoor2, openedDoor3, openedDoor4);
+		exploreBottomLayer.addStep(new Conditions(openedLimbDoors, noSigilDoorOpened), openCentreDoor);
+		exploreBottomLayer.addStep(openedLimbDoors, goUpToPuzzles);
 		exploreBottomLayer.addStep(new Conditions(gottenLimbs, inTempleGroundFloor, openedDoor1, openedDoor2, openedDoor3, rSigil), enterDoor4);
 		exploreBottomLayer.addStep(new Conditions(gottenLimbs, inTempleGroundFloor, openedDoor1, openedDoor2, openedDoor3), takeR);
 		exploreBottomLayer.addStep(new Conditions(gottenLimbs, inTempleGroundFloor, openedDoor1, openedDoor2, kSigil), enterDoor3);
@@ -672,7 +676,7 @@ public class EnakhrasLament extends BasicQuestHelper
 		)));
 
 		allSteps.add(new PanelDetails("Explore the ground floor", List.of(
-			talkToLazimInTemple, cutOffLimb, takeM, enterDoor1, enterDoor2, enterMDoor, goUpToPuzzles
+			talkToLazimInTemple, cutOffLimb, takeM, enterDoor1, takeZ, enterDoor2, takeK, enterDoor3, takeR, enterDoor4, openCentreDoor, goUpToPuzzles
 		)));
 
 		allSteps.add(new PanelDetails("Solve the puzzles", List.of(

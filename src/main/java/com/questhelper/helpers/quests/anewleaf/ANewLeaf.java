@@ -39,6 +39,7 @@ import com.questhelper.requirements.player.CombatLevelRequirement;
 import com.questhelper.requirements.player.SkillRequirement;
 import com.questhelper.requirements.quest.QuestRequirement;
 import static com.questhelper.requirements.util.LogicHelper.and;
+import static com.questhelper.requirements.util.LogicHelper.nand;
 import static com.questhelper.requirements.util.LogicHelper.nor;
 import static com.questhelper.requirements.util.LogicHelper.not;
 import static com.questhelper.requirements.util.LogicHelper.or;
@@ -220,8 +221,14 @@ public class ANewLeaf extends BasicQuestHelper
 		stewGivenToSergeant = new VarbitRequirement(VarbitID.ANL_STEW_GIVEN_SERGEANT, 1);
 		stewGivenToMary = new VarbitRequirement(VarbitID.ANL_STEW_GIVEN_MARY, 1);
 		stewGivenToKonar = new VarbitRequirement(VarbitID.ANL_STEW_GIVEN_KONAR, 1);
-		southAllotmentNeedsWork = allotmentNeedsWork(VarbitID.FARMING_TRANSMIT_D, VarbitID.FARMING_TRANSMIT_C);
-		northAllotmentNeedsWork = allotmentNeedsWork(VarbitID.FARMING_TRANSMIT_C, VarbitID.FARMING_TRANSMIT_D);
+		// Allotment varbit values from 6 up hold a crop. With one perfect crop still missing, an empty allotment
+		// is skipped while the other allotment is planted
+		var southPlanted = new VarbitRequirement(VarbitID.FARMING_TRANSMIT_D, 6, Operation.GREATER_EQUAL);
+		var northPlanted = new VarbitRequirement(VarbitID.FARMING_TRANSMIT_C, 6, Operation.GREATER_EQUAL);
+		var needsBothCrops = nor(perfectPotato, perfectCabbage);
+		var needsACrop = nand(perfectPotato, perfectCabbage);
+		southAllotmentNeedsWork = and(needsACrop, or(needsBothCrops, southPlanted, not(northPlanted)));
+		northAllotmentNeedsWork = and(needsACrop, or(needsBothCrops, northPlanted, not(southPlanted)));
 		toldToGetCabbage = new VarbitRequirement(VarbitID.ANL_TOLD_TO_GET_CABBAGE, 1);
 		toldToGetBook = new VarbitRequirement(VarbitID.ANL_TOLD_TO_GET_BOOK, 1);
 
@@ -245,41 +252,6 @@ public class ANewLeaf extends BasicQuestHelper
 		var step = new NpcStep(this, NpcID.ANL_DISHOP_DENNIS, new WorldPoint(1296, 3722, 0), text, requirements);
 		step.addAlternateNpcs(NpcID.ANL_DISHOP_DENNIS_MULTI);
 		return step;
-	}
-
-	private static Requirement varbitBetween(int varbit, int min, int max)
-	{
-		return and(new VarbitRequirement(varbit, min, Operation.GREATER_EQUAL), new VarbitRequirement(varbit, max, Operation.LESS_EQUAL));
-	}
-
-	// Allotment varbit values as in PatchImplementation.ALLOTMENT: growing and harvestable, then growing while watered
-	private static Requirement holdsPotato(int patchVarbit)
-	{
-		return or(varbitBetween(patchVarbit, 6, 12), varbitBetween(patchVarbit, 70, 73));
-	}
-
-	private static Requirement holdsCabbage(int patchVarbit)
-	{
-		return or(varbitBetween(patchVarbit, 20, 26), varbitBetween(patchVarbit, 84, 87));
-	}
-
-	/**
-	 * An allotment needs work while it holds a crop whose perfect version is still missing. An allotment holding
-	 * neither crop needs work while a missing crop is not planted in the other allotment.
-	 */
-	private Requirement allotmentNeedsWork(int patchVarbit, int otherPatchVarbit)
-	{
-		var needsPotato = not(perfectPotato);
-		var needsCabbage = not(perfectCabbage);
-		var holdsPotato = holdsPotato(patchVarbit);
-		var holdsCabbage = holdsCabbage(patchVarbit);
-		var holdsNeither = nor(holdsPotato, holdsCabbage);
-		return or(
-			and(holdsPotato, needsPotato),
-			and(holdsCabbage, needsCabbage),
-			and(holdsNeither, needsPotato, not(holdsPotato(otherPatchVarbit))),
-			and(holdsNeither, needsCabbage, not(holdsCabbage(otherPatchVarbit)))
-		);
 	}
 
 	private ObjectStep growCropsStep(WorldPoint point, int patch, Integer... otherPatches)

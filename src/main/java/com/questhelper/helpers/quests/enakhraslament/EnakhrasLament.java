@@ -402,7 +402,8 @@ public class EnakhrasLament extends BasicQuestHelper
 			chiselHighlighted);
 		chiselStatue.addIcon(ItemID.CHISEL);
 
-		giveLazimHead = new NpcStep(this, NpcID.ENAKH_LAZIM, new WorldPoint(3190, 2925, 0), "Give Lazim the head.", head);
+		giveLazimHead = new NpcStep(this, NpcID.ENAKH_LAZIM, new WorldPoint(3190, 2925, 0), "Give Lazim the head. Keep the other granite (5kg), " +
+			"you will need it later in the temple.", head, granite);
 
 		enterTemple = new ObjectStep(this, ObjectID.ENAKH_SECRET_BOULDER_MULTILOC_E, new WorldPoint(3194, 2925, 0), "Enter the temple south of the Bandit " +
 			"Camp.");
@@ -411,7 +412,7 @@ public class EnakhrasLament extends BasicQuestHelper
 		talkToLazimInTemple = new NpcStep(this, NpcID.ENAKH_LAZIM, new WorldPoint(3127, 9324, 0), "Talk to Lazim in the temple.");
 
 		cutOffLimb = new ObjectStep(this, ObjectID.ENAKH_FALLEN_STATUE_EAST_MULTILOC, new WorldPoint(3130, 9326, 0), "Use a chisel on the fallen statue to " +
-			"get all its limbs.", chiselHighlighted);
+			"get all its limbs. Keep your granite (5kg) and soft clay, you will need them on the next floor.", chiselHighlighted);
 		cutOffLimb.addDialogSteps("Remove the statue's left arm", "Remove the statue's right arm", "Remove the statue's left leg", "Remove the statue's right" +
 			" leg");
 		cutOffLimb.addIcon(ItemID.CHISEL);
@@ -441,7 +442,8 @@ public class EnakhrasLament extends BasicQuestHelper
 
 		useSoftClayOnPedestal = new ObjectStep(this, ObjectID.ENAKH_PEDESTAL_MULTILOC, new WorldPoint(3104, 9312, 1),
 			"Use soft clay on the pedestal.", softClay.highlighted());
-		useChiselOnGranite = new DetailedQuestStep(this, "Use a chisel on granite (5kg).", granite, chiselHighlighted);
+		useChiselOnGranite = new DetailedQuestStep(this, "Use a chisel on granite (5kg). If you no longer have one, leave the temple via the ladder " +
+			"and sand pile next to the fallen statue and mine one in the quarry.", granite, chiselHighlighted);
 		useStoneHeadOnPedestal = new ObjectStep(this, ObjectID.ENAKH_PEDESTAL_MULTILOC, new WorldPoint(3104, 9312, 1), "Use the camel stone head on the " +
 			"pedestal.", camelHead);
 		useStoneHeadOnPedestal.addIcon(ItemID.ENAKH_STONE_HEAD_AKTHANAKOS);
@@ -524,7 +526,9 @@ public class EnakhrasLament extends BasicQuestHelper
 
 		ConditionalStep exploreBottomLayer = new ConditionalStep(this, enterTemple);
 		exploreBottomLayer.addStep(new Conditions(camelHead, inPuzzleFloor), useStoneHeadOnPedestal);
-		exploreBottomLayer.addStep(camelMould, useChiselOnGranite);
+		// The mould is kept after carving the head, so only ask for granite while there is no new head
+		var noCamelHead = new Conditions(LogicType.NOR, camelHead);
+		exploreBottomLayer.addStep(new Conditions(camelMould, noCamelHead), useChiselOnGranite);
 		exploreBottomLayer.addStep(inPuzzleFloor, useSoftClayOnPedestal);
 		var openedLimbDoors = new Conditions(gottenLimbs, inTempleGroundFloor, openedDoor1, openedDoor2, openedDoor3, openedDoor4);
 		exploreBottomLayer.addStep(new Conditions(openedLimbDoors, noSigilDoorOpened), openCentreDoor);
@@ -677,7 +681,7 @@ public class EnakhrasLament extends BasicQuestHelper
 
 		allSteps.add(new PanelDetails("Explore the ground floor", List.of(
 			talkToLazimInTemple, cutOffLimb, takeM, enterDoor1, takeZ, enterDoor2, takeK, enterDoor3, takeR, enterDoor4, openCentreDoor, goUpToPuzzles
-		)));
+		), List.of(chiselHighlighted, granite, softClay)));
 
 		allSteps.add(new PanelDetails("Solve the puzzles", List.of(
 			useSoftClayOnPedestal, useChiselOnGranite, useStoneHeadOnPedestal, useBread, castFireSpell, castAirSpell,

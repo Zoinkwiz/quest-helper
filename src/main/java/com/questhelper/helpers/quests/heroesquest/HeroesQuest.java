@@ -198,7 +198,7 @@ public class HeroesQuest extends BasicQuestHelper
 		fishingRod.addAlternates(ItemID.OILY_FISHING_ROD);
 		fishingBait = new ItemRequirement("Fishing bait", ItemID.FISHING_BAIT);
 		jailKey = new ItemRequirement("Jail key", ItemID.JAIL_KEY).isNotConsumed();
-		dustyKey = new KeyringRequirement("Dusty Key", KeyringCollection.DUSTY_KEY).isNotConsumed();
+		dustyKey = new KeyringRequirement("Dusty key", KeyringCollection.DUSTY_KEY).isNotConsumed();
 		dustyKeyHint = new KeyringRequirement("Dusty key (obtainable in quest)", KeyringCollection.DUSTY_KEY).isNotConsumed();
 		harralanderUnf = new ItemRequirement("Harralander potion (unf)", ItemID.HARRALANDERVIAL);
 		pickaxe = new ItemRequirement("Any pickaxe", ItemID.BRONZE_PICKAXE).isNotConsumed();
@@ -217,7 +217,7 @@ public class HeroesQuest extends BasicQuestHelper
 		blackFullHelm = new ItemRequirement("Black full helm", ItemID.BLACK_FULL_HELM, 1, true).isNotConsumed();
 		blackPlatebody = new ItemRequirement("Black platebody", ItemID.BLACK_PLATEBODY, 1, true).isNotConsumed();
 		blackPlatelegs = new ItemRequirement("Black platelegs", ItemID.BLACK_PLATELEGS, 1, true).isNotConsumed();
-		idPapers = new ItemRequirement("Id papers", ItemID.ID_PAPERS);
+		idPapers = new ItemRequirement("ID papers", ItemID.ID_PAPERS);
 		idPapers.setTooltip("You can get another from Trobert in the building in east Brimhaven.");
 		candlestick = new ItemRequirement("Pete's candlestick", ItemID.PETECANDLESTICK);
 		gripsKey = new ItemRequirement("Grip's keyring", ItemID.GRIP_KEYS);
@@ -377,19 +377,19 @@ public class HeroesQuest extends BasicQuestHelper
 		enterMansion = new ObjectStep(this, ObjectID.GARVDOOR, new WorldPoint(2774, 3187, 0), "Equip your black armour and enter the mansion in the north west of Brimhaven.", idPapers, blackFullHelm, blackPlatebody, blackPlatelegs);
 		talkToGrip = new NpcStep(this, NpcID.GRIP, new WorldPoint(2775, 3192, 0), "Talk to Grip.", idPapers);
 		getKeyFromGrip = new ObjectStep(this, ObjectID.GRIPCBSHUT, new WorldPoint(2776, 3196, 0),
-			"Get a miscellaneous key from Grip then give it to your partner. Once you've done that, wait for your partner to enter the north east room of the mansion." +
+			"Get a miscellaneous key from Grip then give it to your partner. Once you've done that, wait for your partner to enter the north east room of the mansion. " +
 				"After that, search the cupboard in the north room to lure Grip there. Your partner should kill them.");
 		getKeyFromGrip.addDialogStep("So what do my duties involve?");
 		getKeyFromGrip.addDialogStep("Anything I can do now?");
 		getKeyFromGrip.addDialogStep("He won't notice me having a quick look.");
 
-		pickupKey = new DetailedQuestStep(this, "Pick up Grip's keyring", gripsKey);
+		pickupKey = new DetailedQuestStep(this, "Pick up Grip's keyring.", gripsKey);
 		enterTreasureRoom = new ObjectStep(this, ObjectID.PETE_TREASUREDOOR, new WorldPoint(2764, 3197, 0), "Use Grip's keyring on the treasure room door.", gripsKey.highlighted());
 		enterTreasureRoom.addIcon(ItemID.GRIP_KEYS);
 		searchChest = new ObjectStep(this, ObjectID.SHUTCANDLECHEST, new WorldPoint(2766, 3199, 0), "Search the chest in the treasure room for two candlesticks.");
 		((ObjectStep) (searchChest)).addAlternateObjects(ObjectID.OPENCANDLECHEST);
 
-		returnToKatrine = new NpcStep(this, NpcID.KATRINE, new WorldPoint(3185, 3385, 0), "Give one of Pete's candlesticks to your partner. Afterwards, return to Katrine with Pete's candlestick", candlestick);
+		returnToKatrine = new NpcStep(this, NpcID.KATRINE, new WorldPoint(3185, 3385, 0), "Give one of Pete's candlesticks to your partner. Afterwards, return to Katrine with Pete's candlestick.", candlestick);
 		returnToKatrine.addDialogStep("I have a candlestick now.");
 		returnToKatrine.addTeleport(varrockTeleport);
 
@@ -430,7 +430,7 @@ public class HeroesQuest extends BasicQuestHelper
 
 		goToEntrana = new NpcStep(this, NpcID.SHIPMONK1_C, new WorldPoint(3047, 3236, 0), "Travel to Entrana with the monks in Port Sarim.", equippedIceGloves);
 		goToEntrana.addTeleport(portSarimTeleport);
-		killFireBird = new NpcStep(this, NpcID.FIRE_BIRD, new WorldPoint(2840, 3374, 0), "Kill the entrana firebird on the north of Entrana.", equippedIceGloves);
+		killFireBird = new NpcStep(this, NpcID.FIRE_BIRD, new WorldPoint(2840, 3374, 0), "Kill the Entrana firebird in the north of Entrana.", equippedIceGloves);
 		pickupFireFeather = new ItemStep(this, "Pick up the fire feather.", fireFeather);
 
 		finishQuest = new NpcStep(this, NpcID.ACHIETTIES, new WorldPoint(2904, 3511, 0), "Bring Achietties all the items to finish.", fireFeather, thievesArmband, lavaEel);
@@ -519,11 +519,11 @@ public class HeroesQuest extends BasicQuestHelper
 	public List<UnlockReward> getUnlockRewards()
 	{
 		return Arrays.asList(
-				new UnlockReward("Access to the Hero's Guild."),
-				new UnlockReward("Access to the Fountain of Heroes."),
-				new UnlockReward("Ability to recharge amulets of glory at the Fountain of Rune."),
-				new UnlockReward("Ability to use Charge Dragonstone Jewellery scrolls."),
-				new UnlockReward("Ability to purchase and equip Dragon Battleaxes and Maces."));
+				new UnlockReward("Access to the Heroes' Guild"),
+				new UnlockReward("Access to the Fountain of Heroes"),
+				new UnlockReward("Ability to recharge amulets of glory at the Fountain of Rune"),
+				new UnlockReward("Ability to use Charge Dragonstone Jewellery scrolls"),
+				new UnlockReward("Ability to purchase and equip Dragon Battleaxes and Maces"));
 	}
 
 	@Override

@@ -201,15 +201,15 @@ public class TheHandInTheSand extends BasicQuestHelper
 		talkToBert.addDialogStep("Eww a hand, in the sand! Why haven't you told the authorities?");
 		talkToBert.addDialogStep("Sure, I'll give you a hand.");
 		talkToBert.addDialogStep("Yes.");
-		giveCaptainABeer = new NpcStep(this, NpcID.HANDSAND_GUARD_CAPTAIN, new WorldPoint(2552, 3080, 0), "Give the Guard Captain in the pub south of Bert a beer. You can buy one for 2gp from the pub.", beer);
+		giveCaptainABeer = new NpcStep(this, NpcID.HANDSAND_GUARD_CAPTAIN, new WorldPoint(2552, 3080, 0), "Give the Guard Captain in the pub south of Bert a beer. You can buy one for 2gp from the bartender.", beer);
 		ringBell = new ObjectStep(this, ObjectID.ZOGRE_OUTDOOR_BELL, new WorldPoint(2598, 3085, 0), "Ring the bell outside the Wizards' Guild in Yanille. Talk to Zavistic Rarve when he appears.", beerHand);
 		ringBell.addDialogStep("I have a rather sandy problem that I'd like to palm off on you.");
 		talkToBertAboutRota = new NpcStep(this, NpcID.HANDSAND_BERT_1OP, new WorldPoint(2551, 3099, 0), "Return to Bert in west Yanille.");
 
-		searchSandysDesk = new ObjectStep(this, ObjectID.HANDSAND_DESK, new WorldPoint(2789, 3174, 0), "Travel to Brimhaven, then enter Sandy's building south of the restaurant. Search Sandy's desk for Sandy's rota.");
+		searchSandysDesk = new ObjectStep(this, ObjectID.HANDSAND_DESK, new WorldPoint(2789, 3174, 0), "Search Sandy's desk in his office in the centre of Brimhaven, south of the restaurant.");
 
 		pickpocketSandy = new NpcStep(this, NpcID.HANDSAND_SANDY0, new WorldPoint(2790, 3175, 0), "Pickpocket Sandy for some sand.");
-		talkToBertAboutScroll = new NpcStep(this, NpcID.HANDSAND_BERT_1OP, new WorldPoint(2551, 3099, 0), "Return to Bert in west Yanille with the rota and sand.", bertsRota, sandysRota);
+		talkToBertAboutScroll = new NpcStep(this, NpcID.HANDSAND_BERT_1OP, new WorldPoint(2551, 3099, 0), "Return to Bert in west Yanille.", bertsRota, sandysRota);
 
 		ringBellAgain = new ObjectStep(this, ObjectID.ZOGRE_OUTDOOR_BELL, new WorldPoint(2598, 3085, 0), "Ring the bell outside the Wizards' Guild in Yanille. Talk to Zavistic Rarve when he appears.", magicScroll);
 		ringBellAgain.addDialogStep("I have a rather sandy problem that I'd like to palm off on you.");
@@ -230,7 +230,7 @@ public class TheHandInTheSand extends BasicQuestHelper
 		useLensOnCounter.addSubSteps(standInDoorway);
 		talkToBettyOnceMore =  new NpcStep(this, NpcID.BETTY, new WorldPoint(3014, 3258, 0), "Talk to Betty again.", truthSerum, sand);
 		talkToBettyOnceMore.addDialogStep("Talk to Betty about the Hand in the Sand.");
-		talkToSandyWithPotion =  new NpcStep(this, NpcID.HANDSAND_SANDY0, new WorldPoint(2790, 3175, 0), "Talk to Sandy in Brimhaven again with the truth serum. Select distractions until one works.", truthSerum);
+		talkToSandyWithPotion =  new NpcStep(this, NpcID.HANDSAND_SANDY0, new WorldPoint(2790, 3175, 0), "Talk to Sandy in Brimhaven. Try distractions until one works.", truthSerum);
 		useSerumOnCoffee = new ObjectStep(this, ObjectID.HANDSAND_COFFEE_MULTILOC, new WorldPoint(2789, 3176, 0), "Use the truth serum on Sandy's coffee mug.",
 			truthSerum.highlighted());
 		useSerumOnCoffee.addIcon(ItemID.HANDSAND_TRUTHSERUM);
@@ -310,7 +310,7 @@ public class TheHandInTheSand extends BasicQuestHelper
 		allSteps.add(new PanelDetails("Starting off", Collections.singletonList(talkToBert)));
 		allSteps.add(new PanelDetails("Investigating", Arrays.asList(giveCaptainABeer, ringBell, talkToBertAboutRota, searchSandysDesk, pickpocketSandy), beer));
 		allSteps.add(new PanelDetails("Making a truth serum", Arrays.asList(talkToBertAboutScroll, ringBellAgain, talkToRarveAgain, talkToBetty, addRedberries, addWhiteberries, useDyeOnLanternLens,
-			talkToBettyAgain, useLensOnCounter, talkToBettyOnceMore), vial2, lanternLens, redberries, whiteberries));
+			talkToBettyAgain, useLensOnCounter, talkToBettyOnceMore), vial2, lanternLens, redberries, whiteberries, sand));
 		allSteps.add(new PanelDetails("Uncover the truth", Arrays.asList(talkToSandyWithPotion, useSerumOnCoffee, activateMagicalOrb, interrogateSandy), truthSerum, magicalOrb));
 		allSteps.add(new PanelDetails("Finishing off", Arrays.asList(ringBellAfterInterrogation, ringBellWithItems, talkToMazion, ringBellEnd),
 			List.of(earthRunes5, bucketOfSand), List.of(teleportToPortSarim)));

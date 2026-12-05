@@ -512,7 +512,7 @@ public class HeroesQuest extends BasicQuestHelper
 				new ExperienceReward(Skill.WOODCUTTING, 1575),
 				new ExperienceReward(Skill.FIREMAKING, 1575),
 				new ExperienceReward(Skill.SMITHING, 2275),
-				new ExperienceReward(Skill.MINING, 2275),
+				new ExperienceReward(Skill.MINING, 2575),
 				new ExperienceReward(Skill.HERBLORE, 1325));
 	}
 	@Override
@@ -520,7 +520,8 @@ public class HeroesQuest extends BasicQuestHelper
 	{
 		return Arrays.asList(
 				new UnlockReward("Access to the Hero's Guild."),
-				new UnlockReward("Ability to use the Fountain of Rune."),
+				new UnlockReward("Access to the Fountain of Heroes."),
+				new UnlockReward("Ability to recharge amulets of glory at the Fountain of Rune."),
 				new UnlockReward("Ability to use Charge Dragonstone Jewellery scrolls."),
 				new UnlockReward("Ability to purchase and equip Dragon Battleaxes and Maces."));
 	}

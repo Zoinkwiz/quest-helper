@@ -149,7 +149,7 @@ public class EnakhrasLament extends BasicQuestHelper
 	DetailedQuestStep useChiselOn20Sandstone;
 	ObjectStep placeBody;
 	NpcStep talkToLazimToChooseHead;
-	NpcStep getGranite;
+	ObjectStep getGranite;
 	DetailedQuestStep craftHead;
 	NpcStep talkToLazimAboutBody;
 	DetailedQuestStep chiselStatue;
@@ -387,8 +387,9 @@ public class EnakhrasLament extends BasicQuestHelper
 		useChiselOn20Sandstone = new DetailedQuestStep(this, "Use a chisel on the sandstone (20kg).", chiselHighlighted, sandstone20);
 		placeBody = new ObjectStep(this, ObjectID.ENAKH_STATUE_EAST_MULTILOC, new WorldPoint(3190, 2926, 0), "Place the body on the sandstone base.", body);
 		talkToLazimToChooseHead = new NpcStep(this, NpcID.ENAKH_LAZIM, new WorldPoint(3190, 2925, 0), "Talk to Lazim and choose the head you'd like the " +
-			"statue to have.");
-		getGranite = new NpcStep(this, NpcID.ENAKH_LAZIM, new WorldPoint(3190, 2925, 0), "Get 2 x granite (5kg). You can mine some nearby.", granite2);
+			"statue to have. Remember your choice, you will need to carve the same head.");
+		getGranite = new ObjectStep(this, ObjectID.ENAKH_GRANITE_ROCKS, new WorldPoint(3167, 2911, 0), "Mine granite in the quarry nearby until you " +
+			"have 2 x granite (5kg).", true, pickaxe, granite2);
 
 		// TODO: Change head highlight text based on choice
 		craftHead = new DetailedQuestStep(this, "Use a chisel on a piece of granite (5kg), and choose the head you decided on to craft.", chiselHighlighted,

@@ -51,7 +51,7 @@ public class TheHandInTheSand extends BasicQuestHelper
 {
 	//Items Required
 	ItemRequirement truthSerum, beer, redberries, whiteberries, pinkDye, roseLens, lanternLens, magicalOrb, redberryJuice, bottledWater, hand, beerHand, bertsRota, sandysRota, magicScroll, vial, vial2, sand, wizardsHead,
-		beerOr2Coins, earthRunes5, coins, bucketOfSand, truthSerumHighlight, activatedOrb;
+		earthRunes5, coins, bucketOfSand, truthSerumHighlight, activatedOrb;
 
 	//Items Recommended
 	ItemRequirement teleportsToYanille, teleportsToBrimhaven, teleportToPortSarim;
@@ -111,7 +111,8 @@ public class TheHandInTheSand extends BasicQuestHelper
 	@Override
 	protected void setupRequirements()
 	{
-		beer = new ItemRequirement("Beer", ItemID.BEER);
+		beer = new ItemRequirement("Beer", ItemID.BEER).canBeObtainedDuringQuest();
+		beer.setTooltip("You can buy one for 2gp from the bartender in the Dragon Inn in Yanille");
 		bottledWater = new ItemRequirement("Bottled water", ItemID.HANDSAND_BOTTLE_WATER);
 		bottledWater.setTooltip("You can get another from Betty");
 		bottledWater.setHighlightInInventory(true);
@@ -161,7 +162,6 @@ public class TheHandInTheSand extends BasicQuestHelper
 		sand = new ItemRequirement("Sand", ItemID.HANDSAND_SAND);
 		sand.setTooltip("You can get more by pickpocketing Sandy in Brimhaven");
 
-		beerOr2Coins = new ItemRequirement("Beer or 2 gp", ItemID.BEER);
 		earthRunes5 = new ItemRequirement("Earth runes", ItemID.EARTHRUNE, 5);
 		coins = new ItemRequirement("Coins or more for boat travel", ItemCollections.COINS, 150);
 
@@ -253,7 +253,7 @@ public class TheHandInTheSand extends BasicQuestHelper
 	public List<ItemRequirement> getItemRequirements()
 	{
 		ArrayList<ItemRequirement> reqs = new ArrayList<>();
-		reqs.add(beerOr2Coins);
+		reqs.add(beer);
 		reqs.add(coins);
 		reqs.add(vial2);
 		reqs.add(redberries);
@@ -308,7 +308,7 @@ public class TheHandInTheSand extends BasicQuestHelper
 	{
 		List<PanelDetails> allSteps = new ArrayList<>();
 		allSteps.add(new PanelDetails("Starting off", Collections.singletonList(talkToBert)));
-		allSteps.add(new PanelDetails("Investigating", Arrays.asList(giveCaptainABeer, ringBell, talkToBertAboutRota, searchSandysDesk, pickpocketSandy), beerOr2Coins));
+		allSteps.add(new PanelDetails("Investigating", Arrays.asList(giveCaptainABeer, ringBell, talkToBertAboutRota, searchSandysDesk, pickpocketSandy), beer));
 		allSteps.add(new PanelDetails("Making a truth serum", Arrays.asList(talkToBertAboutScroll, ringBellAgain, talkToRarveAgain, talkToBetty, addRedberries, addWhiteberries, useDyeOnLanternLens,
 			talkToBettyAgain, useLensOnCounter, talkToBettyOnceMore), vial2, lanternLens, redberries, whiteberries));
 		allSteps.add(new PanelDetails("Uncover the truth", Arrays.asList(talkToSandyWithPotion, useSerumOnCoffee, activateMagicalOrb, interrogateSandy), truthSerum, magicalOrb));

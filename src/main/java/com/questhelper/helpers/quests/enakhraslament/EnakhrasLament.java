@@ -224,9 +224,9 @@ public class EnakhrasLament extends BasicQuestHelper
 		sandstone52 = new ItemRequirement("52 kg of sandstone", -1, -1);
 		sandstone52.setDisplayItemId(ItemID.ENAKH_SANDSTONE_MEDIUM);
 
-		sandstone32 = new ItemRequirement("Sandstone 32kg", ItemID.ENAKH_SANDSTONE_HUGE_BASE_LEGS);
+		sandstone32 = new ItemRequirement("Sandstone (32kg)", ItemID.ENAKH_SANDSTONE_HUGE_BASE_LEGS);
 		sandstone32.setHighlightInInventory(true);
-		sandstone20 = new ItemRequirement("Sandstone 20kg", ItemID.ENAKH_SANDSTONE_HUGE_BODY);
+		sandstone20 = new ItemRequirement("Sandstone (20kg)", ItemID.ENAKH_SANDSTONE_HUGE_BODY);
 		sandstone20.setHighlightInInventory(true);
 
 		base = new ItemRequirement("Sandstone base", ItemID.ENAKH_SANDSTONE_CRAFTED_BASE_LEGS);
@@ -273,7 +273,7 @@ public class EnakhrasLament extends BasicQuestHelper
 		airSpellRunes.setDisplayItemId(ItemID.AIRRUNE);
 		fireSpellRunes = new ItemRequirement("Runes to cast Fire Bolt or stronger", -1, -1);
 		fireSpellRunes.setDisplayItemId(ItemID.FIRERUNE);
-		crumbleUndeadRunes = new ItemRequirement("Runes for crumble undead spell", -1, -1);
+		crumbleUndeadRunes = new ItemRequirement("Runes for Crumble Undead", -1, -1);
 		crumbleUndeadRunes.setDisplayItemId(ItemID.SKULL);
 
 		log = new ItemRequirement("Logs", ItemID.LOGS);
@@ -293,7 +293,7 @@ public class EnakhrasLament extends BasicQuestHelper
 		airStaff = new ItemRequirement("Air staff", ItemCollections.AIR_STAFF, 1, true);
 		airRuneOrStaff = new ItemRequirements(LogicType.OR, "2 air runes", air2, airStaff);
 		earth2 = new ItemRequirement("Earth rune", ItemCollections.EARTH_RUNE, 2);
-		earthStaff = new ItemRequirement("Air staff", ItemCollections.EARTH_STAFF, 1, true);
+		earthStaff = new ItemRequirement("Earth staff", ItemCollections.EARTH_STAFF, 1, true);
 		earthRuneOrStaff = new ItemRequirements(LogicType.OR, "2 earth runes", earth2, earthStaff);
 		chaos = new ItemRequirement("Chaos rune", ItemID.CHAOSRUNE);
 
@@ -370,7 +370,7 @@ public class EnakhrasLament extends BasicQuestHelper
 		bringLazim32Sandstone.addDialogStep("Here's a medium 5 kg block.");
 		bringLazim32Sandstone.addDialogStep("Here's a small 2 kg block.");
 		bringLazim32Sandstone.addDialogStep("Here's a tiny 1 kg block.");
-		useChiselOn32Sandstone = new DetailedQuestStep(this, "Use a chisel on the sandstone 32kg.", chiselHighlighted, sandstone32);
+		useChiselOn32Sandstone = new DetailedQuestStep(this, "Use a chisel on the sandstone (32kg).", chiselHighlighted, sandstone32);
 		placeBase = new ObjectStep(this, ObjectID.ENAKH_STATUE_EAST_MULTILOC, new WorldPoint(3190, 2926, 0), "Place the base on the flat ground nearby.", base);
 		talkToLazimAboutBody = new NpcStep(this, NpcID.ENAKH_LAZIM, new WorldPoint(3190, 2925, 0), "Talk to Lazim again.");
 		talkToLazimAboutBody.addDialogStep("I'll do it right away!");
@@ -384,14 +384,14 @@ public class EnakhrasLament extends BasicQuestHelper
 		bringLazim20Sandstone.addDialogStep("Here's a small 2 kg block.");
 		bringLazim20Sandstone.addDialogStep("Here's a tiny 1 kg block.");
 
-		useChiselOn20Sandstone = new DetailedQuestStep(this, "Use a chisel on the sandstone 20kg.", chiselHighlighted, sandstone20);
+		useChiselOn20Sandstone = new DetailedQuestStep(this, "Use a chisel on the sandstone (20kg).", chiselHighlighted, sandstone20);
 		placeBody = new ObjectStep(this, ObjectID.ENAKH_STATUE_EAST_MULTILOC, new WorldPoint(3190, 2926, 0), "Place the body on the sandstone base.", body);
 		talkToLazimToChooseHead = new NpcStep(this, NpcID.ENAKH_LAZIM, new WorldPoint(3190, 2925, 0), "Talk to Lazim and choose the head you'd like the " +
 			"statue to have.");
 		getGranite = new NpcStep(this, NpcID.ENAKH_LAZIM, new WorldPoint(3190, 2925, 0), "Get 2 x granite (5kg). You can mine some nearby.", granite2);
 
 		// TODO: Change head highlight text based on choice
-		craftHead = new DetailedQuestStep(this, "Use a chisel on a piece of granite 5kg, and choose the head you decided on to craft.", chiselHighlighted,
+		craftHead = new DetailedQuestStep(this, "Use a chisel on a piece of granite (5kg), and choose the head you decided on to craft.", chiselHighlighted,
 			granite);
 
 		chiselStatue = new ObjectStep(this, ObjectID.ENAKH_STATUE_EAST_MULTILOC, new WorldPoint(3190, 2926, 0), "Use a chisel on the headless statue.",
@@ -400,9 +400,9 @@ public class EnakhrasLament extends BasicQuestHelper
 
 		giveLazimHead = new NpcStep(this, NpcID.ENAKH_LAZIM, new WorldPoint(3190, 2925, 0), "Give Lazim the head.", head);
 
-		enterTemple = new ObjectStep(this, ObjectID.ENAKH_SECRET_BOULDER_MULTILOC_E, new WorldPoint(3194, 2925, 0), "Enter the temple south of the Bandit's " +
+		enterTemple = new ObjectStep(this, ObjectID.ENAKH_SECRET_BOULDER_MULTILOC_E, new WorldPoint(3194, 2925, 0), "Enter the temple south of the Bandit " +
 			"Camp.");
-		enterTempleDownLadder = new ObjectStep(this, ObjectID.ENAKH_TEMPLE_LADDERDOWN, new WorldPoint(3127, 9329, 1), "Enter the temple south of the Bandit's" +
+		enterTempleDownLadder = new ObjectStep(this, ObjectID.ENAKH_TEMPLE_LADDERDOWN, new WorldPoint(3127, 9329, 1), "Enter the temple south of the Bandit" +
 			" Camp.");
 		talkToLazimInTemple = new NpcStep(this, NpcID.ENAKH_LAZIM, new WorldPoint(3127, 9324, 0), "Talk to Lazim in the temple.");
 
@@ -469,7 +469,7 @@ public class EnakhrasLament extends BasicQuestHelper
 		goUpFromPuzzleRoom = new ObjectStep(this, ObjectID.ENAKH_TEMPLE_LADDERUP, new WorldPoint(3104, 9332, 1), "Go up the ladder.");
 		passBarrier.addSubSteps(goUpFromPuzzleRoom);
 
-		castCrumbleUndead = new NpcStep(this, NpcID.ENAKH_BONEGUARD, new WorldPoint(3104, 9307, 2), "Cast crumble undead on the Boneguard. " +
+		castCrumbleUndead = new NpcStep(this, NpcID.ENAKH_BONEGUARD, new WorldPoint(3104, 9307, 2), "Cast Crumble Undead on the Boneguard. " +
 			"Make sure you take off any armour or weapons which give you a negative magic attack bonus or else you might splash.", earth2,
 			airRuneOrStaff, chaos, onNormals);
 
@@ -679,7 +679,7 @@ public class EnakhrasLament extends BasicQuestHelper
 			useLog, useOakLog, useWillowLog, useMapleLog, useCandle, useCoal
 		)));
 
-		allSteps.add(new PanelDetails("Free Akthankos", List.of(
+		allSteps.add(new PanelDetails("Free Akthanakos", List.of(
 			passBarrier, goUpFromPuzzleRoom, castCrumbleUndead, goDownToFinalRoom, protectThenTalk, repairWall, talkToAkthankos
 		)));
 

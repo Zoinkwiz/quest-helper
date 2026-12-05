@@ -871,7 +871,7 @@ public class MonkeyMadnessI extends BasicQuestHelper
 		killDemon = new DetailedQuestStep(this, "Kill the Jungle Demon. Use Protect from Magic and keep your distance to kill it safely.", protectFromMagic);
 
 		talkToNarnodeToFinish = new NpcStep(this, NpcID.GRANDTREE_NARNODE_1OP, new WorldPoint(2465, 3496, 0),
-			"Return to King Narnode Shareen in the Tree Gnome Stronghold.");
+			"Return to King Narnode Shareen in the Tree Gnome Stronghold. Afterwards, talk to Daero in Blurberry's Bar to claim your experience reward.");
 		talkToNarnodeToFinish.addTeleport(grandTreeTeleport);
 	}
 
@@ -915,7 +915,6 @@ public class MonkeyMadnessI extends BasicQuestHelper
 	public List<ItemReward> getItemRewards()
 	{
 		return Arrays.asList(
-				new ItemReward("55,000 Experience Combat Lamp (Over multiple Skills)", ItemID.THOSF_REWARD_LAMP, 1), //4447 is placeholder for filter
 				new ItemReward("Coins", ItemID.COINS, 10000),
 				new ItemReward("Diamonds", ItemID.DIAMOND, 3));
 	}
@@ -924,6 +923,12 @@ public class MonkeyMadnessI extends BasicQuestHelper
 	public List<UnlockReward> getUnlockRewards()
 	{
 		return Arrays.asList(
+				new UnlockReward("Experience from Daero after the quest:"),
+				new UnlockReward("35,000 Attack and Defence"),
+				new UnlockReward("20,000 Strength and Hitpoints"),
+				new UnlockReward("or"),
+				new UnlockReward("35,000 Strength and Hitpoints"),
+				new UnlockReward("20,000 Attack and Defence"),
 				new UnlockReward("Ability to purchase and wield the Dragon Scimitar."),
 				new UnlockReward("Full access to Ape Atoll."));
 	}

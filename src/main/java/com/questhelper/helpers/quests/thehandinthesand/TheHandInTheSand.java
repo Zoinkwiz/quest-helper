@@ -120,7 +120,7 @@ public class TheHandInTheSand extends BasicQuestHelper
 		redberries.setHighlightInInventory(true);
 		whiteberries = new ItemRequirement("White berries", ItemID.WHITE_BERRIES);
 		whiteberries.setHighlightInInventory(true);
-		redberryJuice = new ItemRequirement("Red dye", ItemID.HANDSAND_REDBERRY_JUICE);
+		redberryJuice = new ItemRequirement("Redberry juice", ItemID.HANDSAND_REDBERRY_JUICE);
 		redberryJuice.setHighlightInInventory(true);
 
 		pinkDye = new ItemRequirement("Pink dye", ItemID.HANDSAND_PINK_DYE);
@@ -219,9 +219,9 @@ public class TheHandInTheSand extends BasicQuestHelper
 		talkToBetty = new NpcStep(this, NpcID.BETTY, new WorldPoint(3014, 3258, 0), "Travel to Port Sarim, and talk to Betty in the magic shop.", vial);
 		talkToBetty.addDialogStep("Talk to Betty about the Hand in the Sand.");
 		addRedberries = new DetailedQuestStep(this, "Use redberries on the bottled water.", bottledWater, redberries);
-		addWhiteberries = new DetailedQuestStep(this, "Use whiteberries on the red bottled water", redberryJuice, whiteberries);
+		addWhiteberries = new DetailedQuestStep(this, "Use white berries on the redberry juice.", redberryJuice, whiteberries);
 		useDyeOnLanternLens = new DetailedQuestStep(this, "Use the pink dye on a lantern lens.", pinkDye, lanternLens);
-		talkToBettyAgain = new NpcStep(this, NpcID.BETTY, new WorldPoint(3014, 3258, 0), "Talk to Betty with the pink lens.");
+		talkToBettyAgain = new NpcStep(this, NpcID.BETTY, new WorldPoint(3014, 3258, 0), "Talk to Betty with the rose-tinted lens.");
 		talkToBettyAgain.addDialogStep("Talk to Betty about the Hand in the Sand.");
 
 		standInDoorway = new DetailedQuestStep(this, new WorldPoint(3016, 3259, 0), "Stand in Betty's doorway and use the rose-tinted lens on the counter.");

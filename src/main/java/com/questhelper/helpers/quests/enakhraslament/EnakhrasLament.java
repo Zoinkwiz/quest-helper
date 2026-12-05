@@ -136,6 +136,7 @@ public class EnakhrasLament extends BasicQuestHelper
 	VarbitRequirement litCoal;
 	ZoneRequirement inNorthPuzzleRoom;
 	ZoneRequirement inTopRoom;
+	ZoneRequirement inTopRoomNorthOfBones;
 	ZoneRequirement inTempleCutscene;
 	ZoneRequirement inLastRoom;
 	VarbitRequirement wallNeedsChisel;
@@ -190,9 +191,11 @@ public class EnakhrasLament extends BasicQuestHelper
 	ObjectStep passBarrier;
 	ObjectStep goUpFromPuzzleRoom;
 	NpcStep castCrumbleUndead;
+	NpcStep climbOverBones;
 	DetailedQuestStep watchCutscene;
 	ObjectStep goDownToFinalRoom;
 	NpcStep protectThenTalk;
+	ObjectStep takeSandstoneFromRubble;
 	ObjectStep repairWall;
 	ObjectStep useChiselOnWall;
 	NpcStep talkToAkthankos;
@@ -205,6 +208,7 @@ public class EnakhrasLament extends BasicQuestHelper
 	Zone puzzleFloor;
 	Zone northPuzzleRoom;
 	Zone topRoom;
+	Zone topRoomNorthOfBones;
 	Zone lastRoom;
 
 	@Override
@@ -218,6 +222,8 @@ public class EnakhrasLament extends BasicQuestHelper
 		puzzleFloor = new Zone(new WorldPoint(3086, 9305, 1), new WorldPoint(3121, 9326, 1));
 		northPuzzleRoom = new Zone(new WorldPoint(3095, 9319, 1), new WorldPoint(3112, 9335, 1));
 		topRoom = new Zone(new WorldPoint(3097, 9299, 2), new WorldPoint(3113, 9334, 2));
+		// After Crumble Undead, a pile of bones at 3104,9307 blocks the way to the stone ladder
+		topRoomNorthOfBones = new Zone(new WorldPoint(3097, 9308, 2), new WorldPoint(3113, 9334, 2));
 		lastRoom = new Zone(new WorldPoint(3096, 9291, 1), new WorldPoint(3112, 9302, 1));
 	}
 
@@ -327,6 +333,7 @@ public class EnakhrasLament extends BasicQuestHelper
 		inPuzzleFloor = new ZoneRequirement(puzzleFloor);
 		inNorthPuzzleRoom = new ZoneRequirement(northPuzzleRoom);
 		inTopRoom = new ZoneRequirement(topRoom);
+		inTopRoomNorthOfBones = new ZoneRequirement(topRoomNorthOfBones);
 		inLastRoom = new ZoneRequirement(lastRoom);
 
 		startedTemple = new VarbitRequirement(VarbitID.ENAKH_LAZIM_REALLYAMAGE, 1);
@@ -486,13 +493,17 @@ public class EnakhrasLament extends BasicQuestHelper
 			"Make sure you take off any armour or weapons which give you a negative magic attack bonus or else you might splash.", earth2,
 			airRuneOrStaff, chaos, onNormals);
 
+		climbOverBones = new NpcStep(this, NpcID.ENAKH_BONE_PILE, new WorldPoint(3104, 9307, 2), "Climb over the pile of bones.");
 		goDownToFinalRoom = new ObjectStep(this, ObjectID.ENAKH_TEMPLE_PILLAR_LADDER_TOP, new WorldPoint(3105, 9300, 2), "Climb down the stone ladder past " +
 			"the Boneguard.");
 
 		protectThenTalk = new NpcStep(this, NpcID.ENAKH_AKTHANAKOS_BONEGUARD, new WorldPoint(3105, 9297, 1),
 			"Put on Protect from Melee, then talk to the Boneguard.", protectFromMelee);
-		repairWall = new ObjectStep(this, ObjectID.ENAKH_LARGEWALL_L_MULTILOC, new WorldPoint(3107, 9291, 1), "Take sandstone from the nearby rubble, and use" +
-			" it to repair the south wall. For each piece added, use a chisel on the wall.", sandstone5);
+		takeSandstoneFromRubble = new ObjectStep(this, ObjectID.ENAKH_RUBBLEPILE_BY_LARGEWALL, new WorldPoint(3108, 9295, 1), "Take sandstone from the " +
+			"rubble next to the south wall.");
+		takeSandstoneFromRubble.addDialogSteps("Of course, I'll help you out.", "Okay, I'll start building.");
+		repairWall = new ObjectStep(this, ObjectID.ENAKH_LARGEWALL_L_MULTILOC, new WorldPoint(3107, 9291, 1), "Use the sandstone to repair the south " +
+			"wall. For each piece added, use a chisel on the wall.", sandstone5);
 		repairWall.addDialogSteps("Of course, I'll help you out.", "Okay, I'll start building.");
 		repairWall.addIcon(ItemID.ENAKH_SANDSTONE_MEDIUM);
 
@@ -585,6 +596,7 @@ public class EnakhrasLament extends BasicQuestHelper
 
 		ConditionalStep protectMeleePuzzle = new ConditionalStep(this, enterTemple);
 		protectMeleePuzzle.addStep(inLastRoom, protectThenTalk);
+		protectMeleePuzzle.addStep(inTopRoomNorthOfBones, climbOverBones);
 		protectMeleePuzzle.addStep(inTopRoom, goDownToFinalRoom);
 		protectMeleePuzzle.addStep(inNorthPuzzleRoom, goUpFromPuzzleRoom);
 		protectMeleePuzzle.addStep(inPuzzleFloor, passBarrier);
@@ -596,7 +608,9 @@ public class EnakhrasLament extends BasicQuestHelper
 		ConditionalStep repairWallForAkthankos = new ConditionalStep(this, enterTemple);
 		repairWallForAkthankos.addStep(new Conditions(inLastRoom, wallNeedsChisel), useChiselOnWall);
 		repairWallForAkthankos.addStep(new Conditions(inLastRoom, finishedWall), talkToAkthankos);
-		repairWallForAkthankos.addStep(inLastRoom, repairWall);
+		repairWallForAkthankos.addStep(new Conditions(inLastRoom, sandstone5), repairWall);
+		repairWallForAkthankos.addStep(inLastRoom, takeSandstoneFromRubble);
+		repairWallForAkthankos.addStep(inTopRoomNorthOfBones, climbOverBones);
 		repairWallForAkthankos.addStep(inTopRoom, goDownToFinalRoom);
 		repairWallForAkthankos.addStep(inNorthPuzzleRoom, goUpFromPuzzleRoom);
 		repairWallForAkthankos.addStep(inPuzzleFloor, passBarrier);
@@ -699,7 +713,8 @@ public class EnakhrasLament extends BasicQuestHelper
 		)));
 
 		allSteps.add(new PanelDetails("Free Akthanakos", List.of(
-			passBarrier, goUpFromPuzzleRoom, castCrumbleUndead, goDownToFinalRoom, protectThenTalk, repairWall, talkToAkthankos
+			passBarrier, goUpFromPuzzleRoom, castCrumbleUndead, climbOverBones, goDownToFinalRoom, protectThenTalk,
+			takeSandstoneFromRubble, repairWall, talkToAkthankos
 		)));
 
 		return allSteps;

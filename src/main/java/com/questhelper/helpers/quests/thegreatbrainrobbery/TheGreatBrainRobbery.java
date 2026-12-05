@@ -232,7 +232,7 @@ public class TheGreatBrainRobbery extends BasicQuestHelper
 		noPet = new ItemRequirement("No pet following you or in your inventory", -1, -1);
 
 		// Item recommended
-		ectophial = new TeleportItemRequirement("Ectophial or Mos le'harmless teleport", ItemID.ECTOPHIAL, 3);
+		ectophial = new TeleportItemRequirement("Ectophial or Mos Le'Harmless teleport", ItemID.ECTOPHIAL, 3);
 		edgevilleTeleport = new ItemRequirement("Monastery teleport", ItemCollections.COMBAT_BRACELETS);
 		edgevilleTeleport.addAlternates(ItemCollections.AMULET_OF_GLORIES);
 
@@ -374,7 +374,7 @@ public class TheGreatBrainRobbery extends BasicQuestHelper
 		ItemRequirement conditionalNails = nails.quantity(100).hideConditioned(repairedStairs);
 		ItemRequirement conditionalHammer = hammer.hideConditioned(repairedStairs);
 		pullStatue = new ObjectStep(this, ObjectID.BRAIN_STATUE_SARADOMIN, new WorldPoint(3795, 2844, 0),
-			"Pull the saradomin statue on Harmony, then enter it.\nPlant the watermelon seeds in the patch first if you brought them for the Hard Morytania Diary.",
+			"Pull the Saradomin statue on Harmony, then enter it.\nPlant the watermelon seeds in the patch first if you brought them for the Hard Morytania Diary.",
 			fishbowlHelmet.highlighted().equipped(), divingApparatus.highlighted().equipped(), conditionalHammer, conditionalPlanks, conditionalNails);
 		enterWater = new ObjectStep(this, ObjectID.BRAIN_UNDERWATER_FALLOFF_STAIRS, new WorldPoint(3788, 9254, 0),
 			"Enter the water.");
@@ -483,7 +483,7 @@ public class TheGreatBrainRobbery extends BasicQuestHelper
 		goF2WithOrder = new ObjectStep(this, ObjectID.LADDER, new WorldPoint(3548, 3554, 1),
 			"Return to Dr. Fenkenstrain and place the shipping order on the crate.", shippingOrder);
 		putOrderOnCrate = new ObjectStep(this, ObjectID.BRAIN_FENK_CRATE, new WorldPoint(3550, 3554, 2),
-			"Return to Dr. Fenkenstrain and place the shipping order on the crate..", shippingOrder.highlighted());
+			"Return to Dr. Fenkenstrain and place the shipping order on the crate.", shippingOrder.highlighted());
 		putOrderOnCrate.addIcon(ItemID.BRAIN_INV_SHIPPING_ORDER);
 		putOrderOnCrate.addSubSteps(goF1WithOrder, goF2WithOrder);
 
@@ -555,10 +555,10 @@ public class TheGreatBrainRobbery extends BasicQuestHelper
 		confrontMigor = new NpcStep(this, NpcID.BRAIN_MI_GOR, new WorldPoint(3815, 2844, 0),
 			"Confront Migor.");
 		defeatBarrelchest = new NpcStep(this, NpcID.BRAIN_BARREL_CHEST, new WorldPoint(3815, 2844, 0),
-			"Defeat the barrelchest. You can safespot it from the door if you leave and re-enter the instance.");
+			"Defeat the Barrelchest. You can safespot it from the door if you leave and re-enter the instance.");
 		((NpcStep) defeatBarrelchest).addSafeSpots(new WorldPoint(3806, 2844, 0));
 
-		pickupAnchor = new ItemStep(this, "Pickup the anchor.", anchor);
+		pickupAnchor = new ItemStep(this, "Pick up the anchor.", anchor);
 		talkToTranquilityToFinish = new NpcStep(this, NpcID.BRAIN_BROTHER_TRANQUILITY_HUMAN, new WorldPoint(3787, 2825,
 			0), "Talk to Brother Tranquility on Harmony to complete the quest.");
 		talkToTranquilityToFinish.addSubSteps(pickupAnchor);
@@ -619,9 +619,9 @@ public class TheGreatBrainRobbery extends BasicQuestHelper
 	public List<ItemReward> getItemRewards()
 	{
 		return Arrays.asList(
-			new ItemReward("Barrelchest Anchor", ItemID.BRAIN_ANCHOR, 1),
-			new ItemReward("5,000 Exp Reward Lamp (Any skill above 30)", ItemID.THOSF_REWARD_LAMP, 1),
-			new ItemReward("Prayer Book", ItemID.BRAIN_FOG_BOOK, 1));
+			new ItemReward("Barrelchest anchor", ItemID.BRAIN_ANCHOR, 1),
+			new ItemReward("5,000 Experience Lamp (Any skill over level 30)", ItemID.THOSF_REWARD_LAMP, 1),
+			new ItemReward("Prayer book", ItemID.BRAIN_FOG_BOOK, 1));
 	}
 
 	@Override

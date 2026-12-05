@@ -31,7 +31,7 @@ import com.questhelper.panel.PanelDetails;
 import com.questhelper.questhelpers.BasicQuestHelper;
 import com.questhelper.questinfo.QuestHelperQuest;
 import com.questhelper.requirements.Requirement;
-import com.questhelper.requirements.SimpleRequirement;
+import com.questhelper.requirements.conditional.Conditions;
 import com.questhelper.requirements.item.ItemRequirement;
 import com.questhelper.requirements.item.TeleportItemRequirement;
 import com.questhelper.requirements.npc.NpcRequirement;
@@ -39,8 +39,10 @@ import com.questhelper.requirements.player.CombatLevelRequirement;
 import com.questhelper.requirements.player.SkillRequirement;
 import com.questhelper.requirements.quest.QuestRequirement;
 import static com.questhelper.requirements.util.LogicHelper.and;
+import static com.questhelper.requirements.util.LogicHelper.nor;
 import static com.questhelper.requirements.util.LogicHelper.not;
 import static com.questhelper.requirements.util.LogicHelper.or;
+import com.questhelper.requirements.util.Operation;
 import com.questhelper.requirements.var.VarbitRequirement;
 import com.questhelper.rewards.ExperienceReward;
 import com.questhelper.rewards.ItemReward;
@@ -55,11 +57,9 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import net.runelite.api.Client;
 import net.runelite.api.QuestState;
 import net.runelite.api.Skill;
 import net.runelite.api.coords.WorldPoint;
-import net.runelite.api.gameval.InventoryID;
 import net.runelite.api.gameval.ItemID;
 import net.runelite.api.gameval.NpcID;
 import net.runelite.api.gameval.ObjectID;
@@ -71,23 +71,6 @@ import net.runelite.api.gameval.VarbitID;
  */
 public class ANewLeaf extends BasicQuestHelper
 {
-	private static final int COOKING_POT = ObjectID.ANL_FIREPLACE_COOKING_POT_MULTI;
-	private static final int GUILD_SOUTH_ALLOTMENT = ObjectID.FARMING_VEG_PATCH_13;
-	private static final int GUILD_NORTH_ALLOTMENT = ObjectID.FARMING_VEG_PATCH_12;
-	private static final int GUILD_FLOWER_PATCH = ObjectID.FARMING_FLOWER_PATCH_6;
-	private static final WorldPoint SOUTH_ALLOTMENT_POINT = new WorldPoint(1267, 3727, 0);
-	private static final WorldPoint NORTH_ALLOTMENT_POINT = new WorldPoint(1267, 3732, 0);
-	private static final WorldPoint FLOWER_PATCH_POINT = new WorldPoint(1260, 3725, 0);
-
-	private static final String GROW_CROPS_TEXT = "Plant a cabbage seed and a potato seed in the Farming Guild allotments and a rosemary seed in the flower patch, with compost. Read the Prayer to Brassica to grow them instantly, then harvest the perfect cabbage, perfect potato and perfect rosemary. Keep two normal cabbages.";
-
-	private static final List<Integer> STEW_GIVEN_VARBITS = List.of(
-		VarbitID.ANL_STEW_GIVEN_JANE,
-		VarbitID.ANL_STEW_GIVEN_SERGEANT,
-		VarbitID.ANL_STEW_GIVEN_MARY,
-		VarbitID.ANL_STEW_GIVEN_KONAR
-	);
-
 	private static final String DISCUSS_TASKS = "Can we discuss the tasks you have given me?";
 	private static final String TOPIC_POTION = "Can we talk about communicating with Brassica Prime?";
 	private static final String TOPIC_STEW = "Can we talk about making and distributing stew?";
@@ -139,7 +122,6 @@ public class ANewLeaf extends BasicQuestHelper
 	VarbitRequirement stewGivenToSergeant;
 	VarbitRequirement stewGivenToMary;
 	VarbitRequirement stewGivenToKonar;
-	Requirement needsMoreStew;
 	Requirement southAllotmentNeedsWork;
 	Requirement northAllotmentNeedsWork;
 	VarbitRequirement toldToGetCabbage;
@@ -238,19 +220,8 @@ public class ANewLeaf extends BasicQuestHelper
 		stewGivenToSergeant = new VarbitRequirement(VarbitID.ANL_STEW_GIVEN_SERGEANT, 1);
 		stewGivenToMary = new VarbitRequirement(VarbitID.ANL_STEW_GIVEN_MARY, 1);
 		stewGivenToKonar = new VarbitRequirement(VarbitID.ANL_STEW_GIVEN_KONAR, 1);
-		needsMoreStew = new SimpleRequirement()
-		{
-			@Override
-			public boolean check(Client client)
-			{
-				var stewGiven = STEW_GIVEN_VARBITS.stream().mapToInt(client::getVarbitValue).sum();
-				var inventory = client.getItemContainer(InventoryID.INV);
-				var stewHeld = inventory == null ? 0 : inventory.count(ItemID.ANL_PERFECT_STEW);
-				return stewHeld + stewGiven < STEW_GIVEN_VARBITS.size();
-			}
-		};
-		southAllotmentNeedsWork = allotmentNeedsWorkRequirement(VarbitID.FARMING_TRANSMIT_D, VarbitID.FARMING_TRANSMIT_C);
-		northAllotmentNeedsWork = allotmentNeedsWorkRequirement(VarbitID.FARMING_TRANSMIT_C, VarbitID.FARMING_TRANSMIT_D);
+		southAllotmentNeedsWork = allotmentNeedsWork(VarbitID.FARMING_TRANSMIT_D, VarbitID.FARMING_TRANSMIT_C);
+		northAllotmentNeedsWork = allotmentNeedsWork(VarbitID.FARMING_TRANSMIT_C, VarbitID.FARMING_TRANSMIT_D);
 		toldToGetCabbage = new VarbitRequirement(VarbitID.ANL_TOLD_TO_GET_CABBAGE, 1);
 		toldToGetBook = new VarbitRequirement(VarbitID.ANL_TOLD_TO_GET_BOOK, 1);
 
@@ -276,50 +247,44 @@ public class ANewLeaf extends BasicQuestHelper
 		return step;
 	}
 
-	// Allotment varbit values as in PatchImplementation.ALLOTMENT: growing and harvestable, then growing while watered
-	private static boolean holdsPotato(int patchValue)
+	private static Requirement varbitBetween(int varbit, int min, int max)
 	{
-		return (patchValue >= 6 && patchValue <= 12) || (patchValue >= 70 && patchValue <= 73);
+		return and(new VarbitRequirement(varbit, min, Operation.GREATER_EQUAL), new VarbitRequirement(varbit, max, Operation.LESS_EQUAL));
 	}
 
-	private static boolean holdsCabbage(int patchValue)
+	// Allotment varbit values as in PatchImplementation.ALLOTMENT: growing and harvestable, then growing while watered
+	private static Requirement holdsPotato(int patchVarbit)
 	{
-		return (patchValue >= 20 && patchValue <= 26) || (patchValue >= 84 && patchValue <= 87);
+		return or(varbitBetween(patchVarbit, 6, 12), varbitBetween(patchVarbit, 70, 73));
+	}
+
+	private static Requirement holdsCabbage(int patchVarbit)
+	{
+		return or(varbitBetween(patchVarbit, 20, 26), varbitBetween(patchVarbit, 84, 87));
 	}
 
 	/**
 	 * An allotment needs work while it holds a crop whose perfect version is still missing. An allotment holding
 	 * neither crop needs work while a missing crop is not planted in the other allotment.
 	 */
-	private static boolean allotmentNeedsWork(int patchValue, int otherPatchValue, boolean needsPotato, boolean needsCabbage)
+	private Requirement allotmentNeedsWork(int patchVarbit, int otherPatchVarbit)
 	{
-		if (holdsPotato(patchValue))
-		{
-			return needsPotato;
-		}
-		if (holdsCabbage(patchValue))
-		{
-			return needsCabbage;
-		}
-		return (needsPotato && !holdsPotato(otherPatchValue)) || (needsCabbage && !holdsCabbage(otherPatchValue));
-	}
-
-	private Requirement allotmentNeedsWorkRequirement(int patchVarbit, int otherPatchVarbit)
-	{
-		return new SimpleRequirement()
-		{
-			@Override
-			public boolean check(Client client)
-			{
-				return allotmentNeedsWork(client.getVarbitValue(patchVarbit), client.getVarbitValue(otherPatchVarbit),
-					!perfectPotato.check(client), !perfectCabbage.check(client));
-			}
-		};
+		var needsPotato = not(perfectPotato);
+		var needsCabbage = not(perfectCabbage);
+		var holdsPotato = holdsPotato(patchVarbit);
+		var holdsCabbage = holdsCabbage(patchVarbit);
+		var holdsNeither = nor(holdsPotato, holdsCabbage);
+		return or(
+			and(holdsPotato, needsPotato),
+			and(holdsCabbage, needsCabbage),
+			and(holdsNeither, needsPotato, not(holdsPotato(otherPatchVarbit))),
+			and(holdsNeither, needsCabbage, not(holdsCabbage(otherPatchVarbit)))
+		);
 	}
 
 	private ObjectStep growCropsStep(WorldPoint point, int patch, Integer... otherPatches)
 	{
-		var step = new ObjectStep(this, patch, point, GROW_CROPS_TEXT, true, spade, cabbageSeed, potatoSeed, rosemarySeed, prayerToBrassica);
+		var step = new ObjectStep(this, patch, point, "Plant a cabbage seed and a potato seed in the Farming Guild allotments and a rosemary seed in the flower patch, with compost. Read the Prayer to Brassica to grow them instantly, then harvest the perfect cabbage, perfect potato and perfect rosemary. Keep two normal cabbages.", true, spade, cabbageSeed, potatoSeed, rosemarySeed, prayerToBrassica);
 		step.addAlternateObjects(otherPatches);
 		return step;
 	}
@@ -336,19 +301,20 @@ public class ANewLeaf extends BasicQuestHelper
 
 		askAboutStew = dennisStep("Ask Dishop Dennis about making and distributing stew.");
 		askAboutStew.addDialogSteps(DISCUSS_TASKS, TOPIC_STEW);
-		growCrops = growCropsStep(SOUTH_ALLOTMENT_POINT, GUILD_SOUTH_ALLOTMENT, GUILD_NORTH_ALLOTMENT, GUILD_FLOWER_PATCH);
-		var growInAllotments = growCropsStep(SOUTH_ALLOTMENT_POINT, GUILD_SOUTH_ALLOTMENT, GUILD_NORTH_ALLOTMENT);
-		var growInSouthAllotmentAndFlowerPatch = growCropsStep(SOUTH_ALLOTMENT_POINT, GUILD_SOUTH_ALLOTMENT, GUILD_FLOWER_PATCH);
-		var growInNorthAllotmentAndFlowerPatch = growCropsStep(NORTH_ALLOTMENT_POINT, GUILD_NORTH_ALLOTMENT, GUILD_FLOWER_PATCH);
-		var growInSouthAllotment = growCropsStep(SOUTH_ALLOTMENT_POINT, GUILD_SOUTH_ALLOTMENT);
-		var growInNorthAllotment = growCropsStep(NORTH_ALLOTMENT_POINT, GUILD_NORTH_ALLOTMENT);
-		var growInFlowerPatch = growCropsStep(FLOWER_PATCH_POINT, GUILD_FLOWER_PATCH);
+		// FARMING_VEG_PATCH_13 is the south allotment and FARMING_VEG_PATCH_12 the north allotment
+		growCrops = growCropsStep(new WorldPoint(1267, 3727, 0), ObjectID.FARMING_VEG_PATCH_13, ObjectID.FARMING_VEG_PATCH_12, ObjectID.FARMING_FLOWER_PATCH_6);
+		var growInAllotments = growCropsStep(new WorldPoint(1267, 3727, 0), ObjectID.FARMING_VEG_PATCH_13, ObjectID.FARMING_VEG_PATCH_12);
+		var growInSouthAllotmentAndFlowerPatch = growCropsStep(new WorldPoint(1267, 3727, 0), ObjectID.FARMING_VEG_PATCH_13, ObjectID.FARMING_FLOWER_PATCH_6);
+		var growInNorthAllotmentAndFlowerPatch = growCropsStep(new WorldPoint(1267, 3732, 0), ObjectID.FARMING_VEG_PATCH_12, ObjectID.FARMING_FLOWER_PATCH_6);
+		var growInSouthAllotment = growCropsStep(new WorldPoint(1267, 3727, 0), ObjectID.FARMING_VEG_PATCH_13);
+		var growInNorthAllotment = growCropsStep(new WorldPoint(1267, 3732, 0), ObjectID.FARMING_VEG_PATCH_12);
+		var growInFlowerPatch = growCropsStep(new WorldPoint(1260, 3725, 0), ObjectID.FARMING_FLOWER_PATCH_6);
 		growCrops.addSubSteps(growInAllotments, growInSouthAllotmentAndFlowerPatch, growInNorthAllotmentAndFlowerPatch, growInSouthAllotment, growInNorthAllotment, growInFlowerPatch);
-		cookStew = new ObjectStep(this, COOKING_POT, new WorldPoint(1293, 3722, 0), "Use the perfect cabbage on the cooking pot in Dennis's farmhouse.", perfectCabbage.highlighted(), perfectPotato, perfectRosemary);
+		cookStew = new ObjectStep(this, ObjectID.ANL_FIREPLACE_COOKING_POT_MULTI, new WorldPoint(1293, 3722, 0), "Use the perfect cabbage on the cooking pot in Dennis's farmhouse.", perfectCabbage.highlighted(), perfectPotato, perfectRosemary);
 		cookStew.addIcon(ItemID.ANL_PERFECT_CABBAGE);
 		askWhoToDeliverTo = dennisStep("Ask Dishop Dennis who to deliver the stew to.");
 		askWhoToDeliverTo.addDialogSteps(DISCUSS_TASKS, TOPIC_STEW);
-		fillBowls = new ObjectStep(this, COOKING_POT, new WorldPoint(1293, 3722, 0), "Use a bowl on the cooking pot for each person who still needs stew. Bowls are in the crates in the farmhouse.", bowls.highlighted());
+		fillBowls = new ObjectStep(this, ObjectID.ANL_FIREPLACE_COOKING_POT_MULTI, new WorldPoint(1293, 3722, 0), "Use a bowl on the cooking pot for each person who still needs stew. Bowls are in the crates in the farmhouse.", bowls.highlighted());
 		fillBowls.addIcon(ItemID.BOWL_EMPTY);
 		giveStewToJane = new NpcStep(this, NpcID.FARMING_GUILD_MASTER_2OP, new WorldPoint(1247, 3727, 0), "Give stew to Guildmaster Jane in the Farming Guild.", perfectStew);
 		giveStewToJane.addAlternateNpcs(NpcID.FARMING_GUILD_MASTER_1OP);
@@ -361,7 +327,12 @@ public class ANewLeaf extends BasicQuestHelper
 
 		var deliverStew = new ConditionalStep(this, reportStew);
 		deliverStew.addStep(not(toldWhoToDeliverTo), askWhoToDeliverTo);
-		deliverStew.addStep(and(needsMoreStew, bowls.quantity(1)), fillBowls);
+		// Fill a bowl for each person still without stew before leaving the farmhouse
+		var withoutStew = new Requirement[]{not(stewGivenToJane), not(stewGivenToSergeant), not(stewGivenToMary), not(stewGivenToKonar)};
+		var hasBowl = bowls.quantity(1);
+		deliverStew.addStep(and(hasBowl, new Conditions(Operation.GREATER_EQUAL, 4, withoutStew), not(perfectStew.quantity(4))), fillBowls);
+		deliverStew.addStep(and(hasBowl, new Conditions(Operation.GREATER_EQUAL, 3, withoutStew), not(perfectStew.quantity(3))), fillBowls);
+		deliverStew.addStep(and(hasBowl, new Conditions(Operation.GREATER_EQUAL, 2, withoutStew), not(perfectStew.quantity(2))), fillBowls);
 		deliverStew.addStep(and(not(stewGivenToJane), perfectStew), giveStewToJane);
 		deliverStew.addStep(and(not(stewGivenToSergeant), perfectStew), giveStewToSergeant);
 		deliverStew.addStep(and(not(stewGivenToMary), perfectStew), giveStewToMary);

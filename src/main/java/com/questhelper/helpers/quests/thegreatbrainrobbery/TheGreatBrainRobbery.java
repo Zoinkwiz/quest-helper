@@ -611,7 +611,7 @@ public class TheGreatBrainRobbery extends BasicQuestHelper
 	{
 		return Arrays.asList(
 			new ExperienceReward(Skill.PRAYER, 6000),
-			new ExperienceReward(Skill.CRAFTING, 2000),
+			new ExperienceReward(Skill.CRAFTING, 3000),
 			new ExperienceReward(Skill.CONSTRUCTION, 2000));
 	}
 

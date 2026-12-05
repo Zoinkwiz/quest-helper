@@ -136,6 +136,7 @@ public class EnakhrasLament extends BasicQuestHelper
 	VarbitRequirement litCoal;
 	ZoneRequirement inNorthPuzzleRoom;
 	ZoneRequirement inTopRoom;
+	ZoneRequirement inTempleCutscene;
 	ZoneRequirement inLastRoom;
 	VarbitRequirement wallNeedsChisel;
 	VarbitRequirement finishedWall;
@@ -189,6 +190,7 @@ public class EnakhrasLament extends BasicQuestHelper
 	ObjectStep passBarrier;
 	ObjectStep goUpFromPuzzleRoom;
 	NpcStep castCrumbleUndead;
+	DetailedQuestStep watchCutscene;
 	ObjectStep goDownToFinalRoom;
 	NpcStep protectThenTalk;
 	ObjectStep repairWall;
@@ -198,6 +200,7 @@ public class EnakhrasLament extends BasicQuestHelper
 	// Zones
 	Zone templeEntranceRoom;
 	Zone templeGroundFloor;
+	Zone templeCutscene;
 	Zone centreRoom;
 	Zone puzzleFloor;
 	Zone northPuzzleRoom;
@@ -209,9 +212,11 @@ public class EnakhrasLament extends BasicQuestHelper
 	{
 		templeEntranceRoom = new Zone(new WorldPoint(3124, 9328, 1), new WorldPoint(3128, 9330, 1));
 		templeGroundFloor = new Zone(new WorldPoint(3074, 9282, 0), new WorldPoint(3133, 9341, 0));
+		// The cutscenes in the temple (limb doors, camel head on the pedestal) play on this plane
+		templeCutscene = new Zone(new WorldPoint(3074, 9282, 3), new WorldPoint(3133, 9341, 3));
 		centreRoom = new Zone(new WorldPoint(3098, 9306, 0), new WorldPoint(3110, 9318, 0));
 		puzzleFloor = new Zone(new WorldPoint(3086, 9305, 1), new WorldPoint(3121, 9326, 1));
-		northPuzzleRoom = new Zone(new WorldPoint(2095, 9319, 1), new WorldPoint(3112, 9335, 1));
+		northPuzzleRoom = new Zone(new WorldPoint(3095, 9319, 1), new WorldPoint(3112, 9335, 1));
 		topRoom = new Zone(new WorldPoint(3097, 9299, 2), new WorldPoint(3113, 9334, 2));
 		lastRoom = new Zone(new WorldPoint(3096, 9291, 1), new WorldPoint(3112, 9302, 1));
 	}
@@ -317,6 +322,7 @@ public class EnakhrasLament extends BasicQuestHelper
 
 		inTempleEntranceRoom = new ZoneRequirement(templeEntranceRoom);
 		inTempleGroundFloor = new ZoneRequirement(templeGroundFloor);
+		inTempleCutscene = new ZoneRequirement(templeCutscene);
 		inCentreRoom = new ZoneRequirement(centreRoom);
 		inPuzzleFloor = new ZoneRequirement(puzzleFloor);
 		inNorthPuzzleRoom = new ZoneRequirement(northPuzzleRoom);
@@ -449,9 +455,9 @@ public class EnakhrasLament extends BasicQuestHelper
 		useStoneHeadOnPedestal.addIcon(ItemID.ENAKH_STONE_HEAD_AKTHANAKOS);
 
 		useBread = new NpcStep(this, NpcID.ENAKH_PENTYN, new WorldPoint(3091, 9324, 1), "Right-click use bread or cake on Pentyn.", breadOrCake.highlighted());
-		castFireSpell = new NpcStep(this, NpcID.ENAKH_DUMMY_FOUNTAIN, new WorldPoint(3092, 9308, 1), "Cast a fire spell on the frozen fountain.",
+		castFireSpell = new NpcStep(this, NpcID.ENAKH_DUMMY_FOUNTAIN, new WorldPoint(3092, 9308, 1), "Cast Fire Bolt or stronger on the frozen fountain.",
 			fireSpellRunes, onNormals);
-		castAirSpell = new NpcStep(this, NpcID.ENAKH_DUMMY_FURNACE, new WorldPoint(3116, 9323, 1), "Cast an air spell on the furnace.", airSpellRunes,
+		castAirSpell = new NpcStep(this, NpcID.ENAKH_DUMMY_FURNACE, new WorldPoint(3116, 9323, 1), "Cast Wind Bolt or stronger on the furnace.", airSpellRunes,
 			onNormals);
 
 		// Shadow Room Puzzle
@@ -469,6 +475,8 @@ public class EnakhrasLament extends BasicQuestHelper
 		useCandle.addIcon(ItemID.UNLIT_CANDLE);
 		useCoal = new ObjectStep(this, ObjectID.ENAKH_BRAZIER_6_MULTILOC, new WorldPoint(3118, 9309, 1), "Use coal on the north east brazier.", coal);
 		useCoal.addIcon(ItemID.COAL);
+
+		watchCutscene = new DetailedQuestStep(this, "Watch the cutscene.");
 
 		passBarrier = new ObjectStep(this, ObjectID.ENAKH_MAGIC_WALL, new WorldPoint(3104, 9319, 1), "Pass through the magic barrier and go up the ladder.");
 		goUpFromPuzzleRoom = new ObjectStep(this, ObjectID.ENAKH_TEMPLE_LADDERUP, new WorldPoint(3104, 9332, 1), "Go up the ladder.");
@@ -525,6 +533,7 @@ public class EnakhrasLament extends BasicQuestHelper
 		steps.put(10, makeAndPlaceBase);
 
 		ConditionalStep exploreBottomLayer = new ConditionalStep(this, enterTemple);
+		exploreBottomLayer.addStep(inTempleCutscene, watchCutscene);
 		exploreBottomLayer.addStep(new Conditions(camelHead, inPuzzleFloor), useStoneHeadOnPedestal);
 		// The mould is kept after carving the head, so only ask for granite while there is no new head
 		var noCamelHead = new Conditions(LogicType.NOR, camelHead);
@@ -550,6 +559,7 @@ public class EnakhrasLament extends BasicQuestHelper
 		steps.put(20, exploreBottomLayer);
 
 		ConditionalStep puzzles = new ConditionalStep(this, enterTemple);
+		puzzles.addStep(inTempleCutscene, watchCutscene);
 		puzzles.addStep(new Conditions(fedBread, inPuzzleFloor, meltedFountain, cleanedFurnace, litLog, litOak, litWillow, litMaple, litCandle), useCoal);
 		puzzles.addStep(new Conditions(fedBread, inPuzzleFloor, meltedFountain, cleanedFurnace, litLog, litOak, litWillow, litMaple), useCandle);
 		puzzles.addStep(new Conditions(fedBread, inPuzzleFloor, meltedFountain, cleanedFurnace, litLog, litOak, litWillow), useMapleLog);

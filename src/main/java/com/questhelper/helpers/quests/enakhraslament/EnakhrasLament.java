@@ -618,6 +618,8 @@ public class EnakhrasLament extends BasicQuestHelper
 		repairWallForAkthankos.addStep(inTempleEntranceRoom, enterTempleDownLadder);
 
 		steps.put(60, repairWallForAkthankos);
+		// The quest is only finished at 70, so keep the helper open while finishing the talk
+		steps.put(65, talkToAkthankos);
 
 		return steps;
 	}

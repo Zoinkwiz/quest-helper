@@ -70,7 +70,7 @@ import static com.questhelper.requirements.util.LogicHelper.nor;
 public class RagAndBoneManII extends BasicQuestHelper
 {
 	//Items Required
-	ItemRequirement coins, pots, logs, tinderbox, lightSource, rope, dustyKey, mirrorShield, iceCooler,
+	ItemRequirement coins, pots, tinderbox, lightSource, rope, dustyKey, mirrorShield, iceCooler,
 	fishingExplosive, coinsOrVinegar;
 
 	//Items Recommended
@@ -107,7 +107,7 @@ public class RagAndBoneManII extends BasicQuestHelper
 
 	DetailedQuestStep makePotOfVinegar, useBonesOnVinegar;
 
-	DetailedQuestStep placeLogs, useBoneOnBoiler, lightLogs, waitForCooking, removePot, repeatSteps;
+	DetailedQuestStep cleanBones;
 
 	DetailedQuestStep giveBones, talkToFinish;
 
@@ -116,8 +116,6 @@ public class RagAndBoneManII extends BasicQuestHelper
 		inDeepTaverleyDungeon, inJailCell, boneNearby, hadAllBones, jailKeyOnFloor, mogreNearby;
 
 	Requirement hadVinegar, allBonesAtLeastAddedToVinegar, allBonesPolished;
-
-	Requirement logAdded, boneAddedToBoiler, logLit, boneReady;
 
 	Zone swamp, junaRoom, experimentCave, varrockSewer, asgarniaDungeon, brimhavenDungeon,
 		taverleyDungeon, trollCave, fremennikSlayerDungeon, waterbirth, waterbirthDungeon, deepTaverleyDungeon1,
@@ -170,11 +168,7 @@ public class RagAndBoneManII extends BasicQuestHelper
 		preparingBonesSteps.addStep(potOfVinegarNeeded, useBonesOnVinegar);
 		preparingBonesSteps.setLockingCondition(allBonesAtLeastAddedToVinegar);
 
-		cookingSteps = new ConditionalStep(this, placeLogs);
-		cookingSteps.addStep(boneReady, removePot);
-		cookingSteps.addStep(logLit, waitForCooking);
-		cookingSteps.addStep(boneAddedToBoiler, lightLogs);
-		cookingSteps.addStep(logAdded, useBoneOnBoiler);
+		cookingSteps = new ConditionalStep(this, cleanBones);
 		cookingSteps.setLockingCondition(allBonesPolished);
 
 		collectBonesSteps = new ConditionalStep(this, new DetailedQuestStep(this, "Unknown state general."));
@@ -212,7 +206,6 @@ public class RagAndBoneManII extends BasicQuestHelper
 		coins = new ItemRequirement("Coins", ItemCollections.COINS);
 		pots = new ItemRequirement("Pot", ItemID.POT_EMPTY).isNotConsumed();
 		potNeeded = new ItemRequirement("Pot", ItemID.POT_EMPTY, 8).alsoCheckBank().highlighted().isNotConsumed();
-		logs = new ItemRequirement("Logs", ItemID.LOGS);
 		tinderbox = new ItemRequirement("Tinderbox", ItemID.TINDERBOX).isNotConsumed();
 		lightSource = new ItemRequirement("Light source", ItemCollections.LIGHT_SOURCES).isNotConsumed();
 		dustyKey = new KeyringRequirement("Dusty Key", KeyringCollection.DUSTY_KEY).isNotConsumed();
@@ -346,11 +339,6 @@ public class RagAndBoneManII extends BasicQuestHelper
 
 		boneNearby = new Conditions(LogicType.OR,
 			RagBoneGroups.getBonesOnFloor(RagBoneGroups.getBones(RagBoneGroups.getRagBoneIIStates())));
-
-		logAdded = new VarbitRequirement(VarbitID.RAG_BOILER, 1, Operation.GREATER_EQUAL);
-		boneAddedToBoiler = new VarbitRequirement(VarbitID.RAG_BOILER, 2, Operation.GREATER_EQUAL);
-		logLit = new VarbitRequirement(VarbitID.RAG_BOILER, 3, Operation.GREATER_EQUAL);
-		boneReady = new VarbitRequirement(VarbitID.RAG_BOILER, 4);
 
 		jailKeyOnFloor = new ItemOnTileRequirement(jailKey);
 		mogreNearby = new NpcInteractingRequirement(NpcID.MUDSKIPPER_OGRE);
@@ -548,22 +536,10 @@ public class RagAndBoneManII extends BasicQuestHelper
 		useBonesOnVinegar = new DetailedQuestStep(this, "Use the bones on the pots of vinegar.", potOfVinegar.highlighted());
 		useBonesOnVinegar.addItemRequirements(RagBoneGroups.bonesToAddToVinegar(RagBoneGroups.getRagBoneIIStates()));
 
-		placeLogs = new ObjectStep(this, ObjectID.RAG_MULTI_POTBOILER, new WorldPoint(3360, 3505, 0),
-			"Place logs under the pot-boiler near the Odd Old Man. If you've already polished all the bones, hand " +
-				"them in to the Odd Old Man.", logs.highlighted());
-		placeLogs.addIcon(ItemID.LOGS);
-
-		useBoneOnBoiler = new ObjectStep(this, ObjectID.RAG_MULTI_POTBOILER, new WorldPoint(3360, 3505, 0),
-			"Add a bone to the pot boiler.", boneInVinegar.highlighted());
-		useBoneOnBoiler.addIcon(ItemID.RAG_POT_GOBLIN_BONE);
-		lightLogs = new ObjectStep(this, ObjectID.RAG_MULTI_POTBOILER, new WorldPoint(3360, 3505, 0),
-			"Light the logs under the pot-boiler.", tinderbox.highlighted());
-		lightLogs.addIcon(ItemID.TINDERBOX);
-
-		waitForCooking = new DetailedQuestStep(this, "Wait for the bones to be cleaned. You can hop worlds to make this happen instantly.");
-
-		removePot = new ObjectStep(this, ObjectID.RAG_MULTI_POTBOILER, new WorldPoint(3360, 3505, 0),
-			"Take the pot from the pot-boiler.");
+		cleanBones = new ObjectStep(this, ObjectID.FIRE, new WorldPoint(3360, 3505, 0),
+			"Use the bones in vinegar on the fire next to the Odd Old Man. If you've already polished all the bones, " +
+				"hand them in to the Odd Old Man.", boneInVinegar.highlighted());
+		cleanBones.addIcon(ItemID.RAG_POT_GOBLIN_BONE);
 
 		giveBones = new NpcStep(this, NpcID.RAG_ODD_OLD_MAN, new WorldPoint(3362, 3502, 0),
 			"Give the Odd Old Man the bones.");
@@ -572,8 +548,6 @@ public class RagAndBoneManII extends BasicQuestHelper
 		talkToFinish = new NpcStep(this, NpcID.RAG_ODD_OLD_MAN, new WorldPoint(3362, 3502, 0),
 			"Talk to the Odd Old Man to finish.");
 		giveBones.addSubSteps(talkToFinish);
-
-		repeatSteps = new DetailedQuestStep(this, "Repeat the steps until all the bones are cleaned.");
 	}
 
 	public void setupConditionalSteps()
@@ -869,7 +843,7 @@ public class RagAndBoneManII extends BasicQuestHelper
 	@Override
 	public List<ItemRequirement> getItemRequirements()
 	{
-		return Arrays.asList(coins.quantity(902), pots.quantity(27), logs.quantity(27), tinderbox,
+		return Arrays.asList(coins.quantity(902), pots.quantity(27), tinderbox,
 			lightSource, rope.hideConditioned(addedRope), rangedWeapon,
 			dustyKey.hideConditioned(new SkillRequirement(Skill.AGILITY, 70, true)), iceCooler, fishingExplosive,
 			mirrorShield, axe);
@@ -982,9 +956,7 @@ public class RagAndBoneManII extends BasicQuestHelper
 		preparingPanel.setLockingStep(preparingBonesSteps);
 		allSteps.add(preparingPanel);
 
-		List<Requirement> cleaningBones = new ArrayList<>(Arrays.asList(logs.quantity(27), tinderbox));
-		PanelDetails cookingPanel = new PanelDetails("Cleaning the bones", Arrays.asList(placeLogs,
-			useBoneOnBoiler, lightLogs, waitForCooking, removePot, repeatSteps), cleaningBones);
+		PanelDetails cookingPanel = new PanelDetails("Cleaning the bones", Collections.singletonList(cleanBones));
 		cookingPanel.setLockingStep(cookingSteps);
 		allSteps.add(cookingPanel);
 

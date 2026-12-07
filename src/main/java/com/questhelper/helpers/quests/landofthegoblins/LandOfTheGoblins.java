@@ -534,9 +534,9 @@ public class LandOfTheGoblins extends BasicQuestHelper
 		goToGuardsNoDye = new DetailedQuestStep(this, new WorldPoint(2580, 9850, 0), "Go to the area outside the temple near the guards.", goblinPotion, noEquippedItems);
 		drinkGoblinPotionNoDye = new DetailedQuestStep(this, "Drink the goblin potion.", goblinPotionHighlight, noEquippedItems);
 		talkToGuardAsGoblinNoDye = new NpcStep(this, NpcID.LOTG_GOBLIN_GUARD1, new WorldPoint(2580, 9852, 0), "Talk to the goblin guard to enter the temple. If you want, you can tell them to guess your name until you get one you like.");
-		talkToGuardAsGoblin.addDialogStep("Me want get into temple.");
-		talkToGuardAsGoblin.addDialogStep(Pattern.compile("^Yes, me .*"));
-		talkToGuardAsGoblin.addDialogStep("Yes.");
+		talkToGuardAsGoblinNoDye.addDialogStep("Me want get into temple.");
+		talkToGuardAsGoblinNoDye.addDialogStep(Pattern.compile("^Yes, me .*"));
+		talkToGuardAsGoblinNoDye.addDialogStep("Yes.");
 
 		pickpocketPriest = new NpcStep(this, NpcID.LOTG_GOBLIN_PRIEST_BLACK_2OP, new WorldPoint(3754, 4340, 0), "Pickpocket a key from the priest.");
 		talkToAggie = new NpcStep(this, NpcID.AGGIE, new WorldPoint(3086, 3258, 0), "Talk to Aggie in Draynor Village.");

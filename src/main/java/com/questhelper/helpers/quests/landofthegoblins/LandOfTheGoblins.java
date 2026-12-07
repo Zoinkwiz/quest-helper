@@ -705,6 +705,12 @@ public class LandOfTheGoblins extends BasicQuestHelper
 	}
 
 	@Override
+	public List<Requirement> getGeneralRecommended()
+	{
+		return Collections.singletonList(recommendedCombatLevel);
+	}
+
+	@Override
 	public QuestPointReward getQuestPointReward()
 	{
 		return new QuestPointReward(2);

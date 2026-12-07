@@ -575,7 +575,7 @@ public class LandOfTheGoblins extends BasicQuestHelper
 		pickpocketWhitePriest = new NpcStep(this, NpcID.LOTG_GOBLIN_PRIEST_WHITE_2OP, new WorldPoint(3727, 4316, 0), "Pickpocket the priest in the western room for the Saragorak key.");
 		pickpocketYellowPriest = new NpcStep(this, NpcID.LOTG_GOBLIN_PRIEST_YELLOW_2OP, new WorldPoint(3727, 4330, 0), "Pickpocket the priest in the north-western room for the Yurkolgokh key.");
 		pickpocketBluePriest = new NpcStep(this, NpcID.LOTG_GOBLIN_PRIEST_BLUE_2OP, new WorldPoint(3760, 4320, 0), "Pickpocket the priest in the eastern room for the Ekeleshuun key.");
-		pickpocketOrangePriest = new NpcStep(this, NpcID.LOTG_GOBLIN_PRIEST_ORANGE_2OP, new WorldPoint(3762, 4318, 0), "Pickpocket the priest in the south-eastern room for the Narogoshuun key.");
+		pickpocketOrangePriest = new NpcStep(this, NpcID.LOTG_GOBLIN_PRIEST_ORANGE_2OP, new WorldPoint(3763, 4310, 0), "Pickpocket the priest in the south-eastern room for the Narogoshuun key.");
 		pickpocketPurplePriest = new NpcStep(this, NpcID.LOTG_GOBLIN_PRIEST_PURPLE_2OP, new WorldPoint(3730, 4302, 0), "Pickpocket the priest in the south-western room for the Horogothgar key.");
 
 		unlockCrypt = new ObjectStep(this, ObjectID.LOTG_TEMPLE_HUGE_DOOR, new WorldPoint(3744, 4332, 0), "Unlock the door using the 6 keys. You may leave to gear up after unlocking it.", huzamogaarbKey, saragorgakKey, yurkolgokhKey, ekeleshuunKey, nargoshuunKey, horogothgarKey);

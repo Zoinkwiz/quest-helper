@@ -332,7 +332,7 @@ public class LandOfTheGoblins extends BasicQuestHelper
 		inGoblinCave = new ZoneRequirement(goblinCave);
 		FollowerRequirement zanikFollowing = new FollowerRequirement("Zanik", NpcID.LOTG_ZANIK_FOLLOWER);
 		inGoblinCaveWithZanik = new Conditions(LogicType.AND, inGoblinCave, zanikFollowing);
-		unlockedDoor = new VarbitRequirement(QuestHelperQuest.LAND_OF_THE_GOBLINS.getId(), 36, Operation.GREATER_EQUAL);
+		unlockedDoor = new VarbitRequirement(VarbitID.LOTG, 36, Operation.GREATER_EQUAL);
 
 		saragorgakKey = new ItemRequirement("Saragorgak key", ItemID.LOTG_KEY_WHITE).alsoCheckBank();
 		yurkolgokhKey = new ItemRequirement("Yurkolgokh key", ItemID.LOTG_KEY_YELLOW).alsoCheckBank();

@@ -108,7 +108,7 @@ public class MultiNpcStep extends NpcStep
 
 	protected boolean npcIsCompositionMatch(NPC npc)
 	{
-		return npcCompositionID == npc.getComposition().getId() || alternateNpcIDs.contains(npc.getComposition().getId());
+		return npcCompositionID == npc.getComposition().getId() || (alternateNpcIDs != null && alternateNpcIDs.contains(npc.getComposition().getId()));
 	}
 
 	@Override

@@ -173,6 +173,13 @@ public class RuneliteRequirement extends AbstractRequirement
 		configManager.setRSProfileConfiguration(CONFIG_GROUP, runeliteIdentifier, obj);
 	}
 
+	@Override
+	public void reset()
+	{
+		if (configManager.getRSProfileKey() == null) return;
+		configManager.unsetRSProfileConfiguration(CONFIG_GROUP, runeliteIdentifier);
+	}
+
 	public boolean configExists()
 	{
 		return configManager.getRSProfileConfiguration(CONFIG_GROUP, runeliteIdentifier) != null;

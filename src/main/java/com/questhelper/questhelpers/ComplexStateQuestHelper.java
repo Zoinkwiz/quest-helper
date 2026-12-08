@@ -26,8 +26,9 @@ package com.questhelper.questhelpers;
 
 import com.questhelper.QuestHelperConfig;
 import com.questhelper.panel.PanelDetails;
+import com.questhelper.requirements.Requirement;
 import com.questhelper.steps.QuestStep;
-
+import javax.annotation.Nullable;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -76,4 +77,9 @@ public abstract class ComplexStateQuestHelper extends QuestHelper
 	}
 
 	public abstract QuestStep loadStep();
+
+	public @Nullable List<Requirement> getAllRequirements()
+	{
+		return null;
+	}
 }

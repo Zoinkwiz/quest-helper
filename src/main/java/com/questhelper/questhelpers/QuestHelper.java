@@ -53,7 +53,7 @@ import net.runelite.client.eventbus.EventBus;
 import net.runelite.client.ui.ColorScheme;
 import net.runelite.client.ui.overlay.components.LineComponent;
 import net.runelite.client.ui.overlay.components.PanelComponent;
-
+import javax.annotation.Nullable;
 import javax.inject.Inject;
 import java.awt.*;
 import java.util.ArrayList;
@@ -480,4 +480,7 @@ public abstract class QuestHelper implements Module, QuestDebugRenderer
 	}
 
 	public abstract List<PanelDetails> getPanels();
+
+	/// Returns a list of all of the clearly defined requirements or conditions for this helper.
+	public abstract @Nullable List<Requirement> getAllRequirements();
 }

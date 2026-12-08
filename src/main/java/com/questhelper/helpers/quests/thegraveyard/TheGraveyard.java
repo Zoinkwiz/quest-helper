@@ -29,7 +29,9 @@ import com.questhelper.panel.PanelDetails;
 import com.questhelper.questhelpers.BasicQuestHelper;
 import com.questhelper.questinfo.QuestHelperQuest;
 import com.questhelper.requirements.Requirement;
+import com.questhelper.requirements.conditional.NpcCondition;
 import com.questhelper.requirements.item.ItemRequirement;
+import com.questhelper.requirements.npc.NpcRequirement;
 import com.questhelper.requirements.player.InInstanceRequirement;
 import com.questhelper.requirements.player.SkillRequirement;
 import com.questhelper.requirements.quest.QuestRequirement;
@@ -61,6 +63,7 @@ import net.runelite.api.gameval.ObjectID;
 import net.runelite.api.gameval.VarbitID;
 import static com.questhelper.requirements.util.LogicHelper.and;
 import static com.questhelper.requirements.util.LogicHelper.not;
+import static com.questhelper.requirements.util.LogicHelper.or;
 
 /// Used the Wiki while making this guide! [https://oldschool.runescape.wiki/w/The_Graveyard](https://oldschool.runescape.wiki/w/The_Graveyard) Thanks Wiki :)
 public class TheGraveyard extends BasicQuestHelper
@@ -206,6 +209,17 @@ public class TheGraveyard extends BasicQuestHelper
 		steps.put(16, cSailToWeissmereWithVolf);
 
 		var inWeissmereTopLevel = new ZoneRequirement(new Zone(11070));
+		var inWeissmereCave = new ZoneRequirement(
+			new Zone(10661),
+			new Zone(10917),
+			new Zone(11173),
+			new Zone(10660),
+			new Zone(10916),
+			new Zone(11172),
+			new Zone(10659),
+			new Zone(10915),
+			new Zone(11171)
+		);
 
 		// 16 -> 17: just boarded weissmere for the first time with Volf's boat
 		// [2026-11-28T14:35:41Z 4191] varbit SAILING_BOARDED_BOAT_LAST_MOORING_POINT (19147) 35 -> 61
@@ -425,9 +439,247 @@ public class TheGraveyard extends BasicQuestHelper
 		steps.put(43, talkToWarriorInRellekkaToSailToWeissmere);
 
 		// 43 -> 47: arrived in weissmere
+		var needShortcut = new VarbitRequirement(VarbitID.GRAVEYARD_SHORTCUT_UNLOCKED, 0);
+
 		var cPlantStakes = new ConditionalStep(this, talkToWarriorInRellekkaToSailToWeissmere);
+
+		cPlantStakes.addStep(and(inWeissmereTopLevel, needShortcut, not(anyAxe)), getBronzeAxe);
+
+		var plantedLastStake = new VarbitRequirement(VarbitID.GRAVEYARD, 58, Operation.GREATER_EQUAL);
+		var oneArcticPineStakeEnchanted = arcticPineStakeEnchanted.quantity(1);
+		oneArcticPineStakeEnchanted.setConditionToHide(plantedLastStake);
+		var inWeissmereTopLevelStake1Bridge1 = ZoneRequirement.square(2760, 3994, 0, 2749, 4013, 0);
+		var inWeissmereTopLevelStake1Bridge2 = ZoneRequirement.square(2759, 4006, 0, 2769, 4017, 0);
+		var inWeissmereTopLevelStake1Bridge3 = ZoneRequirement.square(2757, 4029, 0, 2770, 4017, 0);
+
+		var anySkeleton = new int[]{
+			NpcID.GRAVEYARD_ECHO_GUARD_CAPTAIN_1_COMBAT,
+			NpcID.GRAVEYARD_ECHO_GUARD_CAPTAIN_2_COMBAT,
+			NpcID.GRAVEYARD_ECHO_GUARD_CAPTAIN_3_COMBAT,
+			NpcID.GRAVEYARD_ECHO_GUARD_CAPTAIN_4_COMBAT,
+			NpcID.GRAVEYARD_ECHO_GUARD_CAPTAIN_5_COMBAT,
+			NpcID.GRAVEYARD_ECHO_GUARD_CAPTAIN_6_COMBAT,
+			NpcID.GRAVEYARD_ECHO_GUARD_MINIONS_1_COMBAT,
+			NpcID.GRAVEYARD_ECHO_GUARD_MINIONS_2_COMBAT,
+			NpcID.GRAVEYARD_ECHO_GUARD_MINIONS_3_COMBAT,
+		};
+
+		var anySkeletonCaptain = new int[]{
+			NpcID.GRAVEYARD_ECHO_GUARD_CAPTAIN_1_COMBAT,
+			NpcID.GRAVEYARD_ECHO_GUARD_CAPTAIN_2_COMBAT,
+			NpcID.GRAVEYARD_ECHO_GUARD_CAPTAIN_3_COMBAT,
+			NpcID.GRAVEYARD_ECHO_GUARD_CAPTAIN_4_COMBAT,
+			NpcID.GRAVEYARD_ECHO_GUARD_CAPTAIN_5_COMBAT,
+			NpcID.GRAVEYARD_ECHO_GUARD_CAPTAIN_6_COMBAT,
+		};
+
+		var anySkeletonsNearby = or(
+			new NpcRequirement(NpcID.GRAVEYARD_ECHO_GUARD_CAPTAIN_1_COMBAT),
+			new NpcRequirement(NpcID.GRAVEYARD_ECHO_GUARD_CAPTAIN_2_COMBAT),
+			new NpcRequirement(NpcID.GRAVEYARD_ECHO_GUARD_CAPTAIN_3_COMBAT),
+			new NpcRequirement(NpcID.GRAVEYARD_ECHO_GUARD_CAPTAIN_4_COMBAT),
+			new NpcRequirement(NpcID.GRAVEYARD_ECHO_GUARD_CAPTAIN_5_COMBAT),
+			new NpcRequirement(NpcID.GRAVEYARD_ECHO_GUARD_CAPTAIN_6_COMBAT),
+			new NpcRequirement(NpcID.GRAVEYARD_ECHO_GUARD_MINIONS_1_COMBAT),
+			new NpcRequirement(NpcID.GRAVEYARD_ECHO_GUARD_MINIONS_2_COMBAT),
+			new NpcRequirement(NpcID.GRAVEYARD_ECHO_GUARD_MINIONS_3_COMBAT)
+		);
+
+		var needToStake1 = new VarbitRequirement(VarbitID.GRAVEYARD_ECHO_STAKED_1, 0);
+		var needToStake2 = new VarbitRequirement(VarbitID.GRAVEYARD_ECHO_STAKED_2, 0);
+		var needToStake3 = new VarbitRequirement(VarbitID.GRAVEYARD_ECHO_STAKED_3, 0);
+		var needToStake4 = new VarbitRequirement(VarbitID.GRAVEYARD_ECHO_STAKED_4, 0);
+		var needToStake5 = new VarbitRequirement(VarbitID.GRAVEYARD_ECHO_STAKED_5, 0);
+		var needToStake6 = new VarbitRequirement(VarbitID.GRAVEYARD_ECHO_STAKED_6, 0);
+
+		// Plant stake 1:
+		var stake1Bridge1 = new ObjectStep(this, ObjectID.GY_BRIDGE01_FIXED01, new WorldPoint(2756, 3993, 0), "Kill the Skeleton captains guarding the Echo of Raeun, then place the first Binding Stake.", oneArcticPineStakeEnchanted);
+		var stake1Bridge2 = new ObjectStep(this, ObjectID.GRAVEYARD_OVERWORLD_QUEST_OBSTACLE_JUMP_13, new WorldPoint(2760, 4005, 0), "Kill the Skeleton captains guarding the Echo of Raeun, then place the first Binding Stake.", oneArcticPineStakeEnchanted);
+		var stake1Bridge3 = new ObjectStep(this, ObjectID.GY_WRECK_OBSTACLE01_VISIBLE, new WorldPoint(2766, 4017, 0), "Kill the Skeleton captains guarding the Echo of Raeun, then place the first Binding Stake.", oneArcticPineStakeEnchanted);
+		var stake1Kill = new NpcStep(this, anySkeletonCaptain, new WorldPoint(2763, 4025, 0), "Kill the Skeleton captains guarding the Echo of Raeun, then place the first Binding Stake.", true, oneArcticPineStakeEnchanted);
+		// [2026-12-08T20:59:52Z 3362] varbit GRAVEYARD_ECHO_CAPTAIN_DEAD_1 (16962) 0 -> 1
+		// Maybe you can just focus the captain?
+		var stake1Plant = new ObjectStep(this, ObjectID.GY_ECHO_NO_STAKE, new WorldPoint(2763, 4025, 0), "Kill the Skeleton captains guarding the Echo of Raeun, then place the first Binding Stake.", oneArcticPineStakeEnchanted);
+
+
+		cPlantStakes.addStep(and(needToStake1, inWeissmereTopLevelStake1Bridge3, anySkeletonsNearby), stake1Kill);
+		cPlantStakes.addStep(and(needToStake1, inWeissmereTopLevelStake1Bridge3), stake1Plant);
+
+		// Plant stake 2:
+		var inWeissmereTopLevelStake2Bridge1 = new ZoneRequirement(new WorldPoint(2770, 4021, 0));
+		var inWeissmereTopLevelStake2Bridge2 = ZoneRequirement.square(2772, 4026, 0, 2779, 4017, 0);
+		var inWeissmereTopLevelStake2Bridge3 = new ZoneRequirement(new WorldPoint(2777, 4025, 0));
+		var inWeissmereTopLevelStake2Bridge4 = ZoneRequirement.square(2784, 4016, 0, 2780, 4031, 0);
+		var inWeissmereTopLevelStake2Bridge5 = new ZoneRequirement(new WorldPoint(2787, 4022, 0));
+		var inWeissmereTopLevelStake2Bridge6 = ZoneRequirement.square(2797, 4014, 0, 2788, 4024, 0);
+		var inWeissmereTopLevelStake2Bridge7 = ZoneRequirement.square(2796, 4020, 0, 2816, 4001, 0);
+		var inWeissmereTopLevelStake2Bridge8 = ZoneRequirement.square(2818, 4020, 0, 2802, 4031, 0);
+		var stake2Bridge1 = new ObjectStep(this, ObjectID.GRAVEYARD_OVERWORLD_QUEST_OBSTACLE_JUMP_1, new WorldPoint(2769, 4020, 0), "Kill the Skeleton captains guarding the Echo of Raeun, then place the second Binding Stake.", oneArcticPineStakeEnchanted);
+		var stake2Bridge2 = new ObjectStep(this, ObjectID.GRAVEYARD_OVERWORLD_QUEST_OBSTACLE_JUMP_2, new WorldPoint(2771, 4021, 0), "Kill the Skeleton captains guarding the Echo of Raeun, then place the second Binding Stake.", oneArcticPineStakeEnchanted);
+		var stake2Bridge3 = new ObjectStep(this, ObjectID.GRAVEYARD_OVERWORLD_QUEST_OBSTACLE_JUMP_3, new WorldPoint(2776, 4023, 0), "Kill the Skeleton captains guarding the Echo of Raeun, then place the second Binding Stake.", oneArcticPineStakeEnchanted);
+		var stake2Bridge4 = new ObjectStep(this, ObjectID.GRAVEYARD_OVERWORLD_QUEST_OBSTACLE_JUMP_4, new WorldPoint(2778, 4025, 0), "Kill the Skeleton captains guarding the Echo of Raeun, then place the second Binding Stake.", oneArcticPineStakeEnchanted);
+		var stake2Bridge5 = new ObjectStep(this, ObjectID.GRAVEYARD_OVERWORLD_QUEST_OBSTACLE_JUMP_5, new WorldPoint(2785, 4022, 0), "Kill the Skeleton captains guarding the Echo of Raeun, then place the second Binding Stake.", oneArcticPineStakeEnchanted);
+		var stake2Bridge6 = new ObjectStep(this, ObjectID.GRAVEYARD_OVERWORLD_QUEST_OBSTACLE_JUMP_6, new WorldPoint(2788, 4021, 0), "Kill the Skeleton captains guarding the Echo of Raeun, then place the second Binding Stake.", oneArcticPineStakeEnchanted);
+		var stake2Bridge7 = new ObjectStep(this, ObjectID.GRAVEYARD_MAST_BALANCING_CLICK_1, new WorldPoint(2793, 4016, 0), "Kill the Skeleton captains guarding the Echo of Raeun, then place the second Binding Stake.", oneArcticPineStakeEnchanted);
+		var stake2Bridge8 = new ObjectStep(this, ObjectID.GY_WRECK_OBSTACLE02, new WorldPoint(2808, 4019, 0), "Kill the Skeleton captains guarding the Echo of Raeun, then place the second Binding Stake.", oneArcticPineStakeEnchanted);
+
+		var stake2Kill = new NpcStep(this, anySkeletonCaptain, new WorldPoint(2809, 4025, 0), "Kill the Skeleton captains guarding the Echo of Raeun, then place the second Binding Stake.", true, oneArcticPineStakeEnchanted);
+		// [2026-12-08T21:29:39Z 6339] varbit GRAVEYARD_ECHO_CAPTAIN_DEAD_2 (16963) 0 -> 1
+		var stake2Plant = new ObjectStep(this, ObjectID.GY_ECHO_NO_STAKE, new WorldPoint(2809, 4025, 0), "Place the second Binding Stake.", oneArcticPineStakeEnchanted);
+		// [2026-12-08T21:30:52Z 6461] varbit GRAVEYARD_ECHO_STAKED_2 (16969) 0 -> 1
+
+		cPlantStakes.addStep(and(or(needToStake2), inWeissmereTopLevelStake2Bridge8, anySkeletonsNearby), stake2Kill);
+		cPlantStakes.addStep(and(or(needToStake2), inWeissmereTopLevelStake2Bridge8), stake2Plant);
+		cPlantStakes.addStep(and(or(needToStake2), inWeissmereTopLevelStake2Bridge7), stake2Bridge8);
+
+		var inWeissmereTopLevelStake3Bridge1 = new ZoneRequirement(new WorldPoint(2807, 4001, 0));
+		var inWeissmereTopLevelStake3Bridge2 = ZoneRequirement.square(2808, 4002, 0, 2818, 3978, 0);
+		var inWeissmereTopLevelStake3Bridge3 = or(ZoneRequirement.square(2798, 3983, 0, 2792, 3967, 0), ZoneRequirement.square(2791, 3965, 0, 2817, 3977, 0));
+
+		var stake3Bridge1 = new ObjectStep(this, ObjectID.GY_WRECK_OBSTACLE02, new WorldPoint(2808, 4019, 0), "Kill the Skeleton captains guarding the Echo of Raeun, then place the third Binding Stake.", oneArcticPineStakeEnchanted);
+		var stake3Bridge2 = new ObjectStep(this, ObjectID.GRAVEYARD_OVERWORLD_QUEST_OBSTACLE_JUMP_8, new WorldPoint(2806, 4002, 0), "Kill the Skeleton captains guarding the Echo of Raeun, then place the third Binding Stake.", oneArcticPineStakeEnchanted);
+		var stake3Bridge3 = new ObjectStep(this, ObjectID.GRAVEYARD_OVERWORLD_QUEST_OBSTACLE_JUMP_9, new WorldPoint(2808, 4000, 0), "Kill the Skeleton captains guarding the Echo of Raeun, then place the third Binding Stake.", oneArcticPineStakeEnchanted);
+		var stake3Bridge4 = new ObjectStep(this, ObjectID.GRAVEYARD_OVERWORLD_QUEST_OBSTACLE_1, new WorldPoint(2813, 3977, 0), "Kill the Skeleton captains guarding the Echo of Raeun, then place the third Binding Stake.", oneArcticPineStakeEnchanted);
+
+		var stake3Kill = new NpcStep(this, anySkeletonCaptain, new WorldPoint(2811, 3973, 0), "Kill the Skeleton captains guarding the Echo of Raeun, then place the third Binding Stake.", true, oneArcticPineStakeEnchanted);
+		// [2026-12-08T21:38:45Z 7249] varbit GRAVEYARD_ECHO_CAPTAIN_DEAD_3 (16964) 0 -> 1
+		var stake3Plant = new ObjectStep(this, ObjectID.GY_ECHO_NO_STAKE, new WorldPoint(2811, 3973, 0), "Place the third Binding Stake.", oneArcticPineStakeEnchanted);
+		// [2026-12-08T21:38:55Z 7265] varbit GRAVEYARD_ECHO_STAKED_3 (16970) 0 -> 1
+
+		cPlantStakes.addStep(and(or(needToStake3), inWeissmereTopLevelStake3Bridge3, anySkeletonsNearby), stake3Kill);
+		cPlantStakes.addStep(and(or(needToStake3), inWeissmereTopLevelStake3Bridge3), stake3Plant);
+
+		var shortcutZone1 = ZoneRequirement.square(2807, 3986, 0, 2772, 4007, 0);
+		var shortcutZone2 = new ZoneRequirement(new WorldPoint(2774, 3998, 0));
+		var shortcutZone3 = ZoneRequirement.square(2772, 4002, 0, 2768, 3988, 0);
+
+		var unlockShortcut01 = new ObjectStep(this, ObjectID.GRAVEYARD_OVERWORLD_QUEST_OBSTACLE_JUMP_10, new WorldPoint(2795, 3983, 0), "Unlock the shortcut.", anyAxe);
+		var unlockShortcut02 = new ObjectStep(this, ObjectID.GRAVEYARD_OVERWORLD_QUEST_OBSTACLE_JUMP_11, new WorldPoint(2775, 3999, 0), "Unlock the shortcut.", anyAxe);
+		var unlockShortcut03 = new ObjectStep(this, ObjectID.GRAVEYARD_OVERWORLD_QUEST_OBSTACLE_JUMP_12, new WorldPoint(2773, 3997, 0), "Unlock the shortcut.", anyAxe);
+		var unlockShortcut04 = new ObjectStep(this, ObjectID.GY_BRIDGE01_BROKEN03, new WorldPoint(2770, 3991, 0), "Unlock the shortcut.", anyAxe);
+		// [2026-12-08T21:45:16Z 7900] varbit GRAVEYARD_SHORTCUT_UNLOCKED (16978) 0 -> 1
+
+		cPlantStakes.addStep(and(or(needShortcut), shortcutZone3), unlockShortcut04);
+		cPlantStakes.addStep(and(or(needShortcut), shortcutZone2), unlockShortcut03);
+		cPlantStakes.addStep(and(or(needShortcut), shortcutZone1), unlockShortcut02);
+		cPlantStakes.addStep(and(or(needShortcut), inWeissmereTopLevelStake3Bridge3), unlockShortcut01);
+
+		cPlantStakes.addStep(and(or(needToStake3), inWeissmereTopLevelStake3Bridge2), stake3Bridge4);
+		cPlantStakes.addStep(and(or(needToStake3), inWeissmereTopLevelStake3Bridge1), stake3Bridge3);
+		cPlantStakes.addStep(and(or(needToStake3), inWeissmereTopLevelStake2Bridge8), stake3Bridge1);
+		cPlantStakes.addStep(and(or(needToStake3), inWeissmereTopLevelStake2Bridge7), stake3Bridge2);
+
+
+		cPlantStakes.addStep(and(or(needToStake2, needToStake3), inWeissmereTopLevelStake2Bridge6), stake2Bridge7);
+		cPlantStakes.addStep(and(or(needToStake2, needToStake3), inWeissmereTopLevelStake2Bridge5), stake2Bridge6);
+		cPlantStakes.addStep(and(or(needToStake2, needToStake3), inWeissmereTopLevelStake2Bridge4), stake2Bridge5);
+		cPlantStakes.addStep(and(or(needToStake2, needToStake3), inWeissmereTopLevelStake2Bridge3), stake2Bridge4);
+		cPlantStakes.addStep(and(or(needToStake2, needToStake3), inWeissmereTopLevelStake2Bridge2), stake2Bridge3);
+		cPlantStakes.addStep(and(or(needToStake2, needToStake3), inWeissmereTopLevelStake2Bridge1), stake2Bridge2);
+		cPlantStakes.addStep(and(or(needToStake2, needToStake3), inWeissmereTopLevelStake1Bridge3), stake2Bridge1);
+
+		cPlantStakes.addStep(and(or(needToStake1, needToStake2, needToStake3), inWeissmereTopLevelStake1Bridge2), stake1Bridge3);
+		cPlantStakes.addStep(and(or(needToStake1, needToStake2, needToStake3), inWeissmereTopLevelStake1Bridge1), stake1Bridge2);
+		cPlantStakes.addStep(and(or(needToStake1, needToStake2, needToStake3), inWeissmereTopLevel), stake1Bridge1);
+
+
+		cPlantStakes.addStep(and(needToStake2, inWeissmereTopLevel), stake1Bridge1);
+
+		// only guiding from places where they should be for now
+		var cEnterCaveWithShortcut = new ConditionalStep(this, TODO, "Enter the cave entrance in the middle of Weissmere.");
+		var enterCaveZone1 = ZoneRequirement.square(2763, 3987, 0, 2775, 3967, 0);
+		var enterCave01 = new ObjectStep(this, ObjectID.GY_STAGING_DOOR, new WorldPoint(2762, 3970, 0), "");
+		var enterCave02 = new ObjectStep(this, ObjectID.GY_BRIDGE01_FIXED02, new WorldPoint(2770, 3988, 0), "");
+		var enterCave03 = new ObjectStep(this, ObjectID.GRAVEYARD_OVERWORLD_QUEST_OBSTACLE_JUMP_12, new WorldPoint(2773, 3997, 0), "");
+		var enterCave04 = new ObjectStep(this, ObjectID.GRAVEYARD_OVERWORLD_QUEST_OBSTACLE_JUMP_11, new WorldPoint(2775, 3999, 0), "");
+		var enterCave05 = new ObjectStep(this, ObjectID.GRAVEYARD_CAVE_ENTRY, new WorldPoint(2801, 3995, 0), "");
+		cEnterCaveWithShortcut.addStep(shortcutZone2, enterCave04);
+		cEnterCaveWithShortcut.addStep(shortcutZone1, enterCave05);
+		cEnterCaveWithShortcut.addStep(shortcutZone3, enterCave03);
+		cEnterCaveWithShortcut.addStep(enterCaveZone1, enterCave02);
+		cEnterCaveWithShortcut.addStep(inWeissmereTopLevel, enterCave01);
+
+		cPlantStakes.addStep(and(or(needToStake4, needToStake5, needToStake6), inWeissmereTopLevel), cEnterCaveWithShortcut);
+
+		var atStake4 = ZoneRequirement.square(2772, 10508, 0, 2759, 10498, 0);
+		var stake4Travel = new ObjectStep(this, ObjectID.GRAVEYARD_POR_QUEST_OBSTACLE_1, new WorldPoint(2762, 10509, 0), "Run along the agility lap until you get to the fourth Echo of Aeun, kill the Skeleton captain, then plant the fourth stake.", oneArcticPineStakeEnchanted);
+		var stake4Kill = new NpcStep(this, anySkeletonCaptain, new WorldPoint(2767, 10502, 0), "Kill the Skeleton captain, then plant the fourth stake.", true, oneArcticPineStakeEnchanted);
+		var stake4Plant = new ObjectStep(this, ObjectID.GY_ECHO_NO_STAKE, new WorldPoint(2767, 10502, 0), "Plant the fourth stake.", oneArcticPineStakeEnchanted);
+		cPlantStakes.addStep(and(or(needToStake4), atStake4, anySkeletonsNearby), stake4Kill);
+		cPlantStakes.addStep(and(or(needToStake4), atStake4), stake4Plant);
+		cPlantStakes.addStep(and(or(needToStake4), inWeissmereCave), stake4Travel);
+
+		var atStake5Pre01 = new ZoneRequirement(new WorldPoint(2760, 10548, 0));
+		var atStake5Pre02 = ZoneRequirement.square(2758, 10550, 0, 2768, 10559, 0);
+		var atStake5 = ZoneRequirement.square(2760, 10559, 0, 2774, 10568, 0);
+		var stake5Travel00 = new ObjectStep(this, ObjectID.GRAVEYARD_POR_QUEST_OBSTACLE_1, new WorldPoint(2762, 10509, 0), "Return to the agility course and continue until you get to the fifth Echo of Aeun, kill the Skeleton captain, then plant the fifth stake.", oneArcticPineStakeEnchanted);
+		var stake5Travel01 = new ObjectStep(this, ObjectID.GRAVEYARD_POR_QUEST_OBSTACLE_2_1, new WorldPoint(2760, 10546, 0), "Run along the agility lap until you get to the fifth Echo of Aeun, kill the Skeleton captain, then plant the fifth stake.", oneArcticPineStakeEnchanted);
+		var stake5Travel02 = new ObjectStep(this, ObjectID.GRAVEYARD_POR_QUEST_OBSTACLE_2_2, new WorldPoint(2760, 10550, 0), "Run along the agility lap until you get to the fifth Echo of Aeun, kill the Skeleton captain, then plant the fifth stake.", oneArcticPineStakeEnchanted);
+		var stake5Travel03 = new ObjectStep(this, ObjectID.GRAVEYARD_POR_QUEST_OBSTACLE_2_3, new WorldPoint(2763, 10558, 0), "Run along the agility lap until you get to the fifth Echo of Aeun, kill the Skeleton captain, then plant the fifth stake.", oneArcticPineStakeEnchanted);
+		var stake5Kill = new NpcStep(this, anySkeletonCaptain, new WorldPoint(2768, 10565, 0), "Kill the Skeleton captain, then plant the fifth stake.", true, oneArcticPineStakeEnchanted);
+		var stake5Plant = new ObjectStep(this, ObjectID.GY_ECHO_NO_STAKE, new WorldPoint(2768, 10565, 0), "Plant the fifth stake.", oneArcticPineStakeEnchanted);
+
+		cPlantStakes.addStep(and(or(needToStake5), atStake5Pre02), stake5Travel03);
+		cPlantStakes.addStep(and(or(needToStake5), atStake5Pre01), stake5Travel02);
+		cPlantStakes.addStep(and(or(needToStake5), atStake4), stake5Travel00);
+		cPlantStakes.addStep(and(or(needToStake5), atStake5, anySkeletonsNearby), stake5Kill);
+		cPlantStakes.addStep(and(or(needToStake5), atStake5), stake5Plant);
+		cPlantStakes.addStep(and(or(needToStake5), inWeissmereCave), stake5Travel01);
+
+		var atStake6Pre01 = new ZoneRequirement(new WorldPoint(2760, 10548, 0));
+		var atStake6Pre02 = ZoneRequirement.square(2675, 10552, 0, 2678, 10557, 0);
+		var atStake6 = ZoneRequirement.square(2673, 10557, 0, 2663, 10549, 0);
+		var stake6Travel00 = new ObjectStep(this, ObjectID.GRAVEYARD_POR_QUEST_OBSTACLE_2_3, new WorldPoint(2763, 10558, 0), "Run along the agility lap until you get to the sixth Echo of Aeun, kill the Skeleton captain, then plant the sixth stake.", oneArcticPineStakeEnchanted);
+		var stake6Travel01 = new ObjectStep(this, ObjectID.GRAVEYARD_POR_QUEST_OBSTACLE_2_2, new WorldPoint(2760, 10550, 0), "Run along the agility lap until you get to the sixth Echo of Aeun, kill the Skeleton captain, then plant the sixth stake.", oneArcticPineStakeEnchanted);
+		var stake6Travel02 = new ObjectStep(this, ObjectID.GRAVEYARD_POR_QUEST_OBSTACLE_2_1, new WorldPoint(2760, 10546, 0), "Run along the agility lap until you get to the sixth Echo of Aeun, kill the Skeleton captain, then plant the sixth stake.", oneArcticPineStakeEnchanted);
+		var stake6Travel03 = new ObjectStep(this, ObjectID.GRAVEYARD_POR_QUEST_OBSTACLE_3_1, new WorldPoint(2679, 10554, 0), "Run along the agility lap until you get to the sixth Echo of Aeun, kill the Skeleton captain, then plant the sixth stake.", oneArcticPineStakeEnchanted);
+		var stake6Travel04 = new ObjectStep(this, ObjectID.GRAVEYARD_POR_QUEST_OBSTACLE_3_2, new WorldPoint(2674, 10553, 0), "Run along the agility lap until you get to the sixth Echo of Aeun, kill the Skeleton captain, then plant the sixth stake.", oneArcticPineStakeEnchanted);
+		var stake6Kill = new NpcStep(this, anySkeletonCaptain, new WorldPoint(2668, 10552, 0), "Kill the Skeleton captain, then plant the sixth stake.", true, oneArcticPineStakeEnchanted);
+		var stake6Plant = new ObjectStep(this, ObjectID.GY_ECHO_NO_STAKE, new WorldPoint(2668, 10552, 0), "Plant the sixth stake.", oneArcticPineStakeEnchanted);
+		cPlantStakes.addStep(and(or(needToStake6), atStake6Pre02), stake6Travel04);
+		cPlantStakes.addStep(and(or(needToStake6), atStake6Pre01), stake6Travel02);
+		cPlantStakes.addStep(and(or(needToStake6), atStake5), stake6Travel00);
+		cPlantStakes.addStep(and(or(needToStake6), atStake5Pre02), stake6Travel01);
+		cPlantStakes.addStep(and(or(needToStake6), atStake6, anySkeletonsNearby), stake6Kill);
+		cPlantStakes.addStep(and(or(needToStake6), atStake6), stake6Plant);
+		cPlantStakes.addStep(and(or(needToStake6), inWeissmereCave), stake6Travel03);
+
+
 		cPlantStakes.addStep(inWeissmereTopLevel, TODO);
 		steps.put(47, cPlantStakes);
+
+		// lol
+		// [2026-12-08T22:11:25Z 10515] varbit GRAVEYARD (16952) 47 -> 56
+
+		var killBossTravel01 = new ObjectStep(this, ObjectID.GRAVEYARD_POR_QUEST_OBSTACLE_3_2, new WorldPoint(2674, 10553, 0), "", oneArcticPineStakeEnchanted);
+		var killBossTravel02 = new ObjectStep(this, ObjectID.GRAVEYARD_POR_QUEST_OBSTACLE_3_1, new WorldPoint(2679, 10554, 0), "", oneArcticPineStakeEnchanted);
+		var killBossTravel03 = new ObjectStep(this, ObjectID.GRAVEYARD_BOSS_LEDGE_CLIMB_DOWN, new WorldPoint(2719, 10519, 0), "", oneArcticPineStakeEnchanted);
+		killBossTravel03.addDialogStep("Yes.");
+		var killBossTravel04 = new ObjectStep(this, ObjectID.GY_RAEUN_STAKE_NO_STAKE, new WorldPoint(2719, 10528, 0), "", oneArcticPineStakeEnchanted);
+		killBossTravel04.addDialogStep("Yes.");
+		var atStake7 = ZoneRequirement.square(2711, 10536, 0, 2729, 10520, 0);
+		var cSpawnBoss = new ConditionalStep(this, talkToWarriorInRellekkaToSailToWeissmere, "Finish the agility course, then kill Raeun!");
+		cSpawnBoss.addStep(atStake7, killBossTravel04);
+		cSpawnBoss.addStep(atStake6, killBossTravel01);
+		cSpawnBoss.addStep(atStake6Pre02, killBossTravel02);
+		cSpawnBoss.addStep(inWeissmereCave, killBossTravel03);
+		cSpawnBoss.addStep(inWeissmereTopLevel, cEnterCaveWithShortcut);
+		steps.put(56, cSpawnBoss);
+
+		var raeunNearby = new NpcRequirement(NpcID.RAEUN);
+		var killBoss = new NpcStep(this, NpcID.RAEUN, new WorldPoint(2719, 10528, 0), "", oneArcticPineStakeEnchanted);
+		killBoss.addDialogStep("Yes.");
+
+		var killBossSpawn = new ObjectStep(this, ObjectID.GY_RAEUN_STAKE_NOT_DEFEATED, new WorldPoint(2719, 10528, 0), "");
+
+		var cKillBoss = new ConditionalStep(this, talkToWarriorInRellekkaToSailToWeissmere, "Kill Raeun.");
+		cKillBoss.addStep(and(atStake7, not(raeunNearby)), killBossSpawn);
+		cKillBoss.addStep(atStake7, killBoss);
+		cKillBoss.addStep(atStake6, killBossTravel01);
+		cKillBoss.addStep(atStake6Pre02, killBossTravel02);
+		cKillBoss.addStep(inWeissmereCave, killBossTravel03);
+		cKillBoss.addStep(inWeissmereTopLevel, cEnterCaveWithShortcut);
+		steps.put(58, cKillBoss);
 
 		return steps;
 	}

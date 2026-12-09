@@ -36,6 +36,7 @@ import com.questhelper.requirements.item.ItemRequirement;
 import com.questhelper.requirements.item.TeleportItemRequirement;
 import com.questhelper.requirements.npc.NpcRequirement;
 import com.questhelper.requirements.player.CombatLevelRequirement;
+import com.questhelper.requirements.player.FreeInventorySlotRequirement;
 import com.questhelper.requirements.player.SkillRequirement;
 import com.questhelper.requirements.quest.QuestRequirement;
 import static com.questhelper.requirements.util.LogicHelper.and;
@@ -114,6 +115,7 @@ public class ANewLeaf extends BasicQuestHelper
 	ItemRequirement seedOfGrowth;
 
 	// Miscellaneous requirements
+	FreeInventorySlotRequirement sixFreeInventorySlots;
 	VarbitRequirement stewNotAsked;
 	VarbitRequirement stewAsked;
 	VarbitRequirement stewCooked;
@@ -182,6 +184,7 @@ public class ANewLeaf extends BasicQuestHelper
 
 		rake = new ItemRequirement("Rake", ItemID.RAKE).isNotConsumed();
 		seedDibber = new ItemRequirement("Seed dibber", ItemID.DIBBER).isNotConsumed();
+		sixFreeInventorySlots = new FreeInventorySlotRequirement(6);
 		combatGear = new ItemRequirement("Combat gear", -1, -1).isNotConsumed();
 		combatGear.setDisplayItemId(BankSlotIcons.getCombatGear());
 		food = new ItemRequirement("Food", ItemCollections.GOOD_EATING_FOOD, -1);
@@ -271,7 +274,7 @@ public class ANewLeaf extends BasicQuestHelper
 		talkToDennis.addDialogStep("How can I help the Church of Brassica?");
 		talkToDennis.addTeleport(farmingGuildTeleport);
 
-		askAboutStew = dennisStep("Ask Dishop Dennis about making and distributing stew.");
+		askAboutStew = dennisStep("Ask Dishop Dennis about making and distributing stew.", sixFreeInventorySlots);
 		askAboutStew.addDialogSteps(DISCUSS_TASKS, TOPIC_STEW);
 		// FARMING_VEG_PATCH_13 is the south allotment and FARMING_VEG_PATCH_12 the north allotment
 		growCrops = growCropsStep(new WorldPoint(1267, 3727, 0), ObjectID.FARMING_VEG_PATCH_13, ObjectID.FARMING_VEG_PATCH_12, ObjectID.FARMING_FLOWER_PATCH_6);
@@ -558,6 +561,7 @@ public class ANewLeaf extends BasicQuestHelper
 			spade,
 			bowls
 		), List.of(
+			sixFreeInventorySlots,
 			rake,
 			seedDibber,
 			karuulmTeleport

@@ -278,6 +278,7 @@ public class GertrudesCat extends BasicQuestHelper
 			talkToChildren
 		), List.of(
 			sardineHighlighted,
+			doogleLeaves,
 			coins
 		)));
 

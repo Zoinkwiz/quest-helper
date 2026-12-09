@@ -62,12 +62,12 @@ public class TheTouristTrap extends BasicQuestHelper
 	ItemRequirement waterskins, knife, pickaxe, coins100, combatGear;
 
 	Requirement inJail, onSlope, inCamp, hasSlaveClothes, inUpstairs, onCliff, onSecondCliff, inJailEscape, inMine1, distractedSiad, searchedBookcase,
-		inDeepMine, inDeepMineP1, inDeepMineP2, anaOnCart, anaOnSurfaceInBarrel, anaOnSurface, anaPlacedOnCartOfLift, inMiningRoom, anaFree;
+		inDeepMine, inDeepMineP1, inDeepMineP2, anaOnCart, driverAgreed, anaOnSurfaceInBarrel, anaOnSurface, anaPlacedOnCartOfLift, inMiningRoom, anaFree;
 
 	DetailedQuestStep talkToIrena, talkToCaptain, killCaptain, enterCamp, talkToSlave, enterMine, talkToGuard, leaveCamp, talkToShabim, enterCampForTask,
 		goUpToSiad, searchBookcase, talkToSiad, searchChest, returnToShabim, useAnvil, bringPrototypeToShabim, enterCampWithPineapple, enterMineWithPineapple,
 		talkToGuardWithPineapple, enterCampAfterPineapple, enterMineAfterPineapple, enterDeepMine, getBarrel, enterMineCart, useBarrelOnAna, useBarrelOnMineCart,
-		returnInMineCart, searchBarrelsForAna, sendAnaUp, leaveDeepMine, leaveMineForAna, operateWinch, searchWinchBarrel, useBarrelOnCart, talkToDriver,
+		returnInMineCart, searchBarrelsForAna, sendAnaUp, leaveDeepMine, leaveMineForAna, operateWinch, searchWinchBarrel, useBarrelOnCart, talkToDriver, rideCart,
 		returnToIrena, useFeatherOnTip, leaveMine, mineRocks, talkToAna, talkToIrenaToFinish;
 
 	DetailedQuestStep escapeJail, climbSlope, climbCliff, climbDownCliff;
@@ -142,6 +142,7 @@ public class TheTouristTrap extends BasicQuestHelper
 		ConditionalStep captureAna = new ConditionalStep(this, enterCampAfterPineapple);
 		captureAna.addStep(inJailEscape, escapeJailSteps);
 		captureAna.addStep(new Conditions(anaFree), talkToAna);
+		captureAna.addStep(new Conditions(inCamp, anaOnCart, driverAgreed), rideCart);
 		captureAna.addStep(new Conditions(inCamp, anaOnCart), talkToDriver);
 		captureAna.addStep(new Conditions(inCamp, anaInABarrel), useBarrelOnCart);
 		captureAna.addStep(new Conditions(inCamp, anaPlacedOnCartOfLift, anaOnSurfaceInBarrel), searchWinchBarrel);
@@ -279,6 +280,8 @@ public class TheTouristTrap extends BasicQuestHelper
 		// TODO: This only gets set the first time. If you somehow lose Ana between here and the cart it remains set. Need to add more logic around this
 		anaOnSurfaceInBarrel = new VarbitRequirement(VarbitID.TOURTRAP_QIP_ANA_WINCHSIDE_BARREL, 1);
 		anaOnCart = new VarbitRequirement(VarbitID.TOURTRAP_QIP_FLATBACK_CART_ANA, 1);
+		// The driver says this once he's agreed to take you; after that the next thing to do is get in the cart.
+		driverAgreed = new Conditions(true, new WidgetTextRequirement(InterfaceID.ChatLeft.TEXT, "get in the cart or I'll go without you"));
 		anaFree = new VarbitRequirement(VarbitID.TOURTRAP_ANA_VISIBLE_SHANTY_PASS, 1);
 	}
 
@@ -353,6 +356,8 @@ public class TheTouristTrap extends BasicQuestHelper
 		useBarrelOnCart = new ObjectStep(this, ObjectID.TOURTRAP_QIP_MULTI_FLATBACK_CART, new WorldPoint(3288, 3024, 0), "Use Ana on the cart in the middle of the camp.", anaInABarrelHighlighted);
 		useBarrelOnCart.addIcon(ItemID.THANAINABARREL);
 		talkToDriver = new NpcStep(this, NpcID.MINING_CART_DRIVER, new WorldPoint(3287, 3021, 0), "Talk to the Mine Cart Driver to escape. Once he's agreed to take you, right-click search the wooden cart to escape.");
+		rideCart = new ObjectStep(this, ObjectID.TOURTRAP_QIP_MULTI_FLATBACK_CART, new WorldPoint(3288, 3024, 0), "Right-click search the wooden cart to escape with Ana.");
+		rideCart.addDialogStep("Yes, I'll get on.");
 		talkToDriver.addDialogSteps("Nice cart.", "One wagon wheel says to the other, 'I'll see you around'.", "'One good turn deserves another'", "Fired... no, shot perhaps!",
 			"In for a penny in for a pound.", "Well, you see, it's like this...", "Prison riot in ten minutes, get your cart out of here!", "You can't leave me here, I'll get killed!", "Yes, I'll get on.");
 		returnToIrena = new NpcStep(this, NpcID.IRENA, new WorldPoint(3304, 3112, 0), "Bring Ana to Irena south of the Shantay Pass.", anaInABarrel);
@@ -425,7 +430,7 @@ public class TheTouristTrap extends BasicQuestHelper
 			bronzeBar3, hammer, feather50));
 		allSteps.add(new PanelDetails("Freeing Ana",
 			Arrays.asList(enterCampWithPineapple, enterMineWithPineapple, talkToGuardWithPineapple, enterDeepMine, getBarrel, enterMineCart, useBarrelOnAna, useBarrelOnMineCart,
-				returnInMineCart, searchBarrelsForAna, sendAnaUp, leaveDeepMine, operateWinch, searchWinchBarrel, useBarrelOnCart, talkToDriver, returnToIrena, talkToAna, talkToIrenaToFinish),
+				returnInMineCart, searchBarrelsForAna, sendAnaUp, leaveDeepMine, operateWinch, searchWinchBarrel, useBarrelOnCart, talkToDriver, rideCart, returnToIrena, talkToAna, talkToIrenaToFinish),
 			slaveTop, slaveRobe, slaveBoot));
 
 		return allSteps;

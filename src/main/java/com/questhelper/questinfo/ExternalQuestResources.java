@@ -199,6 +199,7 @@ public enum ExternalQuestResources
 	THE_BLOOD_MOON_RISES("https://oldschool.runescape.wiki/w/The_Blood_Moon_Rises"),
 	THE_BIRDS_AND_THE_WASPS("https://oldschool.runescape.wiki/w/The_Birds_and_the_Wasps"),
 	MUDFOOTS_BIG_ADVENTURE("https://oldschool.runescape.wiki/w/Mudfoot's_Big_Adventure"),
+	THE_GRAVEYARD("https://oldschool.runescape.wiki/w/The_Graveyard"),
 
 	//Miniquests
 	ENTER_THE_ABYSS("https://oldschool.runescape.wiki/w/Enter_the_Abyss"),

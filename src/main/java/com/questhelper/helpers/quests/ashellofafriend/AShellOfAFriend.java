@@ -1,5 +1,28 @@
+/*
+ * Copyright (c) 2026, maskarauder
+ * All rights reserved.
+ *
+ * Redistribution and use in source and binary forms, with or without
+ * modification, are permitted provided that the following conditions are met:
+ *
+ * 1. Redistributions of source code must retain the above copyright notice, this
+ *    list of conditions and the following disclaimer.
+ * 2. Redistributions in binary form must reproduce the above copyright notice,
+ *    this list of conditions and the following disclaimer in the documentation
+ *    and/or other materials provided with the distribution.
+ *
+ * THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND
+ * ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED
+ * WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
+ * DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT OWNER OR CONTRIBUTORS BE LIABLE FOR
+ * ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES
+ * (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES;
+ * LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND
+ * ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
+ * (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
+ * SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+ */
 package com.questhelper.helpers.quests.ashellofafriend;
-
 import com.questhelper.bank.banktab.BankSlotIcons;
 import com.questhelper.collections.ItemCollections;
 import com.questhelper.panel.PanelDetails;
@@ -89,7 +112,6 @@ public class AShellOfAFriend extends BasicQuestHelper
 
 		axe = new ItemRequirement("Any axe", ItemCollections.AXES).isNotConsumed();
 		axe.canBeObtainedDuringQuest();
-		axe.setTooltip("A bronze axe spawns east of the island near the strong sticks. Requires the Woodcutting level to use it.");
 
 		combatGear = new ItemRequirement("Combat gear", -1, -1).isNotConsumed();
 		combatGear.setDisplayItemId(BankSlotIcons.getCombatGear());
@@ -273,8 +295,9 @@ public class AShellOfAFriend extends BasicQuestHelper
 
 		var steps = new HashMap<Integer, QuestStep>();
 
-		steps.put(0, new ConditionalStep(this, talkToSnail)
-			.addStep(not(onIsland), startTheQuest));
+		var cOnIsland = new ConditionalStep(this, talkToSnail);
+		cOnIsland.addStep(not(onIsland), startTheQuest);
+		steps.put(0, cOnIsland);
 
 		var cLeech = new ConditionalStep(this, killLeech);
 		cLeech.addStep(and(onIsland, leechPresent), killLeech);

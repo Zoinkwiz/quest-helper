@@ -82,7 +82,7 @@ public class MonkeyMadnessI extends BasicQuestHelper
 		useBarOnFlame, leaveTempleDungeon, useWool, talkToMonkeyChild, talkToMonkeyChild2, talkToMonkeyChild3, giveChildBananas, talkToChildForTalisman,
 		leaveToPrepareForTalismanRun, enterDungeonForTalismanRun, goUpToDaeroForTalismanRun, useTalisman, useBones, leaveDungeonWithGreeGree, enterGate, talkToMinder,
 		talkToMonkeyAtZoo, talkToMinderAgain, talkToGuard, goUpToBridge, goDownFromBridge, talkToKruk, talkToAwow, talkToGarkorForSigil, prepareForBattle, killDemon,
-		talkToNarnodeToFinish, goUpToDaeroForTalkingToAwow, talkToGarkorWithMonkey;
+		talkToNarnodeToFinish, goUpToDaeroForTalkingToAwow, talkToGarkorWithMonkey, goDownF3ToF2, goDownF2ToF1, goDownF1ToF0;
 
 	DetailedQuestStep goDownToZombie, killZombie, killGorilla, killNinja, talkToChildFor4Talismans;
 
@@ -123,7 +123,7 @@ public class MonkeyMadnessI extends BasicQuestHelper
 		gettingToApeAtoll.addStep(inHangar, talkToDaeroInHangar);
 		gettingToApeAtoll.addStep(new Conditions(reportedBackToNarnode, inFloor1), talkToDaero);
 		gettingToApeAtoll.addStep(reportedBackToNarnode, goUpToDaero);
-		gettingToApeAtoll.addStep(talkedToCaranock, talkToNarnodeAfterShipyard);
+		gettingToApeAtoll.addStep(talkedToCaranock, climbDownTo(talkToNarnodeAfterShipyard));
 		gettingToApeAtoll.addStep(inFloor3, flyGandius);
 		gettingToApeAtoll.addStep(inFloor2, goUpF2ToF3);
 		gettingToApeAtoll.addStep(inFloor1, goUpF1ToF2);
@@ -238,8 +238,9 @@ public class MonkeyMadnessI extends BasicQuestHelper
 
 		steps.put(5, getSigil);
 
-		steps.put(6, talkToNarnodeToFinish);
-		steps.put(7, talkToNarnodeToFinish);
+		ConditionalStep finish = climbDownTo(talkToNarnodeToFinish);
+		steps.put(6, finish);
+		steps.put(7, finish);
 
 		return steps;
 	}
@@ -873,6 +874,28 @@ public class MonkeyMadnessI extends BasicQuestHelper
 		talkToNarnodeToFinish = new NpcStep(this, NpcID.GRANDTREE_NARNODE_1OP, new WorldPoint(2465, 3496, 0),
 			"Return to King Narnode Shareen in the Tree Gnome Stronghold.");
 		talkToNarnodeToFinish.addTeleport(grandTreeTeleport);
+
+		// Arriving by glider puts you at the top of the Grand Tree, three floors above King Narnode.
+		goDownF3ToF2 = new ObjectStep(this, QHObjectID.GRAND_TREE_F3_LADDER, new WorldPoint(2466, 3495, 3),
+			"Climb down the Grand Tree to King Narnode Shareen on the ground floor.");
+		goDownF2ToF1 = new ObjectStep(this, QHObjectID.GRAND_TREE_F2_LADDER, new WorldPoint(2466, 3495, 2),
+			"Climb down the Grand Tree to King Narnode Shareen on the ground floor.");
+		goDownF2ToF1.addDialogStep("Climb Down.");
+		goDownF1ToF0 = new ObjectStep(this, QHObjectID.GRAND_TREE_F1_LADDER, new WorldPoint(2466, 3495, 1),
+			"Climb down the Grand Tree to King Narnode Shareen on the ground floor.");
+		goDownF1ToF0.addDialogStep("Climb Down.");
+		talkToNarnodeAfterShipyard.addSubSteps(goDownF3ToF2, goDownF2ToF1, goDownF1ToF0);
+		talkToNarnodeToFinish.addSubSteps(goDownF3ToF2, goDownF2ToF1, goDownF1ToF0);
+	}
+
+	/** Talking to King Narnode, climbing down the Grand Tree first if you're up in it (e.g. after a glider). */
+	private ConditionalStep climbDownTo(QuestStep talkToNarnode)
+	{
+		ConditionalStep step = new ConditionalStep(this, talkToNarnode);
+		step.addStep(inFloor3, goDownF3ToF2);
+		step.addStep(inFloor2, goDownF2ToF1);
+		step.addStep(inFloor1, goDownF1ToF0);
+		return step;
 	}
 
 	@Override

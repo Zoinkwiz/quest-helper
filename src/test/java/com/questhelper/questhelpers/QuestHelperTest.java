@@ -343,6 +343,8 @@ public class QuestHelperTest extends MockedTest
 			QuestHelperQuest.ALFRED_GRIMHANDS_BARCRAWL,
 			QuestHelperQuest.SHEEP_SHEARER,
 			QuestHelperQuest.BLACK_KNIGHTS_FORTRESS,
+			// We don't opt in Rag and Bone Man III because we utilise a bunch of sidebar steps that are conditionally hidden
+			// QuestHelperQuest.RAG_AND_BONE_MAN_III,
 			QuestHelperQuest.LOST_CITY,
 			QuestHelperQuest.BIOHAZARD,
 			QuestHelperQuest.THE_GOLEM,

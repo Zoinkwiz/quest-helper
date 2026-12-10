@@ -398,11 +398,6 @@ public class RagAndBoneManIII extends BasicQuestHelper
 
 		var steps = new HashMap<Integer, QuestStep>();
 
-		for (var i = 0; i < 500; ++i) {
-			var step = new DetailedQuestStep(this, "TODO " + i);
-			steps.put(i, step);
-		}
-
 		steps.put(0, startQuest);
 
 		// TODO: do you _HAVE_ to check the list? I will assume _NO_

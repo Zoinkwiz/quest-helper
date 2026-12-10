@@ -122,21 +122,21 @@ public class RagBoneGroups
 	public static List<ItemRequirement> bonesToAddToVinegar(List<RagBoneState> states)
 	{
 		List<ItemRequirement> boneReq = new ArrayList<>();
-		for (RagBoneState ragBoneIState : states)
+		for (var state : states)
 		{
-			boneReq.add(ragBoneIState.getBoneItem().hideConditioned(ragBoneIState.hadBoneInVinegarItem()).highlighted());
+			boneReq.add(state.getBoneItem().hideConditioned(state.hadBoneInVinegarItem()).highlighted());
 		}
 		return boneReq;
 	}
 
-	public static List<ItemRequirement> bonesToAddToBoiler(List<RagBoneState> states)
+	public static List<Requirement> bonesToAddToBoiler(List<RagBoneState> states)
 	{
-		List<ItemRequirement> boneReq = new ArrayList<>();
-		for (RagBoneState ragBoneIState : states)
+		List<Requirement> boneReq = new ArrayList<>();
+		for (var state : states)
 		{
-			boneReq.add(ragBoneIState.getBoneInVinegarItem().hideConditioned(
+			boneReq.add(state.getBoneInVinegarItem().hideConditioned(
 				new Conditions(LogicType.OR,
-					ragBoneIState.boneProcessed()
+					state.boneProcessed()
 				)
 			).highlighted());
 		}
@@ -146,26 +146,26 @@ public class RagBoneGroups
 	public static List<ItemRequirement> dirtyBonesNotHandedIn(List<RagBoneState> states)
 	{
 		List<ItemRequirement> boneReq = new ArrayList<>();
-		for (RagBoneState ragBoneIState : states)
+		for (var state : states)
 		{
-			boneReq.add(ragBoneIState.getBoneItem().hideConditioned(ragBoneIState.handedInBone()));
+			boneReq.add(state.getBoneItem().hideConditioned(state.handedInBone()));
 		}
 		return boneReq;
 	}
 
-	public static List<ItemRequirement> vinegarBonesNotHandedIn(List<RagBoneState> states)
+	public static List<Requirement> vinegarBonesNotHandedIn(List<RagBoneState> states)
 	{
-		List<ItemRequirement> boneReq = new ArrayList<>();
-		for (RagBoneState ragBoneIState : states)
+		List<Requirement> boneReq = new ArrayList<>();
+		for (var state : states)
 		{
-			boneReq.add(ragBoneIState.getBoneInVinegarItem().hideConditioned(ragBoneIState.handedInBone()));
+			boneReq.add(state.getBoneInVinegarItem().hideConditioned(state.handedInBone()));
 		}
 		return boneReq;
 	}
 
-	public static List<ItemRequirement> cleanBonesNotHandedIn(List<RagBoneState> states)
+	public static List<Requirement> cleanBonesNotHandedIn(List<RagBoneState> states)
 	{
-		List<ItemRequirement> boneReq = new ArrayList<>();
+		List<Requirement> boneReq = new ArrayList<>();
 		for (RagBoneState ragBoneIState : states)
 		{
 			boneReq.add(ragBoneIState.getBoneCleanedItem().hideConditioned(ragBoneIState.handedInBone()));

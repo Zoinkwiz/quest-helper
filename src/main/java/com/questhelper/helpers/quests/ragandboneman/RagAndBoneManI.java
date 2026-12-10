@@ -35,7 +35,6 @@ import com.questhelper.requirements.item.ItemRequirement;
 import static com.questhelper.requirements.util.LogicHelper.and;
 import static com.questhelper.requirements.util.LogicHelper.not;
 import com.questhelper.requirements.util.LogicType;
-import com.questhelper.requirements.util.Operation;
 import com.questhelper.requirements.var.VarbitRequirement;
 import com.questhelper.requirements.zone.Zone;
 import com.questhelper.requirements.zone.ZoneRequirement;
@@ -70,8 +69,6 @@ public class RagAndBoneManI extends BasicQuestHelper
 	// Required items
 	ItemRequirement coins;
 	ItemRequirement pots;
-	ItemRequirement logs;
-	ItemRequirement tinderbox;
 
 	// Recommended items
 	ItemRequirement combatGear;
@@ -104,10 +101,6 @@ public class RagAndBoneManI extends BasicQuestHelper
 	Requirement hadVinegar;
 	Requirement allBonesAtLeastAddedToVinegar;
 	Requirement allBonesPolished;
-	Requirement logAdded;
-	Requirement boneAddedToBoiler;
-	Requirement logLit;
-	Requirement boneReady;
 
 	// Steps
 	QuestSyncStep questSyncStep;
@@ -128,12 +121,7 @@ public class RagAndBoneManI extends BasicQuestHelper
 	NpcStep talkToFortunato;
 	DetailedQuestStep makePotOfVinegar;
 	DetailedQuestStep useBonesOnVinegar;
-	ObjectStep placeLogs;
-	ObjectStep useBoneOnBoiler;
-	ObjectStep lightLogs;
-	DetailedQuestStep waitForCooking;
-	ObjectStep removePot;
-	DetailedQuestStep repeatSteps;
+	ObjectStep cleanBones;
 	NpcStep giveBones;
 	NpcStep talkToFinish;
 	ConditionalStep preparingBonesSteps;
@@ -154,8 +142,6 @@ public class RagAndBoneManI extends BasicQuestHelper
 		coins = new ItemRequirement("Coins", ItemCollections.COINS);
 		pots = new ItemRequirement("Pot", ItemID.POT_EMPTY).isNotConsumed();
 		potNeeded = new ItemRequirement("Pot", ItemID.POT_EMPTY, 8).alsoCheckBank().highlighted();
-		logs = new ItemRequirement("Logs", ItemID.LOGS);
-		tinderbox = new ItemRequirement("Tinderbox", ItemID.TINDERBOX).isNotConsumed();
 
 		// Recommended items
 		varrockTeleport = new ItemRequirement("Varrock teleport", ItemID.POH_TABLET_VARROCKTELEPORT);
@@ -185,10 +171,6 @@ public class RagAndBoneManI extends BasicQuestHelper
 
 		boneNearby = new Conditions(LogicType.OR, RagBoneGroups.getBonesOnFloor(RagBoneGroups.getBones(RagBoneGroups.getRagBoneIStates())));
 
-		logAdded = new VarbitRequirement(VarbitID.RAG_BOILER, 1, Operation.GREATER_EQUAL);
-		boneAddedToBoiler = new VarbitRequirement(VarbitID.RAG_BOILER, 2, Operation.GREATER_EQUAL);
-		logLit = new VarbitRequirement(VarbitID.RAG_BOILER, 3, Operation.GREATER_EQUAL);
-		boneReady = new VarbitRequirement(VarbitID.RAG_BOILER, 4);
 
 		allBonesPolished = new Conditions(RagBoneGroups.allBonesPolished(RagBoneGroups.getRagBoneIStates()));
 
@@ -325,45 +307,26 @@ public class RagAndBoneManI extends BasicQuestHelper
 		useBonesOnVinegar = new DetailedQuestStep(this, "Use the bones on the pots of vinegar.", potOfVinegar.highlighted());
 		useBonesOnVinegar.addItemRequirements(RagBoneGroups.bonesToAddToVinegar(RagBoneGroups.getRagBoneIStates()));
 
-		placeLogs = new ObjectStep(this, ObjectID.RAG_MULTI_POTBOILER, new WorldPoint(3360, 3505, 0),
-			"Place logs under the pot-boiler near the Odd Old Man. If you've already polished all the bones, hand " +
-				"them in to the Odd Old Man.", logs.highlighted());
-		placeLogs.addIcon(ItemID.LOGS);
-
-		useBoneOnBoiler = new ObjectStep(this, ObjectID.RAG_MULTI_POTBOILER, new WorldPoint(3360, 3505, 0),
-			"Add a bone to the pot boiler.");
-		useBoneOnBoiler.addIcon(ItemID.RAG_POT_GOBLIN_BONE);
-		useBoneOnBoiler.addItemRequirements(RagBoneGroups.bonesToAddToBoiler(RagBoneGroups.getRagBoneIStates()));
-
-		lightLogs = new ObjectStep(this, ObjectID.RAG_MULTI_POTBOILER, new WorldPoint(3360, 3505, 0),
-			"Light the logs under the pot-boiler.", tinderbox.highlighted());
-		lightLogs.addIcon(ItemID.TINDERBOX);
-
-		waitForCooking = new DetailedQuestStep(this, "Wait for the bones to be cleaned. You can hop worlds to make this happen instantly.");
-
-		removePot = new ObjectStep(this, ObjectID.RAG_MULTI_POTBOILER, new WorldPoint(3360, 3505, 0),
-			"Take the pot from the pot-boiler.");
+		cleanBones = new ObjectStep(this, ObjectID.FIRE, new WorldPoint(3360, 3505, 0),
+			"Use the bones in vinegar on the fire next to the Odd Old Man. If you've already polished all the bones, " +
+				"hand them in to the Odd Old Man.");
+		cleanBones.addIcon(ItemID.RAG_POT_GOBLIN_BONE);
+		cleanBones.addRequirement(RagBoneGroups.bonesToAddToBoiler(RagBoneGroups.getRagBoneIStates()));
 
 		giveBones = new NpcStep(this, NpcID.RAG_ODD_OLD_MAN, new WorldPoint(3362, 3502, 0),
 			"Give the Odd Old Man the bones.");
-		giveBones.addItemRequirements(RagBoneGroups.cleanBonesNotHandedIn(RagBoneGroups.getRagBoneIStates()));
+		giveBones.addRequirement(RagBoneGroups.cleanBonesNotHandedIn(RagBoneGroups.getRagBoneIStates()));
 
 		talkToFinish = new NpcStep(this, NpcID.RAG_ODD_OLD_MAN, new WorldPoint(3362, 3502, 0),
 			"Talk to the Odd Old Man to finish.");
 		giveBones.addSubSteps(talkToFinish);
-
-		repeatSteps = new DetailedQuestStep(this, "Repeat the steps until all the bones are cleaned.");
 
 		preparingBonesSteps = new ConditionalStep(this, talkToFortunato);
 		preparingBonesSteps.addStep(potOfVinegarNeeded, useBonesOnVinegar);
 		preparingBonesSteps.addStep(talkedToFortunato, makePotOfVinegar);
 		preparingBonesSteps.setLockingCondition(allBonesAtLeastAddedToVinegar);
 
-		cookingSteps = new ConditionalStep(this, placeLogs);
-		cookingSteps.addStep(boneReady, removePot);
-		cookingSteps.addStep(logLit, waitForCooking);
-		cookingSteps.addStep(boneAddedToBoiler, lightLogs);
-		cookingSteps.addStep(logAdded, useBoneOnBoiler);
+		cookingSteps = new ConditionalStep(this, cleanBones);
 		cookingSteps.setLockingCondition(allBonesPolished);
 
 	}
@@ -395,9 +358,7 @@ public class RagAndBoneManI extends BasicQuestHelper
 	{
 		return List.of(
 			coins.quantity(8),
-			pots.quantity(8),
-			logs.quantity(8),
-			tinderbox
+			pots.quantity(8)
 		);
 	}
 
@@ -480,23 +441,15 @@ public class RagAndBoneManI extends BasicQuestHelper
 		preparingPanel.setLockingStep(preparingBonesSteps);
 		sections.add(preparingPanel);
 
-		var cleaningBones = new ArrayList<Requirement>(Arrays.asList(logs.quantity(8), tinderbox));
-		cleaningBones.addAll(RagBoneGroups.vinegarBonesNotHandedIn(RagBoneGroups.getRagBoneIStates()));
 		var cookingPanel = new PanelDetails("Cleaning the bones", List.of(
-			placeLogs,
-			useBoneOnBoiler,
-			lightLogs,
-			waitForCooking,
-			removePot,
-			repeatSteps
-		), cleaningBones);
+			cleanBones
+		), RagBoneGroups.vinegarBonesNotHandedIn(RagBoneGroups.getRagBoneIStates()));
 		cookingPanel.setLockingStep(cookingSteps);
 		sections.add(cookingPanel);
 
-		var cleanedBones = new ArrayList<Requirement>(RagBoneGroups.cleanBonesNotHandedIn(RagBoneGroups.getRagBoneIStates()));
 		sections.add(new PanelDetails("Handing the bones in", List.of(
 			giveBones
-		), cleanedBones));
+		), RagBoneGroups.cleanBonesNotHandedIn(RagBoneGroups.getRagBoneIStates())));
 
 		return sections;
 	}

@@ -101,13 +101,13 @@ public class RagAndBoneManIII extends BasicQuestHelper
 	private VarbitBuilder illusionVB;
 	private VarbitRequirement illusionRomeo;
 	private VarbitRequirement illusionTutorialIsland;
-	private VarbitRequirement illusionCamdozal;
+	private VarbitRequirement illusionCamdozaal;
 	private VarbitRequirement illusionWizards;
 	private VarbitRequirement illusionTolna;
 	private NpcStep talkToDeath;
 	private NpcStep talkToRomeo;
 	private VarbitBuilder tutorialVB;
-	private NpcStep talkToGielenorGuide;
+	private NpcStep talkToGielinorGuide;
 	private NpcStep talkToSurvivalInstructor;
 	private NpcStep catchShrimpWithYourHands;
 	private NpcStep talkToSurvivalInstructorAgain;
@@ -116,7 +116,7 @@ public class RagAndBoneManIII extends BasicQuestHelper
 	private NpcStep talkToTraibornInCamdozaal;
 	private NpcStep killTheLostSoulsSurroundingTheKing;
 	private NpcStep talkToKing;
-	private ConditionalStep cCamdozal;
+	private ConditionalStep cCamdozaal;
 	private VarbitBuilder wizardVB;
 	private NpcStep talkToTraiborn;
 	private NpcStep talkToArchmageSedridor;
@@ -179,7 +179,7 @@ public class RagAndBoneManIII extends BasicQuestHelper
 		illusionVB = new VarbitBuilder(VarbitID.RAG_QUEST_3_IN_ILLUSION);
 		illusionRomeo = illusionVB.eq(2);
 		illusionTutorialIsland = illusionVB.eq(3);
-		illusionCamdozal = illusionVB.eq(4);
+		illusionCamdozaal = illusionVB.eq(4);
 		illusionWizards = illusionVB.eq(5);
 		illusionTolna = illusionVB.eq(6);
 
@@ -232,22 +232,22 @@ public class RagAndBoneManIII extends BasicQuestHelper
 		talkToDeath = new NpcStep(this, NpcID.RAG3_DEATH, new WorldPoint(3179, 5727, 0), "Talk to Death.");
 		talkToRomeo = new NpcStep(this, NpcID.RAG3_ROMEO, new WorldPoint(3299, 5914, 1), "Talk to Romeo when he appears.");
 
-		talkToGielenorGuide = new NpcStep(this, NpcID.RAG3_NEWBIE_BASICS_INSTRUCTOR, new WorldPoint(1365, 4642, 0), "Talk to the Gielinor Guide.");
+		talkToGielinorGuide = new NpcStep(this, NpcID.RAG3_NEWBIE_BASICS_INSTRUCTOR, new WorldPoint(1365, 4642, 0), "Talk to the Gielinor Guide.");
 		talkToSurvivalInstructor = new NpcStep(this, NpcID.RAG3_NEWBIE_SURVIVAL_INSTRUCTOR, new WorldPoint(1375, 4631, 0), "Talk to the Survival Expert.");
 		catchShrimpWithYourHands = new NpcStep(this, NpcID.RAG3_NEWBIEFISHING, new WorldPoint(1375, 4628, 0), "Fish some shrimp with your hands.", true);
 		talkToSurvivalInstructorAgain = new NpcStep(this, NpcID.RAG3_NEWBIE_SURVIVAL_INSTRUCTOR, new WorldPoint(1375, 4631, 0), "Talk to the Survival Expert again.");
-		cFinishTutorialIsland = new ConditionalStep(this, talkToGielenorGuide, "Finish tutorial island. :)");
+		cFinishTutorialIsland = new ConditionalStep(this, talkToGielinorGuide, "Finish tutorial island. :)");
 		cFinishTutorialIsland.addStep(tutorialVB.eq(1), talkToSurvivalInstructor);
 		cFinishTutorialIsland.addStep(tutorialVB.eq(2), catchShrimpWithYourHands);
 		cFinishTutorialIsland.addStep(tutorialVB.eq(3), talkToSurvivalInstructorAgain);
 
 		killTheLostSoulsSurroundingTheKing = new NpcStep(this, NpcID.RAG3_GHOST, new WorldPoint(2954, 5799, 0), "Kill the Lost Souls attacking the king.", true);
 		talkToKing = new NpcStep(this, NpcID.RAG3_KING_ROALD, new WorldPoint(2954, 5800, 0), "Talk to King Roald.");
-		cCamdozal = new ConditionalStep(this, killTheLostSoulsSurroundingTheKing, "Finish the Camdozaal segment.");
+		cCamdozaal = new ConditionalStep(this, killTheLostSoulsSurroundingTheKing, "Finish the Camdozaal segment.");
 		talkToTraibornInCamdozaal = new NpcStep(this, NpcID.RAG3_TRAIBORN_CAMDOZAAL, new WorldPoint(2931, 5773, 0), "Talk to Wizard Traiborn in Camdozaal, south-west of where the king is being pummeled by ghosts.");
 		talkToTraibornInCamdozaal.conditionToHideInSidebar(not(spokenToTraibornOnce));
-		cCamdozal.addStep(spokenToTraibornOnce, talkToTraibornInCamdozaal);
-		cCamdozal.addStep(lostSoulsDead, talkToKing);
+		cCamdozaal.addStep(spokenToTraibornOnce, talkToTraibornInCamdozaal);
+		cCamdozaal.addStep(lostSoulsDead, talkToKing);
 
 		talkToArchmageSedridor = new NpcStep(this, NpcID.RAG3_HEAD_WIZARD, new WorldPoint(3102, 9572, 0), "Talk to Archmage Sedridor.");
 		makeBed = new ObjectStep(this, ObjectID.RAG3_WIZARD_BED_MESSY, new WorldPoint(3100, 9573, 0), "Make the wizard's bed.");
@@ -440,7 +440,7 @@ public class RagAndBoneManIII extends BasicQuestHelper
 		cIllusion.addStep(inDeathRoom, talkToDeath);
 		cIllusion.addStep(illusionRomeo, talkToRomeo);
 		cIllusion.addStep(illusionTutorialIsland, cFinishTutorialIsland);
-		cIllusion.addStep(illusionCamdozal, cCamdozal);
+		cIllusion.addStep(illusionCamdozaal, cCamdozaal);
 		cIllusion.addStep(illusionWizards, cWizards);
 		cIllusion.addStep(illusionTolna, cTolna);
 
@@ -573,7 +573,7 @@ public class RagAndBoneManIII extends BasicQuestHelper
 		)));
 
 		sections.add(new PanelDetails("Tutorial Island", List.of(
-			talkToGielenorGuide,
+			talkToGielinorGuide,
 			talkToSurvivalInstructor,
 			catchShrimpWithYourHands,
 			talkToSurvivalInstructorAgain

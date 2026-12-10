@@ -97,7 +97,6 @@ public class RagAndBoneManIII extends BasicQuestHelper
 	private ConditionalStep armouredZombieBones;
 	private ConditionalStep angryRatBones;
 	private NpcStep returnToOddOldMan;
-	private VarbitBuilder illusionVB;
 	private VarbitRequirement illusionRomeo;
 	private VarbitRequirement illusionTutorialIsland;
 	private VarbitRequirement illusionCamdozaal;
@@ -154,6 +153,10 @@ public class RagAndBoneManIII extends BasicQuestHelper
 	private NpcStep headlessSkeleton;
 	private ConditionalStep cHeadlessSkeleton;
 	private NpcStep talkToOddOldManToFinishQuest;
+	private VarbitRequirement spokenToTraibornOnce;
+	private VarbitRequirement spokenToTraibornTwice;
+	private VarbitRequirement spokenToTraiborn;
+	private ZoneRequirement inDeathRoom;
 
 	@Override
 	protected void setupZones()
@@ -175,7 +178,9 @@ public class RagAndBoneManIII extends BasicQuestHelper
 
 		hasFinishedCertainTask = new VarbitRequirement(VarbitID.PORT_TASK_SLOT_2_ID, 2);
 
-		illusionVB = new VarbitBuilder(VarbitID.RAG_QUEST_3_IN_ILLUSION);
+		inDeathRoom = new ZoneRequirement(new Zone(12633));
+
+		var illusionVB = new VarbitBuilder(VarbitID.RAG_QUEST_3_IN_ILLUSION);
 		illusionRomeo = illusionVB.eq(2);
 		illusionTutorialIsland = illusionVB.eq(3);
 		illusionCamdozaal = illusionVB.eq(4);
@@ -193,14 +198,14 @@ public class RagAndBoneManIII extends BasicQuestHelper
 		earMuffs.setConditionToHide(bansheeKilled);
 
 		asylumKey = new ItemRequirement("Asylum key", ItemID.RAG3_KEY);
+
+		spokenToTraibornOnce = new VarbitRequirement(VarbitID.RAG_QUEST_3, 12);
+		spokenToTraibornTwice = new VarbitRequirement(VarbitID.RAG_QUEST_3, 14, Operation.GREATER_EQUAL);
+		spokenToTraiborn = new VarbitRequirement(VarbitID.RAG_QUEST_3, 12, Operation.GREATER_EQUAL);
 	}
 
 	void setupSteps()
 	{
-		var spokenToTraibornOnce = new VarbitRequirement(VarbitID.RAG_QUEST_3, 12);
-		var spokenToTraibornTwice = new VarbitRequirement(VarbitID.RAG_QUEST_3, 14, Operation.GREATER_EQUAL);
-		var spokenToTraiborn = new VarbitRequirement(VarbitID.RAG_QUEST_3, 12, Operation.GREATER_EQUAL);
-
 		startQuest = new NpcStep(this, NpcID.RAG_ODD_OLD_MAN_VIS, new WorldPoint(3361, 3506, 0), "Talk to the Odd Old Man north-east of Varrock to start the quest.");
 		startQuest.addDialogStep("I'm guessing those displays are about done now?");
 		startQuest.addDialogStep("Yes.");
@@ -227,7 +232,7 @@ public class RagAndBoneManIII extends BasicQuestHelper
 		returnToOddOldMan = new NpcStep(this, NpcID.RAG_ODD_OLD_MAN_VIS, new WorldPoint(3361, 3506, 0), "Return to the Odd Old Man.");
 		returnToOddOldMan.addDialogStep("I've had enough of collecting bones!");
 
-		// START OF ILLUSION LOOP AAAAAAAAAAAAAAA
+		// START OF ILLUSION LOOP
 		talkToDeath = new NpcStep(this, NpcID.RAG3_DEATH, new WorldPoint(3179, 5727, 0), "Talk to Death.");
 		talkToRomeo = new NpcStep(this, NpcID.RAG3_ROMEO, new WorldPoint(3299, 5914, 1), "Talk to Romeo when he appears.");
 
@@ -242,7 +247,7 @@ public class RagAndBoneManIII extends BasicQuestHelper
 
 		killTheLostSoulsSurroundingTheKing = new NpcStep(this, NpcID.RAG3_GHOST, new WorldPoint(2954, 5799, 0), "Kill the Lost Souls attacking the king.", true);
 		talkToKing = new NpcStep(this, NpcID.RAG3_KING_ROALD, new WorldPoint(2954, 5800, 0), "Talk to King Roald.");
-		cCamdozaal = new ConditionalStep(this, killTheLostSoulsSurroundingTheKing, "Finish the Camdozaal segment.");
+		cCamdozaal = new ConditionalStep(this, killTheLostSoulsSurroundingTheKing);
 		talkToTraibornInCamdozaal = new NpcStep(this, NpcID.RAG3_TRAIBORN_CAMDOZAAL, new WorldPoint(2931, 5773, 0), "Talk to Wizard Traiborn in Camdozaal, south-west of where the king is being pummeled by ghosts.");
 		talkToTraibornInCamdozaal.conditionToHideInSidebar(not(spokenToTraibornOnce));
 		cCamdozaal.addStep(spokenToTraibornOnce, talkToTraibornInCamdozaal);
@@ -427,7 +432,6 @@ public class RagAndBoneManIII extends BasicQuestHelper
 		// [2026-11-22T13:59:41Z 2052] varbit RAG_QUEST_3_IN_ILLUSION (16891) 0 -> 1
 
 
-		var inDeathRoom = new ZoneRequirement(new Zone(12633));
 
 
 		var cIllusion = new ConditionalStep(this, returnToOddOldMan);

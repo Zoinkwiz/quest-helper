@@ -539,13 +539,6 @@ public class RagAndBoneManIII extends BasicQuestHelper
 	}
 
 	@Override
-	public List<ItemReward> getItemRewards()
-	{
-		return List.of(
-		);
-	}
-
-	@Override
 	public List<UnlockReward> getUnlockRewards()
 	{
 		return List.of(

@@ -519,7 +519,7 @@ public class RagAndBoneManIII extends BasicQuestHelper
 	public List<String> getNotes()
 	{
 		return List.of(
-			"This is a note to appear in the sidebar"
+			"Here we go again..."
 		);
 	}
 

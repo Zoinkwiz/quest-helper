@@ -448,10 +448,10 @@ public class TreeRun extends ComplexStateQuestHelper
 		// Tree Patch Ready Requirements
 
 		// Toggle Requirements
-		treesEnabled = not(new Conditions(new RuneliteRequirement(configManager, TREE_SAPLING, TreeSapling.NONE.name())));
-		fruitTreesEnabled = not(new Conditions(new RuneliteRequirement(configManager, FRUIT_TREE_SAPLING, FruitTreeSapling.NONE.name())));
-		hardwoodEnabled = not(new Conditions(new RuneliteRequirement(configManager, HARDWOOD_TREE_SAPLING, HardwoodTreeSapling.NONE.name())));
-		calquatEnabled = not(new Conditions(new RuneliteRequirement(configManager, CALQUAT_TREE_SAPLING, CalquatTreeSapling.NONE.name())));
+		treesEnabled = not(new RuneliteRequirement(configManager, TREE_SAPLING, TreeSapling.NONE.name()));
+		fruitTreesEnabled = not(new RuneliteRequirement(configManager, FRUIT_TREE_SAPLING, FruitTreeSapling.NONE.name()));
+		hardwoodEnabled = not(new RuneliteRequirement(configManager, HARDWOOD_TREE_SAPLING, HardwoodTreeSapling.NONE.name()));
+		calquatEnabled = not(new RuneliteRequirement(configManager, CALQUAT_TREE_SAPLING, CalquatTreeSapling.NONE.name()));
 
 		// Access Requirements
 		// ME1 partial completion required only, however much easier to access when finished.
@@ -566,11 +566,6 @@ public class TreeRun extends ComplexStateQuestHelper
 		coins = new ItemRequirement("Coins to quickly remove trees.", ItemID.COINS)
 			.showConditioned(payingForRemoval);
 		axe = new ItemRequirement("Any axe", ItemCollections.AXES).isNotConsumed().showConditioned(not(payingForRemoval));
-
-		treesEnabled = not(new RuneliteRequirement(configManager, TREE_SAPLING, TreeSapling.NONE.name()));
-		fruitTreesEnabled = not(new RuneliteRequirement(configManager, FRUIT_TREE_SAPLING, FruitTreeSapling.NONE.name()));
-		hardwoodEnabled = not(new RuneliteRequirement(configManager, HARDWOOD_TREE_SAPLING, HardwoodTreeSapling.NONE.name()));
-		calquatEnabled = not(new RuneliteRequirement(configManager, CALQUAT_TREE_SAPLING, CalquatTreeSapling.NONE.name()));
 
 		TreeSapling treeSaplingEnum = (TreeSapling) FarmingUtils.getEnumFromConfig(configManager, TreeSapling.MAGIC);
 		treeSapling = treeSaplingEnum.getPlantableItemRequirement(itemManager).showConditioned(treesEnabled);
@@ -1358,10 +1353,6 @@ public class TreeRun extends ComplexStateQuestHelper
 	public void onGameTick(GameTick event)
 	{
 		coins.setQuantity(0);
-		treesEnabled = not(new RuneliteRequirement(configManager, TREE_SAPLING, TreeSapling.NONE.name()));
-		fruitTreesEnabled = not(new RuneliteRequirement(configManager, FRUIT_TREE_SAPLING, FruitTreeSapling.NONE.name()));
-		hardwoodEnabled = not(new RuneliteRequirement(configManager, HARDWOOD_TREE_SAPLING, HardwoodTreeSapling.NONE.name()));
-		calquatEnabled = not(new RuneliteRequirement(configManager, CALQUAT_TREE_SAPLING, CalquatTreeSapling.NONE.name()));
 
 		allProtectionItemTree.setQuantity(protectionItemTree.getQuantity());
 		allProtectionItemFruitTree.setQuantity(protectionItemFruitTree.getQuantity());

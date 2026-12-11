@@ -82,7 +82,7 @@ public class MonkeyMadnessI extends BasicQuestHelper
 		useBarOnFlame, leaveTempleDungeon, useWool, talkToMonkeyChild, talkToMonkeyChild2, talkToMonkeyChild3, giveChildBananas, talkToChildForTalisman,
 		leaveToPrepareForTalismanRun, enterDungeonForTalismanRun, goUpToDaeroForTalismanRun, useTalisman, useBones, leaveDungeonWithGreeGree, enterGate, talkToMinder,
 		talkToMonkeyAtZoo, talkToMinderAgain, talkToGuard, goUpToBridge, goDownFromBridge, talkToKruk, talkToAwow, talkToGarkorForSigil, prepareForBattle, killDemon,
-		talkToNarnodeToFinish, goUpToDaeroForTalkingToAwow, talkToGarkorWithMonkey;
+		talkToNarnodeToFinish, goUpToDaeroForTalkingToAwow, talkToGarkorWithMonkey, goDownF3ToF2, goDownF2ToF1, goDownF1ToF0;
 
 	DetailedQuestStep goDownToZombie, killZombie, killGorilla, killNinja, talkToChildFor4Talismans;
 
@@ -123,7 +123,7 @@ public class MonkeyMadnessI extends BasicQuestHelper
 		gettingToApeAtoll.addStep(inHangar, talkToDaeroInHangar);
 		gettingToApeAtoll.addStep(new Conditions(reportedBackToNarnode, inFloor1), talkToDaero);
 		gettingToApeAtoll.addStep(reportedBackToNarnode, goUpToDaero);
-		gettingToApeAtoll.addStep(talkedToCaranock, talkToNarnodeAfterShipyard);
+		gettingToApeAtoll.addStep(talkedToCaranock, climbDownTo(talkToNarnodeAfterShipyard));
 		gettingToApeAtoll.addStep(inFloor3, flyGandius);
 		gettingToApeAtoll.addStep(inFloor2, goUpF2ToF3);
 		gettingToApeAtoll.addStep(inFloor1, goUpF1ToF2);
@@ -238,8 +238,9 @@ public class MonkeyMadnessI extends BasicQuestHelper
 
 		steps.put(5, getSigil);
 
-		steps.put(6, talkToNarnodeToFinish);
-		steps.put(7, talkToNarnodeToFinish);
+		ConditionalStep finish = climbDownTo(talkToNarnodeToFinish);
+		steps.put(6, finish);
+		steps.put(7, finish);
 
 		return steps;
 	}
@@ -871,8 +872,30 @@ public class MonkeyMadnessI extends BasicQuestHelper
 		killDemon = new DetailedQuestStep(this, "Kill the Jungle Demon. Use Protect from Magic and keep your distance to kill it safely.", protectFromMagic);
 
 		talkToNarnodeToFinish = new NpcStep(this, NpcID.GRANDTREE_NARNODE_1OP, new WorldPoint(2465, 3496, 0),
-			"Return to King Narnode Shareen in the Tree Gnome Stronghold.");
+			"Return to King Narnode Shareen in the Tree Gnome Stronghold. Afterwards, talk to Daero in Blurberry's Bar to claim your experience reward.");
 		talkToNarnodeToFinish.addTeleport(grandTreeTeleport);
+
+		// Arriving by glider puts you at the top of the Grand Tree, three floors above King Narnode.
+		goDownF3ToF2 = new ObjectStep(this, QHObjectID.GRAND_TREE_F3_LADDER, new WorldPoint(2466, 3495, 3),
+			"Climb down the Grand Tree to King Narnode Shareen on the ground floor.");
+		goDownF2ToF1 = new ObjectStep(this, QHObjectID.GRAND_TREE_F2_LADDER, new WorldPoint(2466, 3495, 2),
+			"Climb down the Grand Tree to King Narnode Shareen on the ground floor.");
+		goDownF2ToF1.addDialogStep("Climb Down.");
+		goDownF1ToF0 = new ObjectStep(this, QHObjectID.GRAND_TREE_F1_LADDER, new WorldPoint(2466, 3495, 1),
+			"Climb down the Grand Tree to King Narnode Shareen on the ground floor.");
+		goDownF1ToF0.addDialogStep("Climb Down.");
+		talkToNarnodeAfterShipyard.addSubSteps(goDownF3ToF2, goDownF2ToF1, goDownF1ToF0);
+		talkToNarnodeToFinish.addSubSteps(goDownF3ToF2, goDownF2ToF1, goDownF1ToF0);
+	}
+
+	/** Talking to King Narnode, climbing down the Grand Tree first if you're up in it (e.g. after a glider). */
+	private ConditionalStep climbDownTo(QuestStep talkToNarnode)
+	{
+		ConditionalStep step = new ConditionalStep(this, talkToNarnode);
+		step.addStep(inFloor3, goDownF3ToF2);
+		step.addStep(inFloor2, goDownF2ToF1);
+		step.addStep(inFloor1, goDownF1ToF0);
+		return step;
 	}
 
 	@Override
@@ -915,7 +938,6 @@ public class MonkeyMadnessI extends BasicQuestHelper
 	public List<ItemReward> getItemRewards()
 	{
 		return Arrays.asList(
-				new ItemReward("55,000 Experience Combat Lamp (Over multiple Skills)", ItemID.THOSF_REWARD_LAMP, 1), //4447 is placeholder for filter
 				new ItemReward("Coins", ItemID.COINS, 10000),
 				new ItemReward("Diamonds", ItemID.DIAMOND, 3));
 	}
@@ -924,6 +946,12 @@ public class MonkeyMadnessI extends BasicQuestHelper
 	public List<UnlockReward> getUnlockRewards()
 	{
 		return Arrays.asList(
+				new UnlockReward("Experience from Daero after the quest:"),
+				new UnlockReward("35,000 Attack and Defence"),
+				new UnlockReward("20,000 Strength and Hitpoints"),
+				new UnlockReward("or"),
+				new UnlockReward("35,000 Strength and Hitpoints"),
+				new UnlockReward("20,000 Attack and Defence"),
 				new UnlockReward("Ability to purchase and wield the Dragon Scimitar."),
 				new UnlockReward("Full access to Ape Atoll."));
 	}
@@ -936,7 +964,9 @@ public class MonkeyMadnessI extends BasicQuestHelper
 		allSteps.add(new PanelDetails("Investigate the shipyard", Arrays.asList(flyGandius, talkToCaranock, talkToNarnodeAfterShipyard)));
 		allSteps.add(new PanelDetails("Traveling to Ape Atoll",
 			Arrays.asList(talkToDaero, talkToDaeroInHangar, clickPuzzle, talkToDaeroAfterPuzzle, talkToWaydarAfterPuzzle, talkToLumdo, talkToWaydarOnCrash),
-			null, Arrays.asList(prayerPotions, food, antipoison, staminaPotions, escapeTeleport)));
+			// Still needed after the first chat with Daero; only drop it once he's taken you to the hangar.
+			Collections.singletonList(narnodesOrders.hideConditioned(new Conditions(LogicType.OR, startedPuzzle, inHangar))),
+			Arrays.asList(prayerPotions, food, antipoison, staminaPotions, escapeTeleport)));
 		allSteps.add(new PanelDetails("Finding Garkor", Arrays.asList(enterValley, leavePrison, talkToGarkor)));
 
 		PanelDetails getAmuletItemsPanel = new PanelDetails("Getting amulet parts",

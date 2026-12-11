@@ -124,6 +124,10 @@ public class NatureSpirit extends BasicQuestHelper
 	ObjectStep searchAltar;
 	NpcStep blessSickle;
 	DetailedQuestStep fillPouches;
+	ObjectStep leaveGrottoForFungi, bloomAtTwoLogs, bloomAtThreeLogs;
+	DetailedQuestStep fillPouchWithFungi, restorePrayerForBloom;
+	ItemRequirement threeFungi;
+	PrayerPointRequirement lowPrayer;
 	NpcStep killGhasts;
 	NpcStep killGhast;
 	ObjectStep enterGrottoAgain;
@@ -234,13 +238,91 @@ public class NatureSpirit extends BasicQuestHelper
 		fillPouches = new DetailedQuestStep(this,
 			"Right-click 'bloom' the blessed sickle next to rotten logs for mort myre fungi. Use these to fill the druid pouch.", blessedSickle, prayerPoints
 			, druidPouch);
+		// Blooming costs prayer every cast, so stand where one cast grows fungi on as many logs as possible.
+		leaveGrottoForFungi = new ObjectStep(this, 3525, new WorldPoint(3441, 9734, 0),
+			"Leave the grotto to collect mort myre fungi from the rotten logs outside.", true);
+		// (true: an object step otherwise only lights up the object on its exact tile.)
+		leaveGrottoForFungi.setMaxObjectDistance(15);
+		threeFungi = mushroom.quantity(3);
+		lowPrayer = new PrayerPointRequirement(20);
+		ItemRequirement sickleHighlighted = blessedSickle.highlighted();
+		bloomAtTwoLogs = standSpotLogStep(new WorldPoint(3423, 3336, 0),
+			"Stand on the marked tile between two rotten logs, right-click 'Bloom' the blessed sickle, then pick the"
+				+ " fungi that grow. Each bloom costs prayer, so blooming next to two logs gets you more fungi for it."
+				+ " You need 3 fungi to fill the druid pouch.", sickleHighlighted, prayerPoints, druidPouch);
+		bloomAtThreeLogs = standSpotLogStep(new WorldPoint(3413, 3360, 0),
+			"You're under 20 prayer, so use this spot next to three rotten logs to get the most fungi per bloom."
+				+ " Right-click 'Bloom' the blessed sickle, then pick the fungi. You need 3 fungi to fill the druid pouch.",
+			sickleHighlighted, prayerPoints, druidPouch);
+		ItemRequirement pouchHighlighted = druidPouch.highlighted();
+		fillPouchWithFungi = new DetailedQuestStep(this, "Use the mort myre fungi on the druid pouch to fill it.",
+			mushroom.highlighted().quantity(3), pouchHighlighted);
+		restorePrayerForBloom = new DetailedQuestStep(this, "You're out of prayer, and blooming the sickle needs it. Drink"
+			+ " a prayer potion, or restore your prayer at an altar, then come back to the rotten logs.", blessedSickle);
+		fillPouches.addSubSteps(leaveGrottoForFungi, bloomAtTwoLogs, bloomAtThreeLogs, fillPouchWithFungi, restorePrayerForBloom);
+		// Steps that can be done anywhere still point at the grotto, so someone who's left the area (or hopped
+		// away) can see where the quest is.
+		WorldPoint grottoOutside = new WorldPoint(3440, 3339, 0);
+		fillPouches.setWorldPoint(grottoOutside);
+		fillPouchWithFungi.setWorldPoint(grottoOutside);
+		restorePrayerForBloom.setWorldPoint(grottoOutside);
+
 		killGhasts = new NpcStep(this, NpcID.GHAST_INVIS, "Use the filled druid pouch on a ghast to make it attackable and kill it. You'll need to kill 3.", druidPouchFull);
 		killGhast = new NpcStep(this, NpcID.GHAST_VIS, "Kill the ghast.", druidPouchFull);
 		killGhasts.addSubSteps(killGhast);
+		// Ghasts roam all of Mort Myre: point at the grotto, but don't limit which ghasts get highlighted to near it.
+		killGhasts.setWorldPoint(new WorldPoint(3440, 3339, 0));
+		killGhasts.setMaxRoamRange(1000);
 		enterGrottoAgain = new ObjectStep(this, ObjectID.GROTTO_DOOR_DRUIDICSPIRIT, new WorldPoint(3440, 3337, 0), "Enter the Grotto in the south of Mort Myre.", ghostspeak);
 		touchAltarAgain = new ObjectStep(this, ObjectID.DRUIDIC_SPIRIT_GROTTO, new WorldPoint(3442, 9741, 0), "Search the grotto inside.", ghostspeak);
 		talkToNatureSpiritToFinish = new NpcStep(this, NpcID.FILLIMAN_TARLOCK_NS, new WorldPoint(3441, 9738, 0), "Talk to the Nature Spirit in the grotto to finish the quest!", ghostspeak);
 		talkToNatureSpiritToFinish.addSubSteps(touchAltarAgain);
+	}
+
+	/**
+	 * A "stand here and bloom" step: the rotten logs right next to the spot are highlighted, but the arrows point at
+	 * the tile to stand on rather than at the nearest log.
+	 */
+	private ObjectStep standSpotLogStep(WorldPoint spot, String text, com.questhelper.requirements.Requirement... reqs)
+	{
+		ObjectStep step = new ObjectStep(this, 3508, spot, text, true, reqs)
+		{
+			@Override
+			public void renderArrow(java.awt.Graphics2D graphics)
+			{
+				if (!getQuestHelper().getConfig().showMiniMapArrow() || definedPoint == null)
+				{
+					return;
+				}
+				for (net.runelite.api.coords.LocalPoint lp : definedPoint.resolveLocalPoints(client))
+				{
+					java.awt.Polygon poly = net.runelite.api.Perspective.getCanvasTilePoly(client, lp, 30);
+					if (poly == null)
+					{
+						return;
+					}
+					java.awt.Rectangle b = poly.getBounds();
+					com.questhelper.steps.overlay.DirectionArrow.drawWorldArrow(graphics,
+						getQuestHelper().getConfig().targetOverlayColor(), b.x + b.width / 2, b.y + b.height / 2);
+				}
+			}
+
+			@Override
+			public void renderMinimapArrow(java.awt.Graphics2D graphics)
+			{
+				if (!getQuestHelper().getConfig().showMiniMapArrow() || definedPoint == null)
+				{
+					return;
+				}
+				com.questhelper.steps.overlay.DirectionArrow.renderMinimapArrow(graphics, client, definedPoint,
+					getQuestHelper().getConfig().targetOverlayColor());
+			}
+		};
+		// Only the logs touching the spot (one blooming reaches those).
+		step.setMaxObjectDistance(2);
+		step.addAlternateObjects(ObjectID.LOG_DRUIDICSPIRIT2);
+		step.addTileMarkers(spot);
+		return step;
 	}
 
 	@Override
@@ -313,6 +395,11 @@ public class NatureSpirit extends BasicQuestHelper
 		// TODO: Fix ghast changing form not counting towards becoming nearby
 		goKillGhasts.addStep(ghastNearby, killGhast);
 		goKillGhasts.addStep(druidPouchFull, killGhasts);
+		goKillGhasts.addStep(inGrotto, leaveGrottoForFungi);
+		goKillGhasts.addStep(threeFungi, fillPouchWithFungi);
+		goKillGhasts.addStep(new Conditions(LogicType.NOR, prayerPoints), restorePrayerForBloom);
+		goKillGhasts.addStep(new Conditions(LogicType.NOR, lowPrayer), bloomAtThreeLogs);
+		goKillGhasts.addStep(blessedSickle, bloomAtTwoLogs);
 		steps.put(75, goKillGhasts);
 		steps.put(80, goKillGhasts);
 		steps.put(85, goKillGhasts);

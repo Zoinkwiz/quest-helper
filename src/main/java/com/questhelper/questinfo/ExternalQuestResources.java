@@ -200,6 +200,7 @@ public enum ExternalQuestResources
 	THE_BLOOD_MOON_RISES("https://oldschool.runescape.wiki/w/The_Blood_Moon_Rises"),
 	THE_BIRDS_AND_THE_WASPS("https://oldschool.runescape.wiki/w/The_Birds_and_the_Wasps"),
 	MUDFOOTS_BIG_ADVENTURE("https://oldschool.runescape.wiki/w/Mudfoot's_Big_Adventure"),
+	RAG_AND_BONE_MAN_III("https://oldschool.runescape.wiki/w/Rag_and_Bone_Man_III"),
 
 	//Miniquests
 	ENTER_THE_ABYSS("https://oldschool.runescape.wiki/w/Enter_the_Abyss"),
@@ -207,7 +208,7 @@ public enum ExternalQuestResources
 	BEAR_YOUR_SOUL("https://oldschool.runescape.wiki/w/Bear_your_Soul"),
 	ALFRED_GRIMHANDS_BARCRAWL("https://oldschool.runescape.wiki/w/Alfred_Grimhand%27s_Barcrawl"),
 	CURSE_OF_THE_EMPTY_LORD("https://oldschool.runescape.wiki/w/Curse_of_the_Empty_Lord"),
-	ENCHANTED_KEY("https://oldschool.runescape.wiki/w/Enchanted_Key"),
+	ENCHANTED_KEY("https://oldschool.runescape.wiki/w/The_Enchanted_Key"),
 	THE_GENERALS_SHADOW("https://oldschool.runescape.wiki/w/The_General%27s_Shadow"),
 	HIS_FAITHFUL_SERVANTS("https://oldschool.runescape.wiki/w/His_Faithful_Servants"),
 	SKIPPY_AND_THE_MOGRES("https://oldschool.runescape.wiki/w/Skippy_and_the_Mogres"),

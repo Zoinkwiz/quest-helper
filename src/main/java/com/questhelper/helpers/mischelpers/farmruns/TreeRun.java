@@ -326,13 +326,13 @@ public class TreeRun extends ComplexStateQuestHelper
 		karamjaStep = new ReorderableConditionalStep(this, new DetailedQuestStep(this, "Unreachable."));
 		karamjaStep.addStep(and(fruitTreesEnabled, not(brimhavenStates.getIsGrowing())), brimhavenStep);
 
-		taiBwoWannaiStep = (ConditionalStep) new ConditionalStep(this, taiBwoWannaiCalquatPatchCheckHealth, accessToCalquatFarming).withId(82);
-		taiBwoWannaiStep.addStep(and(accessToCalquatFarming, taiBwoWannaiStates.getIsUnchecked()), taiBwoWannaiCalquatPatchCheckHealth);
-		taiBwoWannaiStep.addStep(and(accessToCalquatFarming, taiBwoWannaiStates.getIsHarvestable(), not(payingForRemoval)), taiBwoWannaiCalquatPatchRemove);
-		taiBwoWannaiStep.addStep(and(accessToCalquatFarming, taiBwoWannaiStates.getIsEmpty()), taiBwoWannaiCalquatPatchPlant);
-		taiBwoWannaiStep.addStep(and(accessToCalquatFarming, taiBwoWannaiStates.getIsHarvestable()), taiBwoWannaiCalquatPatchClear);
-		taiBwoWannaiStep.addStep(and(accessToCalquatFarming, taiBwoWannaiStates.getIsStump()), taiBwoWannaiCalquatPatchDig);
-		taiBwoWannaiStep.addStep(and(accessToCalquatFarming, nor(usingCompostorNothing, taiBwoWannaiStates.getIsProtected())),
+		taiBwoWannaiStep = (ConditionalStep) new ConditionalStep(this, taiBwoWannaiCalquatPatchCheckHealth).withId(82);
+		taiBwoWannaiStep.addStep(taiBwoWannaiStates.getIsUnchecked(), taiBwoWannaiCalquatPatchCheckHealth);
+		taiBwoWannaiStep.addStep(and(taiBwoWannaiStates.getIsHarvestable(), not(payingForRemoval)), taiBwoWannaiCalquatPatchRemove);
+		taiBwoWannaiStep.addStep(taiBwoWannaiStates.getIsEmpty(), taiBwoWannaiCalquatPatchPlant);
+		taiBwoWannaiStep.addStep(taiBwoWannaiStates.getIsHarvestable(), taiBwoWannaiCalquatPatchClear);
+		taiBwoWannaiStep.addStep(taiBwoWannaiStates.getIsStump(), taiBwoWannaiCalquatPatchDig);
+		taiBwoWannaiStep.addStep(nor(usingCompostorNothing, taiBwoWannaiStates.getIsProtected()),
 			taiBwoWannaiCalquatProtect);
 		karamjaStep.addStep(and(calquatEnabled, accessToCalquatFarming, not(taiBwoWannaiStates.getIsGrowing())), taiBwoWannaiStep);
 		steps.addStep(or(
@@ -405,13 +405,13 @@ public class TreeRun extends ComplexStateQuestHelper
 		kastoriFruitStep.addStep(kastoriFruitStates.getIsStump(), kastoriFruitTreePatchDig);
 		kastoriFruitStep.addStep(nor(usingCompostorNothing, kastoriFruitStates.getIsProtected()), kastoriFruitProtect);
 
-		kastoriCalquatStep = (ConditionalStep) new ConditionalStep(this, kastoriCalquatPatchCheckHealth, accessToCalquatFarming).withId(132);
-		kastoriCalquatStep.addStep(and(accessToCalquatFarming, kastoriCalquatStates.getIsUnchecked()), kastoriCalquatPatchCheckHealth);
-		kastoriCalquatStep.addStep(and(accessToCalquatFarming, kastoriCalquatStates.getIsHarvestable(), not(payingForRemoval)), kastoriCalquatPatchRemove);
-		kastoriCalquatStep.addStep(and(accessToCalquatFarming, kastoriCalquatStates.getIsEmpty()), kastoriCalquatPatchPlant);
-		kastoriCalquatStep.addStep(and(accessToCalquatFarming, kastoriCalquatStates.getIsHarvestable()), kastoriCalquatPatchClear);
-		kastoriCalquatStep.addStep(and(accessToCalquatFarming, kastoriCalquatStates.getIsStump()), kastoriCalquatPatchDig);
-		kastoriCalquatStep.addStep(and(accessToCalquatFarming, nor(usingCompostorNothing, kastoriCalquatStates.getIsProtected())), kastoriCalquatProtect);
+		kastoriCalquatStep = (ConditionalStep) new ConditionalStep(this, kastoriCalquatPatchCheckHealth).withId(132);
+		kastoriCalquatStep.addStep(kastoriCalquatStates.getIsUnchecked(), kastoriCalquatPatchCheckHealth);
+		kastoriCalquatStep.addStep(and(kastoriCalquatStates.getIsHarvestable(), not(payingForRemoval)), kastoriCalquatPatchRemove);
+		kastoriCalquatStep.addStep(kastoriCalquatStates.getIsEmpty(), kastoriCalquatPatchPlant);
+		kastoriCalquatStep.addStep(kastoriCalquatStates.getIsHarvestable(), kastoriCalquatPatchClear);
+		kastoriCalquatStep.addStep(kastoriCalquatStates.getIsStump(), kastoriCalquatPatchDig);
+		kastoriCalquatStep.addStep(nor(usingCompostorNothing, kastoriCalquatStates.getIsProtected()), kastoriCalquatProtect);
 
 
 		kastoriStep = new ReorderableConditionalStep(this, new DetailedQuestStep(this, "Unreachable."));
@@ -431,13 +431,13 @@ public class TreeRun extends ComplexStateQuestHelper
 		anglersRetreatStep.addStep(nor(usingCompostorNothing, anglersRetreatStates.getIsProtected()), anglersProtect);
 		steps.addStep(and(hardwoodEnabled, accessToAnglersRetreat, not(anglersRetreatStates.getIsGrowing())), anglersRetreatStep.withId(14));
 
-		greatConchStep = new ConditionalStep(this, greatConchCalquatPatchCheckHealth, accessToCalquatFarming);
-		greatConchStep.addStep(and(accessToCalquatFarming, greatConchStates.getIsUnchecked()), greatConchCalquatPatchCheckHealth);
-		greatConchStep.addStep(and(accessToCalquatFarming, greatConchStates.getIsHarvestable(), not(payingForRemoval)), greatConchCalquatPatchRemove);
-		greatConchStep.addStep(and(accessToCalquatFarming, greatConchStates.getIsEmpty()), greatConchCalquatPatchPlant);
-		greatConchStep.addStep(and(accessToCalquatFarming, greatConchStates.getIsHarvestable()), greatConchCalquatPatchClear);
-		greatConchStep.addStep(and(accessToCalquatFarming, greatConchStates.getIsStump()), greatConchCalquatPatchDig);
-		greatConchStep.addStep(and(accessToCalquatFarming, nor(usingCompostorNothing, greatConchStates.getIsProtected())), greatConchCalquatProtect);
+		greatConchStep = new ConditionalStep(this, greatConchCalquatPatchCheckHealth);
+		greatConchStep.addStep(greatConchStates.getIsUnchecked(), greatConchCalquatPatchCheckHealth);
+		greatConchStep.addStep(and(greatConchStates.getIsHarvestable(), not(payingForRemoval)), greatConchCalquatPatchRemove);
+		greatConchStep.addStep(greatConchStates.getIsEmpty(), greatConchCalquatPatchPlant);
+		greatConchStep.addStep(greatConchStates.getIsHarvestable(), greatConchCalquatPatchClear);
+		greatConchStep.addStep(greatConchStates.getIsStump(), greatConchCalquatPatchDig);
+		greatConchStep.addStep(nor(usingCompostorNothing, greatConchStates.getIsProtected()), greatConchCalquatProtect);
 		steps.addStep(and(calquatEnabled, accessToCalquatFarming, accessToGreatConch, not(greatConchStates.getIsGrowing())), greatConchStep.withId(15));
 
 		return steps;

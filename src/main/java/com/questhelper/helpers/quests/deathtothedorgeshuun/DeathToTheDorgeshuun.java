@@ -67,7 +67,7 @@ public class DeathToTheDorgeshuun extends BasicQuestHelper
 	Requirement inBasement, inLumbridgeF0, inLumbridgeF1, inLumbridgeF2, inTunnels, inMines, inHamBase, zanikIsFollowing,
 		talkedToShopkeeper, talkedToWoman, talkedToDuke, talkedToAereck, talkedToGoblins, goneOutside, heardSpeaker, isBehindGuard1,
 		killedGuard1, isNearGuard4, isNearGuard5, inStoreroom, killedGuard2, killedGuard3, killedGuard4, killedGuard5, zanikWaitingFor4,
-		zanikWaitingFor5, isDisguisedZanikFollowing, zanikPickedUp, ropeAddedToHole, minedRocks, inSwamp, inJunaRoom, inMill, killedGuards,
+		zanikWaitingFor5, isDisguisedZanikFollowing, zanikPickedUp, ropeAddedToHole, minedRocks, inSwamp, inJunaRoom, inMill, inDrillRoom, killedGuards,
 		talkedToJohn;
 
 	QuestStep goDownFromF2, talkToMistag, talkToZanik, talkToMistagToTravel, talkToCook, talkToDuke, talkToHans,
@@ -75,7 +75,7 @@ public class DeathToTheDorgeshuun extends BasicQuestHelper
 		listenToSpeaker, standNearTrapdoor, goDownTrapdoor, standBehindGuard1, talkToGuard1, talkToGuard2, tellZanikToKillGuard3, talkToJohanhus,
 		standNearGuard4, tellZanikToWaitForGuard4, runSouthToLureGuard4, standNearGuard5, tellZanikToWaitForGuard5, lureGuard5, listenToDoor,
 		leaveHamBase, checkZanikCorpse, mineRocks, climbIntoSwamp, enterJunaArea, talkToJuna, talkToJunaMore, searchCrate, enterMill, killGuards, killSigmund,
-		smashDrill, enterExit, goDownFromF1, goUpToF1, goDownIntoBasement, climbThroughHole, goUpFromBasement, enterHamLair, talkToKazgar;
+		smashDrill, enterExit, enterExitFromDrillRoom, goDownFromF1, goUpToF1, goDownIntoBasement, climbThroughHole, goUpFromBasement, enterHamLair, talkToKazgar;
 
 	ConditionalStep goTalkToMistag, goTalkToZanik, goHaveZanikFollow, goTalkToCook, goTalkToDuke, goTalkToHans, goTalkToWoman, goTalkToBob,
 		goTalkToAereck, goTalkToGuide, goNearGoblins, goTalkToShopkeeper, goOutsideSteps, goIntoHamLair, goClearRocks, goToJunaSteps,
@@ -160,6 +160,7 @@ public class DeathToTheDorgeshuun extends BasicQuestHelper
 		steps.put(11, goSmashMachine);
 
 		ConditionalStep goFinishQuest = new ConditionalStep(this, enterMill);
+		goFinishQuest.addStep(inDrillRoom, enterExitFromDrillRoom);
 		goFinishQuest.addStep(inMill, enterExit);
 		steps.put(12, goFinishQuest);
 
@@ -252,6 +253,7 @@ public class DeathToTheDorgeshuun extends BasicQuestHelper
 		inSwamp = new ZoneRequirement(swamp);
 		inJunaRoom = new ZoneRequirement(junaRoom);
 		inMill = new ZoneRequirement(mill1, mill2);
+		inDrillRoom = new ZoneRequirement(mill2);
 
 
 		talkedToDuke = new VarbitRequirement(VarbitID.DTTD_TOUR_DUKE, 1);
@@ -406,7 +408,21 @@ public class DeathToTheDorgeshuun extends BasicQuestHelper
 		killGuards = new NpcStep(this, NpcID.HOS_TOWN_GUARD_01, new WorldPoint(2000, 5087, 0), "Kill the guards to the west.", true);
 		killSigmund = new NpcStep(this, NpcID.DTTD_SIGMUND_MELEE, new WorldPoint(2000, 5087, 0), "Defeat Sigmund. You need to use magic or melee to hurt him.", combatGear);
 		smashDrill = new ObjectStep(this, ObjectID.DTTD_DRILLING_MACHINE, new WorldPoint(1998, 5088, 0), "Destroy the drilling machine.");
-		enterExit = new ObjectStep(this, ObjectID.DTTD_TUNNEL_MILLSIDE, new WorldPoint(3245, 9661, 0), "Leave the area via the exit to the south to finish the quest.");
+		// Highlight the tunnel wherever it's found nearby: checking only its exact tile didn't find it in this instance.
+		enterExit = new ObjectStep(this, ObjectID.DTTD_TUNNEL_MILLSIDE, new WorldPoint(3245, 9661, 0), "Leave the area via the exit to the south to finish the quest.", true);
+		// The drill room and the tunnel's end of the passage are copied from different parts of the map, so from the
+		// drill room the tunnel's own location points the wrong way. Point at the passage tile just above the tunnel
+		// instead, which uses the drill room's coordinates; the tunnel itself still gets highlighted.
+		enterExitFromDrillRoom = new ObjectStep(this, ObjectID.DTTD_TUNNEL_MILLSIDE, new WorldPoint(2028, 5056, 0),
+			"Leave the area via the tunnel at the end of the passage to the south to finish the quest.", true);
+		enterExit.addSubSteps(enterExitFromDrillRoom);
+		// Distances between the two parts are measured across the map, so the normal 50-tile limit hid the highlight
+		// until you were right by the tunnel. There's only one tunnel here, so show it whenever it's loaded.
+		((ObjectStep) enterExit).setMaxRenderDistance(Integer.MAX_VALUE);
+		((ObjectStep) enterExitFromDrillRoom).setMaxRenderDistance(Integer.MAX_VALUE);
+		// Same for picking up the tunnel at all: it's measured from the step's point, which is in the drill room's coordinates.
+		((ObjectStep) enterExit).setMaxObjectDistance(Integer.MAX_VALUE);
+		((ObjectStep) enterExitFromDrillRoom).setMaxObjectDistance(Integer.MAX_VALUE);
 	}
 
 	private void setupConditionalSteps()

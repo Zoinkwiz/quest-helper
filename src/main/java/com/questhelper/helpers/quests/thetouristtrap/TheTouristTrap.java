@@ -35,6 +35,7 @@ import com.questhelper.requirements.item.ItemRequirement;
 import com.questhelper.requirements.item.ItemRequirements;
 import com.questhelper.requirements.item.KeyringRequirement;
 import com.questhelper.requirements.player.SkillRequirement;
+import com.questhelper.requirements.util.LogicType;
 import com.questhelper.requirements.util.Operation;
 import com.questhelper.requirements.var.VarbitRequirement;
 import com.questhelper.requirements.var.VarplayerRequirement;
@@ -271,7 +272,11 @@ public class TheTouristTrap extends BasicQuestHelper
 		hasSlaveClothes = new ItemRequirements(slaveTop, slaveBoot, slaveRobe);
 
 		searchedBookcase = new Conditions(true, new WidgetTextRequirement(InterfaceID.Objectbox.TEXT, "You notice several books on the subject of sailing."));
-		distractedSiad = new Conditions(true, new WidgetTextRequirement(229, 1, "The captain starts rambling on about his days as a salty sea dog. He<br>looks quite distracted..."));
+		String[] siadDistractedText = {"looks quite distracted", "salty sea dog"};
+		distractedSiad = new Conditions(true, LogicType.OR,
+			new WidgetTextRequirement(InterfaceID.Messagebox.TEXT, siadDistractedText),
+			new WidgetTextRequirement(InterfaceID.ChatLeft.TEXT, siadDistractedText),
+			new WidgetTextRequirement(InterfaceID.ChatRight.TEXT, siadDistractedText));
 
 		anaPlacedOnCartOfLift = new VarbitRequirement(VarbitID.TOURTRAP_QIP_ANA_STATE, 1);
 		// TODO: Better detection of if Ana is on the surface or in the underground barrel

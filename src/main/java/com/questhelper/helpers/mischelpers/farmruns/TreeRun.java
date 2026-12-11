@@ -496,9 +496,9 @@ public class TreeRun extends ComplexStateQuestHelper
 		kastoriCalquatStates = new PatchStates("Kastori", and(accessToVarlamore, accessToCalquatFarming, calquatEnabled));
 		greatConchStates = new PatchStates("Great Conch", and(accessToGreatConch, accessToCalquatFarming, calquatEnabled));
 
-		westHardwoodStates = new PatchStates("Fossil Island", "West");
-		middleHardwoodStates = new PatchStates("Fossil Island", "Middle");
-		eastHardwoodStates = new PatchStates("Fossil Island", "East");
+		westHardwoodStates = new PatchStates("Fossil Island", "West", and(accessToFossilIsland, hardwoodEnabled));
+		middleHardwoodStates = new PatchStates("Fossil Island", "Middle", and(accessToFossilIsland, hardwoodEnabled));
+		eastHardwoodStates = new PatchStates("Fossil Island", "East", and(accessToFossilIsland, hardwoodEnabled));
 		savannahStates = new PatchStates("Avium Savannah", and(accessToSavannah, hardwoodEnabled));
 		anglersRetreatStates = new PatchStates("Anglers' Retreat", and(accessToAnglersRetreat, hardwoodEnabled));
 

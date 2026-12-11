@@ -401,6 +401,7 @@ public class QuestHelperTest extends MockedTest
 			QuestHelperQuest.THE_IDES_OF_MILK,
 			QuestHelperQuest.CRAB_QUEST,
 			QuestHelperQuest.A_RUFF_SITUATION,
+			QuestHelperQuest.A_SHELL_OF_A_FRIEND,
 			QuestHelperQuest.DARKNESS_OF_HALLOWVALE
 		);
 

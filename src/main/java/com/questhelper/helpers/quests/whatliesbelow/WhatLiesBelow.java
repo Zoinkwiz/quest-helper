@@ -30,6 +30,7 @@ import com.questhelper.questhelpers.BasicQuestHelper;
 import com.questhelper.questinfo.QuestHelperQuest;
 import com.questhelper.requirements.Requirement;
 import com.questhelper.requirements.item.ItemRequirement;
+import com.questhelper.requirements.player.CombatLevelRequirement;
 import com.questhelper.requirements.player.SkillRequirement;
 import com.questhelper.requirements.quest.QuestRequirement;
 import com.questhelper.requirements.var.VarbitRequirement;
@@ -241,9 +242,17 @@ public class WhatLiesBelow extends BasicQuestHelper
 	{
 		ArrayList<Requirement> req = new ArrayList<>();
 		req.add(new QuestRequirement(QuestHelperQuest.RUNE_MYSTERIES, QuestState.FINISHED));
-		req.add(new SkillRequirement(Skill.MINING, 42, false));
 		req.add(new SkillRequirement(Skill.RUNECRAFT, 35));
 		return req;
+	}
+
+	@Override
+	public List<Requirement> getGeneralRecommended()
+	{
+		return Arrays.asList(
+			new CombatLevelRequirement(30),
+			new SkillRequirement(Skill.MINING, 42, false, "42 Mining for the shortcut to the Chaos Altar")
+		);
 	}
 
 

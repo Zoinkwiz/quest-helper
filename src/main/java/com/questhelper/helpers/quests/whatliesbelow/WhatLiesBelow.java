@@ -24,6 +24,7 @@
  */
 package com.questhelper.helpers.quests.whatliesbelow;
 
+import com.questhelper.bank.banktab.BankSlotIcons;
 import com.questhelper.collections.ItemCollections;
 import com.questhelper.panel.PanelDetails;
 import com.questhelper.questhelpers.BasicQuestHelper;
@@ -58,7 +59,7 @@ public class WhatLiesBelow extends BasicQuestHelper
 		wandHighlight, beaconRing, beaconRingHighlight, letterToSurok, infusedWand, suroksLetter;
 
 	//Items Recommended
-	ItemRequirement chronicle;
+	ItemRequirement chronicle, combatGear;
 
 	Requirement inChaosAltar, inBattle;
 
@@ -160,6 +161,8 @@ public class WhatLiesBelow extends BasicQuestHelper
 		suroksLetter.setTooltip("You can get another from Surok");
 
 		chronicle = new ItemRequirement("Chronicle for teleports to south of Varrock", ItemID.CHRONICLE);
+		combatGear = new ItemRequirement("Combat gear", -1, -1).isNotConsumed();
+		combatGear.setDisplayItemId(BankSlotIcons.getCombatGear());
 	}
 
 	@Override
@@ -205,7 +208,7 @@ public class WhatLiesBelow extends BasicQuestHelper
 
 		talkToZaff = new NpcStep(this, NpcID.ZAFF, new WorldPoint(3202, 3434, 0), "Talk to Zaff in the Varrock staff shop.");
 		talkToZaff.addDialogStep("Rat Burgiss sent me!");
-		talkToSurokToFight = new NpcStep(this, NpcID.SUROK_SUROK_TYPE2, new WorldPoint(3211, 3493, 0), "Prepare to fight King Roald (level 47), then go talk to Surok Magis in the Varrock Library.", beaconRing);
+		talkToSurokToFight = new NpcStep(this, NpcID.SUROK_SUROK_TYPE2, new WorldPoint(3211, 3493, 0), "Prepare to fight King Roald (level 47), then go talk to Surok Magis in the Varrock Library.", beaconRing, combatGear);
 		talkToSurokToFight.addDialogStep("Bring it on!");
 		fightRoald = new NpcStep(this, NpcID.SUROK_KING, new WorldPoint(3211, 3493, 0), "Fight King Roald. When the game tells you to summon Zaff, operate the beacon ring.", beaconRingHighlight);
 		talkToRatToFinish = new NpcStep(this, NpcID.SUROK_RAT, new WorldPoint(3266, 3333, 0), "Return to Rat Burgiss south of Varrock to finish the quest.");
@@ -225,6 +228,7 @@ public class WhatLiesBelow extends BasicQuestHelper
 	public List<ItemRequirement> getItemRecommended()
 	{
 		ArrayList<ItemRequirement> reqs = new ArrayList<>();
+		reqs.add(combatGear);
 		reqs.add(chronicle);
 		return reqs;
 	}

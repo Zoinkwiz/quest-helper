@@ -89,8 +89,8 @@ public class WhatLiesBelow extends BasicQuestHelper
 		steps.put(20, talkToRatAfterFolder);
 
 		steps.put(25, talkToSurok);
+		steps.put(30, talkToSurok);
 
-		steps.put(30, talkToSurokNoLetter);
 		steps.put(40, talkToSurokNoLetter);
 		steps.put(45, talkToSurokNoLetter);
 		steps.put(46, talkToSurokNoLetter);

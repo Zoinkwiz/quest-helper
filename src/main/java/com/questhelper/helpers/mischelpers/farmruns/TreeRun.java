@@ -1617,6 +1617,11 @@ public class TreeRun extends ComplexStateQuestHelper
 
 	private void updateTreeSapling(TreeSapling selectedTreeSapling)
 	{
+		if (selectedTreeSapling == TreeSapling.NONE)
+		{
+			return;
+		}
+
 		treeSapling.setId(selectedTreeSapling.treeSaplingID);
 		treeSapling.setName(itemManager.getItemComposition(selectedTreeSapling.getPlantableItemId()).getName());
 
@@ -1627,6 +1632,11 @@ public class TreeRun extends ComplexStateQuestHelper
 
 	private void updateFruitTreeSapling(FruitTreeSapling selectedFruitTreeSapling)
 	{
+		if (selectedFruitTreeSapling == FruitTreeSapling.NONE)
+		{
+			return;
+		}
+
 		fruitTreeSapling.setId(selectedFruitTreeSapling.fruitTreeSaplingId);
 		fruitTreeSapling.setName(itemManager.getItemComposition(selectedFruitTreeSapling.getPlantableItemId()).getName());
 
@@ -1637,6 +1647,11 @@ public class TreeRun extends ComplexStateQuestHelper
 
 	private void updateHardwoodTreeSapling(HardwoodTreeSapling selectedHardwoodTreeSapling)
 	{
+		if (selectedHardwoodTreeSapling == HardwoodTreeSapling.NONE)
+		{
+			return;
+		}
+
 		hardwoodSapling.setId(selectedHardwoodTreeSapling.hardwoodTreeSaplingId);
 		hardwoodSapling.setName(itemManager.getItemComposition(selectedHardwoodTreeSapling.getPlantableItemId()).getName());
 
@@ -1647,6 +1662,11 @@ public class TreeRun extends ComplexStateQuestHelper
 
 	private void updateCalquatTreeSapling(CalquatTreeSapling selectedCalquatTreeSapling)
 	{
+		if (selectedCalquatTreeSapling == CalquatTreeSapling.NONE)
+		{
+			return;
+		}
+
 		calquatSapling.setId(selectedCalquatTreeSapling.calquatTreeSaplingId);
 		calquatSapling.setName(itemManager.getItemComposition(selectedCalquatTreeSapling.getPlantableItemId()).getName());
 

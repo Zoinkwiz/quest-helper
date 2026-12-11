@@ -157,7 +157,7 @@ public class FishingContest extends BasicQuestHelper
 		((ObjectStep)goToRedVine).addAlternateObjects(ObjectID.RED_WORM_CORNER, ObjectID.RED_WORM_DIAG1, ObjectID.RED_WORM_DIAG3, ObjectID.RED_WORM_END_DIAG);
 		((ObjectStep)goToRedVine).addAlternateObjects(ObjectID.RED_WORM_VINE, ObjectID.RED_WORM_DIAGFILLER, ObjectID.RED_WORM_END);
 
-		goToHemenster = new ObjectStep(this, ObjectID.FISHINGGATECLOSEDR, new WorldPoint(2642, 3441, 0), "Enter Hemenster with your fishing pass.");
+		goToHemenster = new ObjectStep(this, ObjectID.FISHINGGATECLOSEDR, new WorldPoint(2642, 3441, 0), "Enter Hemenster with your fishing pass.", fishingPass);
 		((ObjectStep)goToHemenster).addAlternateObjects(ObjectID.FISHINGGATECLOSEDL);
 		grandpaJack = new NpcStep(this, NpcID.GRANDPA_JACK, new WorldPoint(2649, 3451, 0), "Talk to Grandpa Jack to get a fishing rod.");
 		grandpaJack.addDialogStep("Can I buy one of your fishing rods?");
@@ -192,7 +192,7 @@ public class FishingContest extends BasicQuestHelper
 		speaktoVestri = new NpcStep(this, NpcID.TUNNEL_DWARF1, new WorldPoint(2821, 3486, 0),
 			"Bring Vestri just north of Catherby the trophy.", trophy);
 
-		goToHemensterStep = new ConditionalStep(this, goToHemenster, "Enter Hemenster with your fishing pass.");
+		goToHemensterStep = new ConditionalStep(this, goToHemenster, "Enter Hemenster with your fishing pass.", fishingPass);
 		goToHemensterStep.addDialogStep("Ranging Guild");
 
 		getWorms = new ConditionalStep(this, goToRedVine, "Gather 1 Red Vine Worm in McGrubor's Woods.");
@@ -271,7 +271,7 @@ public class FishingContest extends BasicQuestHelper
 		List<PanelDetails> panels = new ArrayList<>();
 		List<QuestStep> steps = Arrays.asList(talkToVestriStep, goToHemensterStep, speakToBonzo, putGarlicInPipe, fishForFish,
 			speakToBonzoWithFish, speaktoVestri);
-		PanelDetails fisingContest = new PanelDetails("Fishing Contest", steps, fishingRod, garlic, coins, redVineWorm, spade);
+		PanelDetails fisingContest = new PanelDetails("Fishing Contest", steps, fishingPass, fishingRod, garlic, coins, redVineWorm, spade);
 		panels.add(fisingContest);
 		return panels;
 	}

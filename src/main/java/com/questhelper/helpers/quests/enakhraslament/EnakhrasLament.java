@@ -461,7 +461,7 @@ public class EnakhrasLament extends BasicQuestHelper
 			"pedestal.", camelHead);
 		useStoneHeadOnPedestal.addIcon(ItemID.ENAKH_STONE_HEAD_AKTHANAKOS);
 
-		useBread = new NpcStep(this, NpcID.ENAKH_PENTYN, new WorldPoint(3091, 9324, 1), "Right-click use bread or cake on Pentyn.", breadOrCake.highlighted());
+		useBread = new NpcStep(this, NpcID.ENAKH_PENTYN, new WorldPoint(3091, 9324, 1), "Right-click use bread or cake, then right-click to select Pentyn.", breadOrCake.highlighted());
 		castFireSpell = new NpcStep(this, NpcID.ENAKH_DUMMY_FOUNTAIN, new WorldPoint(3092, 9308, 1), "Cast Fire Bolt or stronger on the frozen fountain.",
 			fireSpellRunes, onNormals);
 		castAirSpell = new NpcStep(this, NpcID.ENAKH_DUMMY_FURNACE, new WorldPoint(3116, 9323, 1), "Cast Wind Bolt or stronger on the furnace.", airSpellRunes,

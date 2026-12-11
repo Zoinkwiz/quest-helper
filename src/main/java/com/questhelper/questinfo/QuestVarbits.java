@@ -137,6 +137,7 @@ public enum QuestVarbits
 	QUEST_FALLEN_FROM_GRACE(VarbitID.FFG),
 	QUEST_CRAB_QUEST(VarbitID.CRAB_MAIN),
 	QUEST_THE_WRITINGS_ON_THE_WALL(VarbitID.WOTW),
+	QUEST_RAG_AND_BONE_MAN_III(VarbitID.RAG_QUEST_3),
 	/**
 	 * mini-quest varbits, these don't hold the completion value.
 	 */

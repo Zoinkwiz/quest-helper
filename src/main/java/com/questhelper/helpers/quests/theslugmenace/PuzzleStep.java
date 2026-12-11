@@ -9,6 +9,7 @@ import net.runelite.api.gameval.VarbitID;
 import net.runelite.api.gameval.VarPlayerID;
 import net.runelite.api.widgets.Widget;
 import net.runelite.client.eventbus.Subscribe;
+import net.runelite.client.ui.FontManager;
 
 import java.awt.*;
 import java.util.Arrays;
@@ -171,33 +172,43 @@ public class PuzzleStep extends QuestStep
 			return;
 		}
 
+		// Values are the number of clicks still needed on that button
 		if (!piecesCurrentState[currentPiece].get(FLIP).equals(1))
 		{
 			highlightButtonsTmp.put(FLIP_BUTTON, 1);
 		}
 		else if (!piecesCurrentState[currentPiece].get(ROTATE).equals(1))
 		{
-			highlightButtonsTmp.put(ROTATE_BUTTON, 1);
+			// Rotation cycles 1 -> 2 -> 3 -> 4 -> 1
+			highlightButtonsTmp.put(ROTATE_BUTTON, Math.floorMod(1 - piecesCurrentState[currentPiece].get(ROTATE), 4));
 		}
 		else if (piecesCurrentState[currentPiece].get(HORIZONTAL) < goalH - 2)
 		{
-			highlightButtonsTmp.put(RIGHT_BUTTON, 1);
+			highlightButtonsTmp.put(RIGHT_BUTTON, clicksToGoal(goalH - piecesCurrentState[currentPiece].get(HORIZONTAL)));
 		}
 		else if (piecesCurrentState[currentPiece].get(HORIZONTAL) > goalH + 2)
 		{
-			highlightButtonsTmp.put(LEFT_BUTTON, 1);
+			highlightButtonsTmp.put(LEFT_BUTTON, clicksToGoal(goalH - piecesCurrentState[currentPiece].get(HORIZONTAL)));
 		}
 		else if (piecesCurrentState[currentPiece].get(VERTICAL) > goalV + 2)
 		{
-			highlightButtonsTmp.put(UP_BUTTON, 1);
+			highlightButtonsTmp.put(UP_BUTTON, clicksToGoal(goalV - piecesCurrentState[currentPiece].get(VERTICAL)));
 		}
 		else if (piecesCurrentState[currentPiece].get(VERTICAL) < goalV - 2)
 		{
-			highlightButtonsTmp.put(DOWN_BUTTON, 1);
+			highlightButtonsTmp.put(DOWN_BUTTON, clicksToGoal(goalV - piecesCurrentState[currentPiece].get(VERTICAL)));
 		}
 
 		highlightButtonSelection = new HashMap<>();
 		highlightButtons = highlightButtonsTmp;
+	}
+
+	/**
+	 * Each move click shifts a piece by 5, and a piece counts as placed within 2 of the goal.
+	 */
+	private static int clicksToGoal(int distance)
+	{
+		return (int) Math.ceil((Math.abs(distance) - 2) / 5.0);
 	}
 
 	@Override
@@ -220,6 +231,13 @@ public class PuzzleStep extends QuestStep
 				graphics.fill(widget.getBounds());
 				graphics.setColor(questHelper.getConfig().targetOverlayColor());
 				graphics.draw(widget.getBounds());
+
+				String clicks = Integer.toString(entry.getValue());
+				Rectangle bounds = widget.getBounds();
+				graphics.setFont(FontManager.getRunescapeBoldFont());
+				FontMetrics metrics = graphics.getFontMetrics();
+				graphics.drawString(clicks, bounds.x + (bounds.width - metrics.stringWidth(clicks)) / 2,
+					bounds.y + (bounds.height + metrics.getAscent() - metrics.getDescent()) / 2);
 			}
 		}
 

@@ -682,7 +682,10 @@ public class DetailedQuestStep extends QuestStep
 		}
 
 		processRequirements(Stream.concat(requirements.stream(), additionalRequirements.stream()), panelComponent, "Requirements:");
-		processRequirements(recommended.stream(), panelComponent, "Recommended:");
+		if (!questHelper.getConfig().hideRecommendedItems())
+		{
+			processRequirements(recommended.stream(), panelComponent, "Recommended:");
+		}
 		processRequirements(teleport.stream(), panelComponent, "Teleports:");
 	}
 
@@ -990,10 +993,6 @@ public class DetailedQuestStep extends QuestStep
 		{
 			return;
 		}
-		if (isLineDrawn())
-		{
-			return;
-		}
 
 		var localPlayer = client.getLocalPlayer();
 		if (localPlayer == null)
@@ -1008,9 +1007,10 @@ public class DetailedQuestStep extends QuestStep
 		}
 		if (getQuestHelper().getConfig().useShortestPath())
 		{
+			WorldPoint target = isLineDrawn() ? linePoints.get(0) : definedPoint.getWorldPoint();
 			Map<String, Object> data = new HashMap<>();
 			data.put("start", playerWp);
-			data.put("target", definedPoint.getWorldPoint());
+			data.put("target", target);
 			eventBus.post(new PluginMessage("shortestpath", "path", data));
 		}
 	}
@@ -1018,7 +1018,7 @@ public class DetailedQuestStep extends QuestStep
 	@Override
 	public void removeShortestPath()
 	{
-		if (getQuestHelper().getConfig().useShortestPath() && definedPoint != null && !isLineDrawn())
+		if (getQuestHelper().getConfig().useShortestPath() && definedPoint != null)
 		{
 			eventBus.post(new PluginMessage("shortestpath", "clear"));
 		}
@@ -1027,7 +1027,7 @@ public class DetailedQuestStep extends QuestStep
 	@Override
 	public void disableShortestPath()
 	{
-		if (definedPoint.getWorldPoint() != null && !isLineDrawn())
+		if (definedPoint.getWorldPoint() != null)
 		{
 			eventBus.post(new PluginMessage("shortestpath", "clear"));
 		}

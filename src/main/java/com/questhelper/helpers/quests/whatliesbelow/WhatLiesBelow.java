@@ -24,12 +24,14 @@
  */
 package com.questhelper.helpers.quests.whatliesbelow;
 
+import com.questhelper.bank.banktab.BankSlotIcons;
 import com.questhelper.collections.ItemCollections;
 import com.questhelper.panel.PanelDetails;
 import com.questhelper.questhelpers.BasicQuestHelper;
 import com.questhelper.questinfo.QuestHelperQuest;
 import com.questhelper.requirements.Requirement;
 import com.questhelper.requirements.item.ItemRequirement;
+import com.questhelper.requirements.player.CombatLevelRequirement;
 import com.questhelper.requirements.player.SkillRequirement;
 import com.questhelper.requirements.quest.QuestRequirement;
 import com.questhelper.requirements.var.VarbitRequirement;
@@ -54,10 +56,10 @@ public class WhatLiesBelow extends BasicQuestHelper
 {
 	//Items Required
 	ItemRequirement intel5, bowl, chaosRunes15, emptyFolder, usedFolder, fullFolder, chaosTalismanOrAbyss, folder, wand,
-		wandHighlight, beaconRing, letterToSurok, infusedWand, suroksLetter;
+		wandHighlight, beaconRing, beaconRingHighlight, letterToSurok, infusedWand, suroksLetter;
 
 	//Items Recommended
-	ItemRequirement chronicle;
+	ItemRequirement chronicle, combatGear;
 
 	Requirement inChaosAltar, inBattle;
 
@@ -89,8 +91,8 @@ public class WhatLiesBelow extends BasicQuestHelper
 		steps.put(20, talkToRatAfterFolder);
 
 		steps.put(25, talkToSurok);
+		steps.put(30, talkToSurok);
 
-		steps.put(30, talkToSurokNoLetter);
 		steps.put(40, talkToSurokNoLetter);
 		steps.put(45, talkToSurokNoLetter);
 		steps.put(46, talkToSurokNoLetter);
@@ -146,10 +148,11 @@ public class WhatLiesBelow extends BasicQuestHelper
 		infusedWand = new ItemRequirement("Infused wand", ItemID.SUROK_GLOWINGWAND);
 		infusedWand.setTooltip("You can make another by getting a wand from Surok, and using it on the chaos altar with 15 chaos runes");
 		chaosTalismanOrAbyss = new ItemRequirement("Access to the Chaos Altar", ItemCollections.CHAOS_ALTAR).isNotConsumed();
-		chaosTalismanOrAbyss.setTooltip("Chaos Talisman/Tiara, Catalytic Talisman/Tiara, RC-skill cape or via Abyss. If using the Dagon'hai shortcut, Catalytic Talisman/Tiara won't work");
+		chaosTalismanOrAbyss.setTooltip("Chaos Talisman/Tiara, Catalytic Talisman/Tiara, RC-skill cape, via Abyss or through Guardians of the Rift. If using the Dagon'hai shortcut, Catalytic Talisman/Tiara won't work");
 
 		beaconRing = new ItemRequirement("Beacon ring", ItemID.SUROK_RING);
 		beaconRing.setTooltip("You can get another from Zaff");
+		beaconRingHighlight = beaconRing.highlighted();
 
 		letterToSurok = new ItemRequirement("Letter to Surok", ItemID.SUROK_LETTER1);
 		letterToSurok.setTooltip("You can get another from Rat");
@@ -158,6 +161,8 @@ public class WhatLiesBelow extends BasicQuestHelper
 		suroksLetter.setTooltip("You can get another from Surok");
 
 		chronicle = new ItemRequirement("Chronicle for teleports to south of Varrock", ItemID.CHRONICLE);
+		combatGear = new ItemRequirement("Combat gear", -1, -1).isNotConsumed();
+		combatGear.setDisplayItemId(BankSlotIcons.getCombatGear());
 	}
 
 	@Override
@@ -177,7 +182,7 @@ public class WhatLiesBelow extends BasicQuestHelper
 		talkToRat = new NpcStep(this, NpcID.SUROK_RAT, new WorldPoint(3266, 3333, 0), "Talk to Rat Burgiss south of Varrock.");
 		talkToRat.addDialogSteps("Yes.", "Shall I get them back for you?", "Of course! Tell me what you need me to do.");
 		killOutlaws = new NpcStep(this, NpcID.SUROK_OUTLAW1, new WorldPoint(3118, 3472, 0),
-			"Go to the Bandits west of the Grand Exchange and kill 5 for intel. Put the intel into the folder Rat gave you.", true, folder, intel5);
+			"Kill 5 outlaws in the camp west of the Grand Exchange. Put each Rat's paper they drop into the folder.", true, folder, intel5);
 		killOutlaws.addAlternateNpcs(NpcID.SUROK_OUTLAW2, NpcID.SUROK_OUTLAW3, NpcID.SUROK_OUTLAW4, NpcID.SUROK_OUTLAW5, NpcID.SUROK_OUTLAW6, NpcID.SUROK_OUTLAW7, NpcID.SUROK_OUTLAW8, NpcID.SUROK_OUTLAW9, NpcID.SUROK_OUTLAW10);
 		bringFolderToRat = new NpcStep(this, NpcID.SUROK_RAT, new WorldPoint(3266, 3333, 0), "Return to Rat Burgiss south of Varrock.", fullFolder);
 		talkToRatAfterFolder = new NpcStep(this, NpcID.SUROK_RAT, new WorldPoint(3266, 3333, 0), "Return to Rat Burgiss south of Varrock.");
@@ -191,7 +196,7 @@ public class WhatLiesBelow extends BasicQuestHelper
 		talkToSurok.addSubSteps(talkToSurokNoLetter);
 
 		enterChaosAltar = new DetailedQuestStep(this,
-			"Travel to the chaos altar with the wand and 15 chaos runes. You can either enter with a chaos talisman, or use the abyss.", wand, chaosRunes15, chaosTalismanOrAbyss);
+			"Travel to the chaos altar with the wand and 15 chaos runes. You can enter with a chaos talisman, use the abyss, or go through Guardians of the Rift.", wand, chaosRunes15, chaosTalismanOrAbyss);
 		useWandOnAltar = new ObjectStep(this, ObjectID.CHAOS_ALTAR, new WorldPoint(2271, 4842, 0), "Use the wand on the chaos altar.", wandHighlight, chaosRunes15);
 		useWandOnAltar.addIcon(ItemID.SUROK_METALWAND);
 		bringWandToSurok = new NpcStep(this, NpcID.SUROK_SUROK, new WorldPoint(3211, 3493, 0), "Return to Surok Magis in the Varrock Library with the wand and a bowl.", infusedWand, bowl);
@@ -203,9 +208,9 @@ public class WhatLiesBelow extends BasicQuestHelper
 
 		talkToZaff = new NpcStep(this, NpcID.ZAFF, new WorldPoint(3202, 3434, 0), "Talk to Zaff in the Varrock staff shop.");
 		talkToZaff.addDialogStep("Rat Burgiss sent me!");
-		talkToSurokToFight = new NpcStep(this, NpcID.SUROK_SUROK_TYPE2, new WorldPoint(3211, 3493, 0), "Prepare to fight King Roald (level 47), then go talk to Surok Magis in the Varrock Library.", beaconRing);
+		talkToSurokToFight = new NpcStep(this, NpcID.SUROK_SUROK_TYPE2, new WorldPoint(3211, 3493, 0), "Prepare to fight King Roald (level 47), then go talk to Surok Magis in the Varrock Library.", beaconRing, combatGear);
 		talkToSurokToFight.addDialogStep("Bring it on!");
-		fightRoald = new NpcStep(this, NpcID.SUROK_KING, new WorldPoint(3211, 3493, 0), "Fight King Roald. When he's at 1hp, right-click operate the beacon ring.", beaconRing);
+		fightRoald = new NpcStep(this, NpcID.SUROK_KING, new WorldPoint(3211, 3493, 0), "Fight King Roald. When the game tells you to summon Zaff, operate the beacon ring.", beaconRingHighlight);
 		talkToRatToFinish = new NpcStep(this, NpcID.SUROK_RAT, new WorldPoint(3266, 3333, 0), "Return to Rat Burgiss south of Varrock to finish the quest.");
 	}
 
@@ -223,6 +228,7 @@ public class WhatLiesBelow extends BasicQuestHelper
 	public List<ItemRequirement> getItemRecommended()
 	{
 		ArrayList<ItemRequirement> reqs = new ArrayList<>();
+		reqs.add(combatGear);
 		reqs.add(chronicle);
 		return reqs;
 	}
@@ -241,9 +247,17 @@ public class WhatLiesBelow extends BasicQuestHelper
 	{
 		ArrayList<Requirement> req = new ArrayList<>();
 		req.add(new QuestRequirement(QuestHelperQuest.RUNE_MYSTERIES, QuestState.FINISHED));
-		req.add(new SkillRequirement(Skill.MINING, 42, false));
 		req.add(new SkillRequirement(Skill.RUNECRAFT, 35));
 		return req;
+	}
+
+	@Override
+	public List<Requirement> getGeneralRecommended()
+	{
+		return Arrays.asList(
+			new CombatLevelRequirement(30),
+			new SkillRequirement(Skill.MINING, 42, false, "42 Mining for the shortcut to the Chaos Altar")
+		);
 	}
 
 

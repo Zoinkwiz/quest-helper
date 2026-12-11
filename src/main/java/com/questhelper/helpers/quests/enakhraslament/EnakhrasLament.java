@@ -119,6 +119,7 @@ public class EnakhrasLament extends BasicQuestHelper
 	VarbitRequirement rPlaced;
 	VarbitRequirement zPlaced;
 	VarbitRequirement goneUpstairs;
+	VarbitRequirement noSigilDoorOpened;
 	VarbitRequirement hasGottenRightArm;
 	VarbitRequirement hasGottenRightLeg;
 	ZoneRequirement inCentreRoom;
@@ -135,6 +136,8 @@ public class EnakhrasLament extends BasicQuestHelper
 	VarbitRequirement litCoal;
 	ZoneRequirement inNorthPuzzleRoom;
 	ZoneRequirement inTopRoom;
+	ZoneRequirement inTopRoomNorthOfBones;
+	ZoneRequirement inTempleCutscene;
 	ZoneRequirement inLastRoom;
 	VarbitRequirement wallNeedsChisel;
 	VarbitRequirement finishedWall;
@@ -149,7 +152,7 @@ public class EnakhrasLament extends BasicQuestHelper
 	DetailedQuestStep useChiselOn20Sandstone;
 	ObjectStep placeBody;
 	NpcStep talkToLazimToChooseHead;
-	NpcStep getGranite;
+	ObjectStep getGranite;
 	DetailedQuestStep craftHead;
 	NpcStep talkToLazimAboutBody;
 	DetailedQuestStep chiselStatue;
@@ -174,6 +177,7 @@ public class EnakhrasLament extends BasicQuestHelper
 	ObjectStep useStoneHeadOnPedestal;
 	ObjectStep useSoftClayOnPedestal;
 	DetailedQuestStep useChiselOnGranite;
+	ObjectStep openCentreDoor;
 	ObjectStep goUpToPuzzles;
 	NpcStep useBread;
 	NpcStep castAirSpell;
@@ -187,8 +191,11 @@ public class EnakhrasLament extends BasicQuestHelper
 	ObjectStep passBarrier;
 	ObjectStep goUpFromPuzzleRoom;
 	NpcStep castCrumbleUndead;
+	NpcStep climbOverBones;
+	DetailedQuestStep watchCutscene;
 	ObjectStep goDownToFinalRoom;
 	NpcStep protectThenTalk;
+	ObjectStep takeSandstoneFromRubble;
 	ObjectStep repairWall;
 	ObjectStep useChiselOnWall;
 	NpcStep talkToAkthankos;
@@ -196,10 +203,12 @@ public class EnakhrasLament extends BasicQuestHelper
 	// Zones
 	Zone templeEntranceRoom;
 	Zone templeGroundFloor;
+	Zone templeCutscene;
 	Zone centreRoom;
 	Zone puzzleFloor;
 	Zone northPuzzleRoom;
 	Zone topRoom;
+	Zone topRoomNorthOfBones;
 	Zone lastRoom;
 
 	@Override
@@ -207,10 +216,14 @@ public class EnakhrasLament extends BasicQuestHelper
 	{
 		templeEntranceRoom = new Zone(new WorldPoint(3124, 9328, 1), new WorldPoint(3128, 9330, 1));
 		templeGroundFloor = new Zone(new WorldPoint(3074, 9282, 0), new WorldPoint(3133, 9341, 0));
+		// The cutscenes in the temple (limb doors, camel head on the pedestal) play on this plane
+		templeCutscene = new Zone(new WorldPoint(3074, 9282, 3), new WorldPoint(3133, 9341, 3));
 		centreRoom = new Zone(new WorldPoint(3098, 9306, 0), new WorldPoint(3110, 9318, 0));
 		puzzleFloor = new Zone(new WorldPoint(3086, 9305, 1), new WorldPoint(3121, 9326, 1));
-		northPuzzleRoom = new Zone(new WorldPoint(2095, 9319, 1), new WorldPoint(3112, 9335, 1));
+		northPuzzleRoom = new Zone(new WorldPoint(3095, 9319, 1), new WorldPoint(3112, 9335, 1));
 		topRoom = new Zone(new WorldPoint(3097, 9299, 2), new WorldPoint(3113, 9334, 2));
+		// After Crumble Undead, a pile of bones at 3104,9307 blocks the way to the stone ladder
+		topRoomNorthOfBones = new Zone(new WorldPoint(3097, 9308, 2), new WorldPoint(3113, 9334, 2));
 		lastRoom = new Zone(new WorldPoint(3096, 9291, 1), new WorldPoint(3112, 9302, 1));
 	}
 
@@ -224,9 +237,9 @@ public class EnakhrasLament extends BasicQuestHelper
 		sandstone52 = new ItemRequirement("52 kg of sandstone", -1, -1);
 		sandstone52.setDisplayItemId(ItemID.ENAKH_SANDSTONE_MEDIUM);
 
-		sandstone32 = new ItemRequirement("Sandstone 32kg", ItemID.ENAKH_SANDSTONE_HUGE_BASE_LEGS);
+		sandstone32 = new ItemRequirement("Sandstone (32kg)", ItemID.ENAKH_SANDSTONE_HUGE_BASE_LEGS);
 		sandstone32.setHighlightInInventory(true);
-		sandstone20 = new ItemRequirement("Sandstone 20kg", ItemID.ENAKH_SANDSTONE_HUGE_BODY);
+		sandstone20 = new ItemRequirement("Sandstone (20kg)", ItemID.ENAKH_SANDSTONE_HUGE_BODY);
 		sandstone20.setHighlightInInventory(true);
 
 		base = new ItemRequirement("Sandstone base", ItemID.ENAKH_SANDSTONE_CRAFTED_BASE_LEGS);
@@ -273,7 +286,7 @@ public class EnakhrasLament extends BasicQuestHelper
 		airSpellRunes.setDisplayItemId(ItemID.AIRRUNE);
 		fireSpellRunes = new ItemRequirement("Runes to cast Fire Bolt or stronger", -1, -1);
 		fireSpellRunes.setDisplayItemId(ItemID.FIRERUNE);
-		crumbleUndeadRunes = new ItemRequirement("Runes for crumble undead spell", -1, -1);
+		crumbleUndeadRunes = new ItemRequirement("Runes for Crumble Undead", -1, -1);
 		crumbleUndeadRunes.setDisplayItemId(ItemID.SKULL);
 
 		log = new ItemRequirement("Logs", ItemID.LOGS);
@@ -293,7 +306,7 @@ public class EnakhrasLament extends BasicQuestHelper
 		airStaff = new ItemRequirement("Air staff", ItemCollections.AIR_STAFF, 1, true);
 		airRuneOrStaff = new ItemRequirements(LogicType.OR, "2 air runes", air2, airStaff);
 		earth2 = new ItemRequirement("Earth rune", ItemCollections.EARTH_RUNE, 2);
-		earthStaff = new ItemRequirement("Air staff", ItemCollections.EARTH_STAFF, 1, true);
+		earthStaff = new ItemRequirement("Earth staff", ItemCollections.EARTH_STAFF, 1, true);
 		earthRuneOrStaff = new ItemRequirements(LogicType.OR, "2 earth runes", earth2, earthStaff);
 		chaos = new ItemRequirement("Chaos rune", ItemID.CHAOSRUNE);
 
@@ -315,10 +328,12 @@ public class EnakhrasLament extends BasicQuestHelper
 
 		inTempleEntranceRoom = new ZoneRequirement(templeEntranceRoom);
 		inTempleGroundFloor = new ZoneRequirement(templeGroundFloor);
+		inTempleCutscene = new ZoneRequirement(templeCutscene);
 		inCentreRoom = new ZoneRequirement(centreRoom);
 		inPuzzleFloor = new ZoneRequirement(puzzleFloor);
 		inNorthPuzzleRoom = new ZoneRequirement(northPuzzleRoom);
 		inTopRoom = new ZoneRequirement(topRoom);
+		inTopRoomNorthOfBones = new ZoneRequirement(topRoomNorthOfBones);
 		inLastRoom = new ZoneRequirement(lastRoom);
 
 		startedTemple = new VarbitRequirement(VarbitID.ENAKH_LAZIM_REALLYAMAGE, 1);
@@ -336,6 +351,7 @@ public class EnakhrasLament extends BasicQuestHelper
 		kPlaced = new VarbitRequirement(VarbitID.ENAKH_K_DOOR, 1);
 
 		goneUpstairs = new VarbitRequirement(VarbitID.ENAKH_SEEN_PEDESTAL, 1);
+		noSigilDoorOpened = new VarbitRequirement(VarbitID.ENAKH_ALL_SIGILLOCKS, 0);
 
 		fedBread = new VarbitRequirement(VarbitID.ENAKH_BLOOD_ROOM, 1);
 		meltedFountain = new VarbitRequirement(VarbitID.ENAKH_ICE_ROOM, 1);
@@ -370,7 +386,7 @@ public class EnakhrasLament extends BasicQuestHelper
 		bringLazim32Sandstone.addDialogStep("Here's a medium 5 kg block.");
 		bringLazim32Sandstone.addDialogStep("Here's a small 2 kg block.");
 		bringLazim32Sandstone.addDialogStep("Here's a tiny 1 kg block.");
-		useChiselOn32Sandstone = new DetailedQuestStep(this, "Use a chisel on the sandstone 32kg.", chiselHighlighted, sandstone32);
+		useChiselOn32Sandstone = new DetailedQuestStep(this, "Use a chisel on the sandstone (32kg).", chiselHighlighted, sandstone32);
 		placeBase = new ObjectStep(this, ObjectID.ENAKH_STATUE_EAST_MULTILOC, new WorldPoint(3190, 2926, 0), "Place the base on the flat ground nearby.", base);
 		talkToLazimAboutBody = new NpcStep(this, NpcID.ENAKH_LAZIM, new WorldPoint(3190, 2925, 0), "Talk to Lazim again.");
 		talkToLazimAboutBody.addDialogStep("I'll do it right away!");
@@ -384,30 +400,32 @@ public class EnakhrasLament extends BasicQuestHelper
 		bringLazim20Sandstone.addDialogStep("Here's a small 2 kg block.");
 		bringLazim20Sandstone.addDialogStep("Here's a tiny 1 kg block.");
 
-		useChiselOn20Sandstone = new DetailedQuestStep(this, "Use a chisel on the sandstone 20kg.", chiselHighlighted, sandstone20);
+		useChiselOn20Sandstone = new DetailedQuestStep(this, "Use a chisel on the sandstone (20kg).", chiselHighlighted, sandstone20);
 		placeBody = new ObjectStep(this, ObjectID.ENAKH_STATUE_EAST_MULTILOC, new WorldPoint(3190, 2926, 0), "Place the body on the sandstone base.", body);
 		talkToLazimToChooseHead = new NpcStep(this, NpcID.ENAKH_LAZIM, new WorldPoint(3190, 2925, 0), "Talk to Lazim and choose the head you'd like the " +
-			"statue to have.");
-		getGranite = new NpcStep(this, NpcID.ENAKH_LAZIM, new WorldPoint(3190, 2925, 0), "Get 2 x granite (5kg). You can mine some nearby.", granite2);
+			"statue to have. Remember your choice, you will need to carve the same head.");
+		getGranite = new ObjectStep(this, ObjectID.ENAKH_GRANITE_ROCKS, new WorldPoint(3167, 2911, 0), "Mine granite in the quarry nearby until you " +
+			"have 2 x granite (5kg).", true, pickaxe, granite2);
 
 		// TODO: Change head highlight text based on choice
-		craftHead = new DetailedQuestStep(this, "Use a chisel on a piece of granite 5kg, and choose the head you decided on to craft.", chiselHighlighted,
+		craftHead = new DetailedQuestStep(this, "Use a chisel on a piece of granite (5kg), and choose the head you decided on to craft.", chiselHighlighted,
 			granite);
 
 		chiselStatue = new ObjectStep(this, ObjectID.ENAKH_STATUE_EAST_MULTILOC, new WorldPoint(3190, 2926, 0), "Use a chisel on the headless statue.",
 			chiselHighlighted);
 		chiselStatue.addIcon(ItemID.CHISEL);
 
-		giveLazimHead = new NpcStep(this, NpcID.ENAKH_LAZIM, new WorldPoint(3190, 2925, 0), "Give Lazim the head.", head);
+		giveLazimHead = new NpcStep(this, NpcID.ENAKH_LAZIM, new WorldPoint(3190, 2925, 0), "Give Lazim the head. Keep the other granite (5kg), " +
+			"you will need it later in the temple.", head, granite);
 
-		enterTemple = new ObjectStep(this, ObjectID.ENAKH_SECRET_BOULDER_MULTILOC_E, new WorldPoint(3194, 2925, 0), "Enter the temple south of the Bandit's " +
+		enterTemple = new ObjectStep(this, ObjectID.ENAKH_SECRET_BOULDER_MULTILOC_E, new WorldPoint(3194, 2925, 0), "Enter the temple south of the Bandit " +
 			"Camp.");
-		enterTempleDownLadder = new ObjectStep(this, ObjectID.ENAKH_TEMPLE_LADDERDOWN, new WorldPoint(3127, 9329, 1), "Enter the temple south of the Bandit's" +
+		enterTempleDownLadder = new ObjectStep(this, ObjectID.ENAKH_TEMPLE_LADDERDOWN, new WorldPoint(3127, 9329, 1), "Enter the temple south of the Bandit" +
 			" Camp.");
 		talkToLazimInTemple = new NpcStep(this, NpcID.ENAKH_LAZIM, new WorldPoint(3127, 9324, 0), "Talk to Lazim in the temple.");
 
 		cutOffLimb = new ObjectStep(this, ObjectID.ENAKH_FALLEN_STATUE_EAST_MULTILOC, new WorldPoint(3130, 9326, 0), "Use a chisel on the fallen statue to " +
-			"get all its limbs.", chiselHighlighted);
+			"get all its limbs. Keep your granite (5kg) and soft clay, you will need them on the next floor.", chiselHighlighted);
 		cutOffLimb.addDialogSteps("Remove the statue's left arm", "Remove the statue's right arm", "Remove the statue's left leg", "Remove the statue's right" +
 			" leg");
 		cutOffLimb.addIcon(ItemID.CHISEL);
@@ -419,34 +437,34 @@ public class EnakhrasLament extends BasicQuestHelper
 		talkToLazimForHead = new NpcStep(this, NpcID.ENAKH_LAZIM, new WorldPoint(3127, 9324, 0), "Talk to Lazim in the temple for the stone head.");
 		talkToLazimForHead.addDialogStep("Do you know where the statue's head is?");
 
-		enterDoor1 = new ObjectStep(this, ObjectID.ENAKH_DOOR_RIGHT_ARM, new WorldPoint(3126, 9337, 0), "Enter the right arm door.", rightArm.highlighted());
-		enterDoor1.addIcon(ItemID.ENAKH_ARM_RIGHT);
-		enterDoor2 = new ObjectStep(this, ObjectID.ENAKH_DOOR_LEFT_LEG, new WorldPoint(3079, 9334, 0), "Enter the left leg door.", leftLeg.highlighted());
-		enterDoor2.addIcon(ItemID.ENAKH_LEG_LEFT);
-		enterDoor3 = new ObjectStep(this, ObjectID.ENAKH_DOOR_LEFT_ARM, new WorldPoint(3082, 9287, 0), "Enter the left arm door.", leftArm.highlighted());
-		enterDoor3.addIcon(ItemID.ENAKH_ARM_LEFT);
-		enterDoor4 = new ObjectStep(this, ObjectID.ENAKH_DOOR_RIGHT_LEG, new WorldPoint(3129, 9290, 0), "Enter the right leg door.", rightLeg.highlighted());
-		enterDoor4.addIcon(ItemID.ENAKH_LEG_RIGHT);
+		enterDoor1 = new ObjectStep(this, ObjectID.ENAKH_DOOR_RIGHT_ARM, new WorldPoint(3126, 9337, 0), "Open the right arm door.", rightArm);
+		enterDoor2 = new ObjectStep(this, ObjectID.ENAKH_DOOR_LEFT_LEG, new WorldPoint(3079, 9334, 0), "Open the left leg door.", leftLeg);
+		enterDoor3 = new ObjectStep(this, ObjectID.ENAKH_DOOR_LEFT_ARM, new WorldPoint(3082, 9287, 0), "Open the left arm door.", leftArm);
+		enterDoor4 = new ObjectStep(this, ObjectID.ENAKH_DOOR_RIGHT_LEG, new WorldPoint(3129, 9290, 0), "Open the right leg door.", rightLeg);
+
+		openCentreDoor = new ObjectStep(this, ObjectID.ENAKH_DOOR_Z_SIGIL, new WorldPoint(3104, 9312, 0), "Open any door to the central room.", true)
+			.addAlternateObjects(ObjectID.ENAKH_DOOR_M_SIGIL, ObjectID.ENAKH_DOOR_R_SIGIL, ObjectID.ENAKH_DOOR_K_SIGIL);
+		openCentreDoor.setMaxObjectDistance(10);
 
 		enterKDoor = new ObjectStep(this, ObjectID.ENAKH_DOOR_K_SIGIL, new WorldPoint(3111, 9312, 0), "Enter the door with a K.", kSigil);
 		enterRDoor = new ObjectStep(this, ObjectID.ENAKH_DOOR_R_SIGIL, new WorldPoint(3104, 9319, 0), "Enter the door with an R.", rSigil);
 		enterMDoor = new ObjectStep(this, ObjectID.ENAKH_DOOR_M_SIGIL, new WorldPoint(3097, 9312, 0), "Enter the door with an M.", mSigil);
 		enterZDoor = new ObjectStep(this, ObjectID.ENAKH_DOOR_Z_SIGIL, new WorldPoint(3104, 9305, 0), "Enter the door with a Z.", zSigil);
 
-		goUpToPuzzles = new ObjectStep(this, ObjectID.ENAKH_TEMPLE_LADDERUP, new WorldPoint(3104, 9309, 0), "Open the central room's doors using the metal " +
-			"letters. Go up the ladder in the central room.");
+		goUpToPuzzles = new ObjectStep(this, ObjectID.ENAKH_TEMPLE_LADDERUP, new WorldPoint(3104, 9309, 0), "Go up the ladder in the central room.");
 
 		useSoftClayOnPedestal = new ObjectStep(this, ObjectID.ENAKH_PEDESTAL_MULTILOC, new WorldPoint(3104, 9312, 1),
 			"Use soft clay on the pedestal.", softClay.highlighted());
-		useChiselOnGranite = new DetailedQuestStep(this, "Use a chisel on granite (5kg).", granite, chiselHighlighted);
+		useChiselOnGranite = new DetailedQuestStep(this, "Use a chisel on granite (5kg). If you no longer have one, leave the temple via the ladder " +
+			"and sand pile next to the fallen statue and mine one in the quarry.", granite, chiselHighlighted);
 		useStoneHeadOnPedestal = new ObjectStep(this, ObjectID.ENAKH_PEDESTAL_MULTILOC, new WorldPoint(3104, 9312, 1), "Use the camel stone head on the " +
 			"pedestal.", camelHead);
 		useStoneHeadOnPedestal.addIcon(ItemID.ENAKH_STONE_HEAD_AKTHANAKOS);
 
 		useBread = new NpcStep(this, NpcID.ENAKH_PENTYN, new WorldPoint(3091, 9324, 1), "Right-click use bread or cake, then right-click to select Pentyn.", breadOrCake.highlighted());
-		castFireSpell = new NpcStep(this, NpcID.ENAKH_DUMMY_FOUNTAIN, new WorldPoint(3092, 9308, 1), "Cast a fire spell on the frozen fountain.",
+		castFireSpell = new NpcStep(this, NpcID.ENAKH_DUMMY_FOUNTAIN, new WorldPoint(3092, 9308, 1), "Cast Fire Bolt or stronger on the frozen fountain.",
 			fireSpellRunes, onNormals);
-		castAirSpell = new NpcStep(this, NpcID.ENAKH_DUMMY_FURNACE, new WorldPoint(3116, 9323, 1), "Cast an air spell on the furnace.", airSpellRunes,
+		castAirSpell = new NpcStep(this, NpcID.ENAKH_DUMMY_FURNACE, new WorldPoint(3116, 9323, 1), "Cast Wind Bolt or stronger on the furnace.", airSpellRunes,
 			onNormals);
 
 		// Shadow Room Puzzle
@@ -465,21 +483,27 @@ public class EnakhrasLament extends BasicQuestHelper
 		useCoal = new ObjectStep(this, ObjectID.ENAKH_BRAZIER_6_MULTILOC, new WorldPoint(3118, 9309, 1), "Use coal on the north east brazier.", coal);
 		useCoal.addIcon(ItemID.COAL);
 
+		watchCutscene = new DetailedQuestStep(this, "Watch the cutscene.");
+
 		passBarrier = new ObjectStep(this, ObjectID.ENAKH_MAGIC_WALL, new WorldPoint(3104, 9319, 1), "Pass through the magic barrier and go up the ladder.");
 		goUpFromPuzzleRoom = new ObjectStep(this, ObjectID.ENAKH_TEMPLE_LADDERUP, new WorldPoint(3104, 9332, 1), "Go up the ladder.");
 		passBarrier.addSubSteps(goUpFromPuzzleRoom);
 
-		castCrumbleUndead = new NpcStep(this, NpcID.ENAKH_BONEGUARD, new WorldPoint(3104, 9307, 2), "Cast crumble undead on the Boneguard. " +
+		castCrumbleUndead = new NpcStep(this, NpcID.ENAKH_BONEGUARD, new WorldPoint(3104, 9307, 2), "Cast Crumble Undead on the Boneguard. " +
 			"Make sure you take off any armour or weapons which give you a negative magic attack bonus or else you might splash.", earth2,
 			airRuneOrStaff, chaos, onNormals);
 
+		climbOverBones = new NpcStep(this, NpcID.ENAKH_BONE_PILE, new WorldPoint(3104, 9307, 2), "Climb over the pile of bones.");
 		goDownToFinalRoom = new ObjectStep(this, ObjectID.ENAKH_TEMPLE_PILLAR_LADDER_TOP, new WorldPoint(3105, 9300, 2), "Climb down the stone ladder past " +
 			"the Boneguard.");
 
 		protectThenTalk = new NpcStep(this, NpcID.ENAKH_AKTHANAKOS_BONEGUARD, new WorldPoint(3105, 9297, 1),
 			"Put on Protect from Melee, then talk to the Boneguard.", protectFromMelee);
-		repairWall = new ObjectStep(this, ObjectID.ENAKH_LARGEWALL_L_MULTILOC, new WorldPoint(3107, 9291, 1), "Take sandstone from the nearby rubble, and use" +
-			" it to repair the south wall. For each piece added, use a chisel on the wall.", sandstone5);
+		takeSandstoneFromRubble = new ObjectStep(this, ObjectID.ENAKH_RUBBLEPILE_BY_LARGEWALL, new WorldPoint(3108, 9295, 1), "Take sandstone from the " +
+			"rubble next to the south wall.");
+		takeSandstoneFromRubble.addDialogSteps("Of course, I'll help you out.", "Okay, I'll start building.");
+		repairWall = new ObjectStep(this, ObjectID.ENAKH_LARGEWALL_L_MULTILOC, new WorldPoint(3107, 9291, 1), "Use the sandstone to repair the south " +
+			"wall. For each piece added, use a chisel on the wall.", sandstone5);
 		repairWall.addDialogSteps("Of course, I'll help you out.", "Okay, I'll start building.");
 		repairWall.addIcon(ItemID.ENAKH_SANDSTONE_MEDIUM);
 
@@ -520,10 +544,15 @@ public class EnakhrasLament extends BasicQuestHelper
 		steps.put(10, makeAndPlaceBase);
 
 		ConditionalStep exploreBottomLayer = new ConditionalStep(this, enterTemple);
+		exploreBottomLayer.addStep(inTempleCutscene, watchCutscene);
 		exploreBottomLayer.addStep(new Conditions(camelHead, inPuzzleFloor), useStoneHeadOnPedestal);
-		exploreBottomLayer.addStep(camelMould, useChiselOnGranite);
+		// The mould is kept after carving the head, so only ask for granite while there is no new head
+		var noCamelHead = new Conditions(LogicType.NOR, camelHead);
+		exploreBottomLayer.addStep(new Conditions(camelMould, noCamelHead), useChiselOnGranite);
 		exploreBottomLayer.addStep(inPuzzleFloor, useSoftClayOnPedestal);
-		exploreBottomLayer.addStep(new Conditions(gottenLimbs, inTempleGroundFloor, openedDoor1, openedDoor2, openedDoor3, openedDoor4), goUpToPuzzles);
+		var openedLimbDoors = new Conditions(gottenLimbs, inTempleGroundFloor, openedDoor1, openedDoor2, openedDoor3, openedDoor4);
+		exploreBottomLayer.addStep(new Conditions(openedLimbDoors, noSigilDoorOpened), openCentreDoor);
+		exploreBottomLayer.addStep(openedLimbDoors, goUpToPuzzles);
 		exploreBottomLayer.addStep(new Conditions(gottenLimbs, inTempleGroundFloor, openedDoor1, openedDoor2, openedDoor3, rSigil), enterDoor4);
 		exploreBottomLayer.addStep(new Conditions(gottenLimbs, inTempleGroundFloor, openedDoor1, openedDoor2, openedDoor3), takeR);
 		exploreBottomLayer.addStep(new Conditions(gottenLimbs, inTempleGroundFloor, openedDoor1, openedDoor2, kSigil), enterDoor3);
@@ -541,6 +570,7 @@ public class EnakhrasLament extends BasicQuestHelper
 		steps.put(20, exploreBottomLayer);
 
 		ConditionalStep puzzles = new ConditionalStep(this, enterTemple);
+		puzzles.addStep(inTempleCutscene, watchCutscene);
 		puzzles.addStep(new Conditions(fedBread, inPuzzleFloor, meltedFountain, cleanedFurnace, litLog, litOak, litWillow, litMaple, litCandle), useCoal);
 		puzzles.addStep(new Conditions(fedBread, inPuzzleFloor, meltedFountain, cleanedFurnace, litLog, litOak, litWillow, litMaple), useCandle);
 		puzzles.addStep(new Conditions(fedBread, inPuzzleFloor, meltedFountain, cleanedFurnace, litLog, litOak, litWillow), useMapleLog);
@@ -566,6 +596,7 @@ public class EnakhrasLament extends BasicQuestHelper
 
 		ConditionalStep protectMeleePuzzle = new ConditionalStep(this, enterTemple);
 		protectMeleePuzzle.addStep(inLastRoom, protectThenTalk);
+		protectMeleePuzzle.addStep(inTopRoomNorthOfBones, climbOverBones);
 		protectMeleePuzzle.addStep(inTopRoom, goDownToFinalRoom);
 		protectMeleePuzzle.addStep(inNorthPuzzleRoom, goUpFromPuzzleRoom);
 		protectMeleePuzzle.addStep(inPuzzleFloor, passBarrier);
@@ -577,7 +608,9 @@ public class EnakhrasLament extends BasicQuestHelper
 		ConditionalStep repairWallForAkthankos = new ConditionalStep(this, enterTemple);
 		repairWallForAkthankos.addStep(new Conditions(inLastRoom, wallNeedsChisel), useChiselOnWall);
 		repairWallForAkthankos.addStep(new Conditions(inLastRoom, finishedWall), talkToAkthankos);
-		repairWallForAkthankos.addStep(inLastRoom, repairWall);
+		repairWallForAkthankos.addStep(new Conditions(inLastRoom, sandstone5), repairWall);
+		repairWallForAkthankos.addStep(inLastRoom, takeSandstoneFromRubble);
+		repairWallForAkthankos.addStep(inTopRoomNorthOfBones, climbOverBones);
 		repairWallForAkthankos.addStep(inTopRoom, goDownToFinalRoom);
 		repairWallForAkthankos.addStep(inNorthPuzzleRoom, goUpFromPuzzleRoom);
 		repairWallForAkthankos.addStep(inPuzzleFloor, passBarrier);
@@ -585,6 +618,8 @@ public class EnakhrasLament extends BasicQuestHelper
 		repairWallForAkthankos.addStep(inTempleEntranceRoom, enterTempleDownLadder);
 
 		steps.put(60, repairWallForAkthankos);
+		// The quest is only finished at 70, so keep the helper open while finishing the talk
+		steps.put(65, talkToAkthankos);
 
 		return steps;
 	}
@@ -671,16 +706,17 @@ public class EnakhrasLament extends BasicQuestHelper
 		)));
 
 		allSteps.add(new PanelDetails("Explore the ground floor", List.of(
-			talkToLazimInTemple, cutOffLimb, takeM, enterDoor1, enterDoor2, enterMDoor, goUpToPuzzles
-		)));
+			talkToLazimInTemple, cutOffLimb, takeM, enterDoor1, takeZ, enterDoor2, takeK, enterDoor3, takeR, enterDoor4, openCentreDoor, goUpToPuzzles
+		), List.of(chiselHighlighted, granite, softClay)));
 
 		allSteps.add(new PanelDetails("Solve the puzzles", List.of(
 			useSoftClayOnPedestal, useChiselOnGranite, useStoneHeadOnPedestal, useBread, castFireSpell, castAirSpell,
 			useLog, useOakLog, useWillowLog, useMapleLog, useCandle, useCoal
 		)));
 
-		allSteps.add(new PanelDetails("Free Akthankos", List.of(
-			passBarrier, goUpFromPuzzleRoom, castCrumbleUndead, goDownToFinalRoom, protectThenTalk, repairWall, talkToAkthankos
+		allSteps.add(new PanelDetails("Free Akthanakos", List.of(
+			passBarrier, goUpFromPuzzleRoom, castCrumbleUndead, climbOverBones, goDownToFinalRoom, protectThenTalk,
+			takeSandstoneFromRubble, repairWall, talkToAkthankos
 		)));
 
 		return allSteps;

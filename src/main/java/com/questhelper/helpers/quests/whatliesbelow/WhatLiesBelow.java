@@ -55,7 +55,7 @@ public class WhatLiesBelow extends BasicQuestHelper
 {
 	//Items Required
 	ItemRequirement intel5, bowl, chaosRunes15, emptyFolder, usedFolder, fullFolder, chaosTalismanOrAbyss, folder, wand,
-		wandHighlight, beaconRing, letterToSurok, infusedWand, suroksLetter;
+		wandHighlight, beaconRing, beaconRingHighlight, letterToSurok, infusedWand, suroksLetter;
 
 	//Items Recommended
 	ItemRequirement chronicle;
@@ -151,6 +151,7 @@ public class WhatLiesBelow extends BasicQuestHelper
 
 		beaconRing = new ItemRequirement("Beacon ring", ItemID.SUROK_RING);
 		beaconRing.setTooltip("You can get another from Zaff");
+		beaconRingHighlight = beaconRing.highlighted();
 
 		letterToSurok = new ItemRequirement("Letter to Surok", ItemID.SUROK_LETTER1);
 		letterToSurok.setTooltip("You can get another from Rat");
@@ -206,7 +207,7 @@ public class WhatLiesBelow extends BasicQuestHelper
 		talkToZaff.addDialogStep("Rat Burgiss sent me!");
 		talkToSurokToFight = new NpcStep(this, NpcID.SUROK_SUROK_TYPE2, new WorldPoint(3211, 3493, 0), "Prepare to fight King Roald (level 47), then go talk to Surok Magis in the Varrock Library.", beaconRing);
 		talkToSurokToFight.addDialogStep("Bring it on!");
-		fightRoald = new NpcStep(this, NpcID.SUROK_KING, new WorldPoint(3211, 3493, 0), "Fight King Roald. When he's at 1hp, right-click operate the beacon ring.", beaconRing);
+		fightRoald = new NpcStep(this, NpcID.SUROK_KING, new WorldPoint(3211, 3493, 0), "Fight King Roald. When the game tells you to summon Zaff, operate the beacon ring.", beaconRingHighlight);
 		talkToRatToFinish = new NpcStep(this, NpcID.SUROK_RAT, new WorldPoint(3266, 3333, 0), "Return to Rat Burgiss south of Varrock to finish the quest.");
 	}
 

@@ -87,7 +87,7 @@ public class UndergroundPass extends BasicQuestHelper
 	DetailedQuestStep goToArdougneCastleFloor2, talkToKingLathas, goDownCastleStairs, enterWestArdougne, talkToKoftik,
 		enterTheDungeon, climbOverRockslide1, climbOverRockslide2, climbOverRockslide3, talkToKoftikAtBridge,
 		useClothOnArrow, lightArrow, walkNorthEastOfBridge, shootBridgeRope, collectPlank, searchBagForCloth,
-		crossThePit, climbOverRockslide4, climbOverRockslide5, crossTheGrid, pullLeverAfterGrid, passTrap1,
+		crossThePit, climbOverRockslide4, climbOverRockslide5, pullLeverAfterGrid, passTrap1,
 		passTrap2, passTrap3, passTrap4, passTrap5, plankRock1, plankRock2, plankRock3, collectOrb1, collectOrb2,
 		collectOrb3, collectOrb4, orbsToFurnace, climbDownWell, pickCellLock, digMud, crossLedge, navigateMaze,
 		goThroughPipe, searchUnicornCage, useRailingOnBoulder, searchUnicornCageAgain, leaveUnicornArea,
@@ -99,6 +99,7 @@ public class UndergroundPass extends BasicQuestHelper
 		talkToKingLathasAfterTemple, leaveFallArea, useAshOnDoll, useShadowOnDoll, useDoveOnDoll, goUpToLathasToFinish;
 
 	ConditionalStep goTalkToKlankForGauntlets;
+	PuzzleWrapperStep crossTheGrid;
 
 	//Zones
 	Zone castleFloor2, westArdougne, beforeRockslide1, beforeRockslide2, beforeRockslide3, beforeBridge,
@@ -384,8 +385,12 @@ public class UndergroundPass extends BasicQuestHelper
 		crossThePit.addSubSteps(collectPlank);
 		climbOverRockslide4 = new ObjectStep(this, ObjectID.ROCKSLIDE2_OBSTACLE_UPASS, new WorldPoint(2491, 9691, 0), "Climb-over rockslide");
 		climbOverRockslide5 = new ObjectStep(this, ObjectID.ROCKSLIDE2_OBSTACLE_UPASS, new WorldPoint(2482, 9679, 0), "Climb-over rockslide");
-		crossTheGrid = new DetailedQuestStep(this, "Cross the grid by trial and error. Keep health above 15, and remember the path for Regicide.");
+		GridPathStep gridPathStep = new GridPathStep(this, "Cross the grid to the lever by trial and error. Cells you've crossed safely and the row past the grid " +
+			"are marked green, cells you fell through red. Keep health above 15, and remember the path for Regicide.");
 		pullLeverAfterGrid = new ObjectStep(this, ObjectID.PORTCULLIS_LEVER_UP, "Pull the lever to raise the gate.");
+		// The wrapper only passes substeps on to the step shown without puzzle solutions
+		gridPathStep.addSubSteps(climbOverRockslide4, climbOverRockslide5, pullLeverAfterGrid);
+		crossTheGrid = gridPathStep.puzzleWrapStepWithDefaultText("Cross the grid to the lever by trial and error. Keep health above 15, and remember the path for Regicide.");
 		crossTheGrid.addSubSteps(climbOverRockslide4, climbOverRockslide5, pullLeverAfterGrid);
 
 		passTrap1 = new ObjectStep(this, ObjectID.UPASS_SPEARTRAP, new WorldPoint(2443, 9678, 0), "Either disable or walk past the traps.");

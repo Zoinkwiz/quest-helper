@@ -964,7 +964,9 @@ public class MonkeyMadnessI extends BasicQuestHelper
 		allSteps.add(new PanelDetails("Investigate the shipyard", Arrays.asList(flyGandius, talkToCaranock, talkToNarnodeAfterShipyard)));
 		allSteps.add(new PanelDetails("Traveling to Ape Atoll",
 			Arrays.asList(talkToDaero, talkToDaeroInHangar, clickPuzzle, talkToDaeroAfterPuzzle, talkToWaydarAfterPuzzle, talkToLumdo, talkToWaydarOnCrash),
-			null, Arrays.asList(prayerPotions, food, antipoison, staminaPotions, escapeTeleport)));
+			// Still needed after the first chat with Daero; only drop it once he's taken you to the hangar.
+			Collections.singletonList(narnodesOrders.hideConditioned(new Conditions(LogicType.OR, startedPuzzle, inHangar))),
+			Arrays.asList(prayerPotions, food, antipoison, staminaPotions, escapeTeleport)));
 		allSteps.add(new PanelDetails("Finding Garkor", Arrays.asList(enterValley, leavePrison, talkToGarkor)));
 
 		PanelDetails getAmuletItemsPanel = new PanelDetails("Getting amulet parts",

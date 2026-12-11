@@ -71,6 +71,7 @@ public class EnchantedKey extends BasicQuestHelper
 	{
 		spade = new ItemRequirement("Spade", ItemID.SPADE).isNotConsumed();
 		key = new KeyringRequirement("Enchanted key", KeyringCollection.ENCHANTED_KEY);
+		key.setTooltip("You can get another from the silver merchant in East Ardougne's market for 500 coins. Check your steel key ring before buying.");
 		varrockTeleports = new ItemRequirement("Varrock teleports", ItemID.POH_TABLET_VARROCKTELEPORT);
 		ardougneTeleports = new ItemRequirement("Ardougne teleports", ItemID.POH_TABLET_ARDOUGNETELEPORT);
 		rellekkaTeleports = new ItemRequirement("Rellekka teleport", ItemID.NZONE_TELETAB_RELLEKKA);

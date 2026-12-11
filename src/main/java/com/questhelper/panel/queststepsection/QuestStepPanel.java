@@ -150,7 +150,7 @@ public class QuestStepPanel extends AbstractQuestSection implements MouseListene
 			requiredItemsPanel = null;
 		}
 
-		if (panelDetails.getRecommended() != null)
+		if (panelDetails.getRecommended() != null && !questHelperPlugin.getConfig().hideRecommendedItems())
 		{
 			recommendedItemsPanel = new QuestRequirementsPanel("Optionally bring the following items:", panelDetails.getRecommended(), questManager,
 				false);

@@ -682,7 +682,10 @@ public class DetailedQuestStep extends QuestStep
 		}
 
 		processRequirements(Stream.concat(requirements.stream(), additionalRequirements.stream()), panelComponent, "Requirements:");
-		processRequirements(recommended.stream(), panelComponent, "Recommended:");
+		if (!questHelper.getConfig().hideRecommendedItems())
+		{
+			processRequirements(recommended.stream(), panelComponent, "Recommended:");
+		}
 		processRequirements(teleport.stream(), panelComponent, "Teleports:");
 	}
 

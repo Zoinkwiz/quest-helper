@@ -170,6 +170,7 @@ public class DeathPlateau extends BasicQuestHelper
 	protected void setupRequirements()
 	{
 		asgarnianAle = new ItemRequirement("Asgarnian ale", ItemID.ASGARNIAN_ALE);
+		asgarnianAle.canBeObtainedDuringQuest();
 
 		premadeBlurb = new ItemRequirement("Premade blurb' sp.", ItemID.PREMADE_BLURBERRY_SPECIAL);
 		premadeBlurb.addAlternates(ItemID.BLURBERRY_SPECIAL);
@@ -449,7 +450,8 @@ public class DeathPlateau extends BasicQuestHelper
 			placeStones
 		), List.of(
 			coins,
-			premadeBlurb
+			premadeBlurb,
+			asgarnianAle
 		)));
 
 		sections.add(new PanelDetails("Get spiked boots", List.of(

@@ -138,6 +138,8 @@ public enum QuestVarbits
 	QUEST_A_NEW_LEAF(VarbitID.ANL),
 	QUEST_CRAB_QUEST(VarbitID.CRAB_MAIN),
 	QUEST_THE_WRITINGS_ON_THE_WALL(VarbitID.WOTW),
+	QUEST_A_SHELL_OF_A_FRIEND(VarbitID.SNAILQUEST),
+	QUEST_RAG_AND_BONE_MAN_III(VarbitID.RAG_QUEST_3),
 	/**
 	 * mini-quest varbits, these don't hold the completion value.
 	 */

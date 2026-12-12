@@ -51,7 +51,7 @@ public class TheHandInTheSand extends BasicQuestHelper
 {
 	//Items Required
 	ItemRequirement truthSerum, beer, redberries, whiteberries, pinkDye, roseLens, lanternLens, magicalOrb, redberryJuice, bottledWater, hand, beerHand, bertsRota, sandysRota, magicScroll, vial, vial2, sand, wizardsHead,
-		beerOr2Coins, earthRunes5, coins, bucketOfSand, truthSerumHighlight, activatedOrb;
+		earthRunes5, coins, bucketOfSand, truthSerumHighlight, activatedOrb;
 
 	//Items Recommended
 	ItemRequirement teleportsToYanille, teleportsToBrimhaven, teleportToPortSarim;
@@ -111,7 +111,8 @@ public class TheHandInTheSand extends BasicQuestHelper
 	@Override
 	protected void setupRequirements()
 	{
-		beer = new ItemRequirement("Beer", ItemID.BEER);
+		beer = new ItemRequirement("Beer", ItemID.BEER).canBeObtainedDuringQuest();
+		beer.setTooltip("You can buy one for 2gp from the bartender in the Dragon Inn in Yanille");
 		bottledWater = new ItemRequirement("Bottled water", ItemID.HANDSAND_BOTTLE_WATER);
 		bottledWater.setTooltip("You can get another from Betty");
 		bottledWater.setHighlightInInventory(true);
@@ -120,7 +121,7 @@ public class TheHandInTheSand extends BasicQuestHelper
 		redberries.setHighlightInInventory(true);
 		whiteberries = new ItemRequirement("White berries", ItemID.WHITE_BERRIES);
 		whiteberries.setHighlightInInventory(true);
-		redberryJuice = new ItemRequirement("Red dye", ItemID.HANDSAND_REDBERRY_JUICE);
+		redberryJuice = new ItemRequirement("Redberry juice", ItemID.HANDSAND_REDBERRY_JUICE);
 		redberryJuice.setHighlightInInventory(true);
 
 		pinkDye = new ItemRequirement("Pink dye", ItemID.HANDSAND_PINK_DYE);
@@ -161,7 +162,6 @@ public class TheHandInTheSand extends BasicQuestHelper
 		sand = new ItemRequirement("Sand", ItemID.HANDSAND_SAND);
 		sand.setTooltip("You can get more by pickpocketing Sandy in Brimhaven");
 
-		beerOr2Coins = new ItemRequirement("Beer or 2 gp", ItemID.BEER);
 		earthRunes5 = new ItemRequirement("Earth runes", ItemID.EARTHRUNE, 5);
 		coins = new ItemRequirement("Coins or more for boat travel", ItemCollections.COINS, 150);
 
@@ -201,15 +201,15 @@ public class TheHandInTheSand extends BasicQuestHelper
 		talkToBert.addDialogStep("Eww a hand, in the sand! Why haven't you told the authorities?");
 		talkToBert.addDialogStep("Sure, I'll give you a hand.");
 		talkToBert.addDialogStep("Yes.");
-		giveCaptainABeer = new NpcStep(this, NpcID.HANDSAND_GUARD_CAPTAIN, new WorldPoint(2552, 3080, 0), "Give the Guard Captain in the pub south of Bert a beer. You can buy one for 2gp from the pub.", beer);
+		giveCaptainABeer = new NpcStep(this, NpcID.HANDSAND_GUARD_CAPTAIN, new WorldPoint(2552, 3080, 0), "Give the Guard Captain in the pub south of Bert a beer. You can buy one for 2gp from the bartender.", beer);
 		ringBell = new ObjectStep(this, ObjectID.ZOGRE_OUTDOOR_BELL, new WorldPoint(2598, 3085, 0), "Ring the bell outside the Wizards' Guild in Yanille. Talk to Zavistic Rarve when he appears.", beerHand);
 		ringBell.addDialogStep("I have a rather sandy problem that I'd like to palm off on you.");
 		talkToBertAboutRota = new NpcStep(this, NpcID.HANDSAND_BERT_1OP, new WorldPoint(2551, 3099, 0), "Return to Bert in west Yanille.");
 
-		searchSandysDesk = new ObjectStep(this, ObjectID.HANDSAND_DESK, new WorldPoint(2789, 3174, 0), "Travel to Brimhaven, then enter Sandy's building south of the restaurant. Search Sandy's desk for Sandy's rota.");
+		searchSandysDesk = new ObjectStep(this, ObjectID.HANDSAND_DESK, new WorldPoint(2789, 3174, 0), "Search Sandy's desk in his office in the centre of Brimhaven, south of the restaurant.");
 
 		pickpocketSandy = new NpcStep(this, NpcID.HANDSAND_SANDY0, new WorldPoint(2790, 3175, 0), "Pickpocket Sandy for some sand.");
-		talkToBertAboutScroll = new NpcStep(this, NpcID.HANDSAND_BERT_1OP, new WorldPoint(2551, 3099, 0), "Return to Bert in west Yanille with the rota and sand.", bertsRota, sandysRota);
+		talkToBertAboutScroll = new NpcStep(this, NpcID.HANDSAND_BERT_1OP, new WorldPoint(2551, 3099, 0), "Return to Bert in west Yanille.", bertsRota, sandysRota);
 
 		ringBellAgain = new ObjectStep(this, ObjectID.ZOGRE_OUTDOOR_BELL, new WorldPoint(2598, 3085, 0), "Ring the bell outside the Wizards' Guild in Yanille. Talk to Zavistic Rarve when he appears.", magicScroll);
 		ringBellAgain.addDialogStep("I have a rather sandy problem that I'd like to palm off on you.");
@@ -219,9 +219,9 @@ public class TheHandInTheSand extends BasicQuestHelper
 		talkToBetty = new NpcStep(this, NpcID.BETTY, new WorldPoint(3014, 3258, 0), "Travel to Port Sarim, and talk to Betty in the magic shop.", vial);
 		talkToBetty.addDialogStep("Talk to Betty about the Hand in the Sand.");
 		addRedberries = new DetailedQuestStep(this, "Use redberries on the bottled water.", bottledWater, redberries);
-		addWhiteberries = new DetailedQuestStep(this, "Use whiteberries on the red bottled water", redberryJuice, whiteberries);
+		addWhiteberries = new DetailedQuestStep(this, "Use white berries on the redberry juice.", redberryJuice, whiteberries);
 		useDyeOnLanternLens = new DetailedQuestStep(this, "Use the pink dye on a lantern lens.", pinkDye, lanternLens);
-		talkToBettyAgain = new NpcStep(this, NpcID.BETTY, new WorldPoint(3014, 3258, 0), "Talk to Betty with the pink lens.");
+		talkToBettyAgain = new NpcStep(this, NpcID.BETTY, new WorldPoint(3014, 3258, 0), "Talk to Betty with the rose-tinted lens.");
 		talkToBettyAgain.addDialogStep("Talk to Betty about the Hand in the Sand.");
 
 		standInDoorway = new DetailedQuestStep(this, new WorldPoint(3016, 3259, 0), "Stand in Betty's doorway and use the rose-tinted lens on the counter.");
@@ -230,7 +230,7 @@ public class TheHandInTheSand extends BasicQuestHelper
 		useLensOnCounter.addSubSteps(standInDoorway);
 		talkToBettyOnceMore =  new NpcStep(this, NpcID.BETTY, new WorldPoint(3014, 3258, 0), "Talk to Betty again.", truthSerum, sand);
 		talkToBettyOnceMore.addDialogStep("Talk to Betty about the Hand in the Sand.");
-		talkToSandyWithPotion =  new NpcStep(this, NpcID.HANDSAND_SANDY0, new WorldPoint(2790, 3175, 0), "Talk to Sandy in Brimhaven again with the truth serum. Select distractions until one works.", truthSerum);
+		talkToSandyWithPotion =  new NpcStep(this, NpcID.HANDSAND_SANDY0, new WorldPoint(2790, 3175, 0), "Talk to Sandy in Brimhaven. Try distractions until one works.", truthSerum);
 		useSerumOnCoffee = new ObjectStep(this, ObjectID.HANDSAND_COFFEE_MULTILOC, new WorldPoint(2789, 3176, 0), "Use the truth serum on Sandy's coffee mug.",
 			truthSerum.highlighted());
 		useSerumOnCoffee.addIcon(ItemID.HANDSAND_TRUTHSERUM);
@@ -253,7 +253,7 @@ public class TheHandInTheSand extends BasicQuestHelper
 	public List<ItemRequirement> getItemRequirements()
 	{
 		ArrayList<ItemRequirement> reqs = new ArrayList<>();
-		reqs.add(beerOr2Coins);
+		reqs.add(beer);
 		reqs.add(coins);
 		reqs.add(vial2);
 		reqs.add(redberries);
@@ -308,9 +308,9 @@ public class TheHandInTheSand extends BasicQuestHelper
 	{
 		List<PanelDetails> allSteps = new ArrayList<>();
 		allSteps.add(new PanelDetails("Starting off", Collections.singletonList(talkToBert)));
-		allSteps.add(new PanelDetails("Investigating", Arrays.asList(giveCaptainABeer, ringBell, talkToBertAboutRota, searchSandysDesk, pickpocketSandy), beerOr2Coins));
+		allSteps.add(new PanelDetails("Investigating", Arrays.asList(giveCaptainABeer, ringBell, talkToBertAboutRota, searchSandysDesk, pickpocketSandy), beer));
 		allSteps.add(new PanelDetails("Making a truth serum", Arrays.asList(talkToBertAboutScroll, ringBellAgain, talkToRarveAgain, talkToBetty, addRedberries, addWhiteberries, useDyeOnLanternLens,
-			talkToBettyAgain, useLensOnCounter, talkToBettyOnceMore), vial2, lanternLens, redberries, whiteberries));
+			talkToBettyAgain, useLensOnCounter, talkToBettyOnceMore), vial2, lanternLens, redberries, whiteberries, sand));
 		allSteps.add(new PanelDetails("Uncover the truth", Arrays.asList(talkToSandyWithPotion, useSerumOnCoffee, activateMagicalOrb, interrogateSandy), truthSerum, magicalOrb));
 		allSteps.add(new PanelDetails("Finishing off", Arrays.asList(ringBellAfterInterrogation, ringBellWithItems, talkToMazion, ringBellEnd),
 			List.of(earthRunes5, bucketOfSand), List.of(teleportToPortSarim)));

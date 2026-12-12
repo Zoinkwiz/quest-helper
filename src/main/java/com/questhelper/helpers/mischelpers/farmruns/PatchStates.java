@@ -56,6 +56,13 @@ public class PatchStates
 		this.requirement = null;
 	}
 
+	public PatchStates(String regionName, String patchName, Requirement requirement)
+	{
+		this.regionName = regionName;
+		this.patchName = patchName;
+		this.requirement = requirement;
+	}
+
 	public PatchStates(String regionName, Requirement requirement)
 	{
 		this.regionName = regionName;

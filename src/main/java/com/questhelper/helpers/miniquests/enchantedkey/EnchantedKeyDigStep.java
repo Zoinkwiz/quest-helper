@@ -224,8 +224,9 @@ public class EnchantedKeyDigStep extends DetailedQuestStep
 	@Override
 	public void shutDown()
 	{
-		super.shutDown();
+		// Clear the point while still started, so the old map point is removed too
 		this.setWorldPoint(DefinedPoint.of(null));
+		super.shutDown();
 	}
 
 	private BufferedImage getSpadeImage()

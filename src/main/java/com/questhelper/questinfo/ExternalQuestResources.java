@@ -37,6 +37,7 @@ public enum ExternalQuestResources
 	A_KINGDOM_DIVIDED("https://oldschool.runescape.wiki/w/A_Kingdom_Divided"),
 	A_NIGHT_AT_THE_THEATRE("https://oldschool.runescape.wiki/w/A_Night_at_the_Theatre"),
 	A_RUFF_SITUATION("https://oldschool.runescape.wiki/w/A_Ruff_Situation"),
+	A_SHELL_OF_A_FRIEND("https://oldschool.runescape.wiki/w/A_Shell_of_a_Friend"),
 	ANIMAL_MAGNETISM("https://oldschool.runescape.wiki/w/Animal_Magnetism"),
 	ANOTHER_SLICE_OF_HAM("https://oldschool.runescape.wiki/w/Another_Slice_of_H.A.M."),
 	THE_ASCENT_OF_ARCEUUS("https://oldschool.runescape.wiki/w/The_Ascent_of_Arceuus"),
@@ -200,6 +201,7 @@ public enum ExternalQuestResources
 	THE_BLOOD_MOON_RISES("https://oldschool.runescape.wiki/w/The_Blood_Moon_Rises"),
 	THE_BIRDS_AND_THE_WASPS("https://oldschool.runescape.wiki/w/The_Birds_and_the_Wasps"),
 	MUDFOOTS_BIG_ADVENTURE("https://oldschool.runescape.wiki/w/Mudfoot's_Big_Adventure"),
+	RAG_AND_BONE_MAN_III("https://oldschool.runescape.wiki/w/Rag_and_Bone_Man_III"),
 
 	//Miniquests
 	ENTER_THE_ABYSS("https://oldschool.runescape.wiki/w/Enter_the_Abyss"),
@@ -207,7 +209,7 @@ public enum ExternalQuestResources
 	BEAR_YOUR_SOUL("https://oldschool.runescape.wiki/w/Bear_your_Soul"),
 	ALFRED_GRIMHANDS_BARCRAWL("https://oldschool.runescape.wiki/w/Alfred_Grimhand%27s_Barcrawl"),
 	CURSE_OF_THE_EMPTY_LORD("https://oldschool.runescape.wiki/w/Curse_of_the_Empty_Lord"),
-	ENCHANTED_KEY("https://oldschool.runescape.wiki/w/Enchanted_Key"),
+	ENCHANTED_KEY("https://oldschool.runescape.wiki/w/The_Enchanted_Key"),
 	THE_GENERALS_SHADOW("https://oldschool.runescape.wiki/w/The_General%27s_Shadow"),
 	HIS_FAITHFUL_SERVANTS("https://oldschool.runescape.wiki/w/His_Faithful_Servants"),
 	SKIPPY_AND_THE_MOGRES("https://oldschool.runescape.wiki/w/Skippy_and_the_Mogres"),

@@ -124,8 +124,10 @@ public class ANewLeaf extends BasicQuestHelper
 	VarbitRequirement stewGivenToSergeant;
 	VarbitRequirement stewGivenToMary;
 	VarbitRequirement stewGivenToKonar;
-	VarbitRequirement southAllotmentPlanted;
-	VarbitRequirement northAllotmentPlanted;
+	Requirement potatoInSouthAllotment;
+	Requirement potatoInNorthAllotment;
+	Requirement cabbageInSouthAllotment;
+	Requirement cabbageInNorthAllotment;
 	VarbitRequirement flowerPatchPlanted;
 	VarbitRequirement toldToGetCabbage;
 	VarbitRequirement toldToGetBook;
@@ -143,11 +145,19 @@ public class ANewLeaf extends BasicQuestHelper
 
 	NpcStep askAboutStew;
 	ObjectStep plantCabbage;
+	ObjectStep plantCabbageInSouth;
+	ObjectStep plantCabbageInNorth;
 	ObjectStep plantPotato;
+	ObjectStep plantPotatoInSouth;
+	ObjectStep plantPotatoInNorth;
 	ObjectStep plantRosemary;
 	DetailedQuestStep readPrayer;
 	ObjectStep harvestCabbage;
+	ObjectStep harvestCabbageInSouth;
+	ObjectStep harvestCabbageInNorth;
 	ObjectStep harvestPotato;
+	ObjectStep harvestPotatoInSouth;
+	ObjectStep harvestPotatoInNorth;
 	ObjectStep harvestRosemary;
 	ObjectStep cookStew;
 	NpcStep askWhoToDeliverTo;
@@ -232,8 +242,10 @@ public class ANewLeaf extends BasicQuestHelper
 		stewGivenToSergeant = new VarbitRequirement(VarbitID.ANL_STEW_GIVEN_SERGEANT, 1);
 		stewGivenToMary = new VarbitRequirement(VarbitID.ANL_STEW_GIVEN_MARY, 1);
 		stewGivenToKonar = new VarbitRequirement(VarbitID.ANL_STEW_GIVEN_KONAR, 1);
-		southAllotmentPlanted = new VarbitRequirement(VarbitID.FARMING_TRANSMIT_D, 6, Operation.GREATER_EQUAL);
-		northAllotmentPlanted = new VarbitRequirement(VarbitID.FARMING_TRANSMIT_C, 6, Operation.GREATER_EQUAL);
+		potatoInSouthAllotment = holdsPotato(VarbitID.FARMING_TRANSMIT_D);
+		potatoInNorthAllotment = holdsPotato(VarbitID.FARMING_TRANSMIT_C);
+		cabbageInSouthAllotment = holdsCabbage(VarbitID.FARMING_TRANSMIT_D);
+		cabbageInNorthAllotment = holdsCabbage(VarbitID.FARMING_TRANSMIT_C);
 		flowerPatchPlanted = new VarbitRequirement(VarbitID.FARMING_TRANSMIT_H, 8, Operation.GREATER_EQUAL);
 		toldToGetCabbage = new VarbitRequirement(VarbitID.ANL_TOLD_TO_GET_CABBAGE, 1);
 		toldToGetBook = new VarbitRequirement(VarbitID.ANL_TOLD_TO_GET_BOOK, 1);
@@ -251,6 +263,36 @@ public class ANewLeaf extends BasicQuestHelper
 			new NpcRequirement(NpcID.ANL_SIR_LOIN),
 			new NpcRequirement(NpcID.ANL_GOBLIN_MEAT_TENDERISER)
 		);
+	}
+
+	private static Requirement varbitBetween(int varbit, int min, int max)
+	{
+		return and(new VarbitRequirement(varbit, min, Operation.GREATER_EQUAL), new VarbitRequirement(varbit, max, Operation.LESS_EQUAL));
+	}
+
+	private static Requirement holdsPotato(int patchVarbit)
+	{
+		return or(varbitBetween(patchVarbit, 6, 12), varbitBetween(patchVarbit, 70, 73));
+	}
+
+	private static Requirement holdsCabbage(int patchVarbit)
+	{
+		return or(varbitBetween(patchVarbit, 20, 26), varbitBetween(patchVarbit, 84, 87));
+	}
+
+	private ObjectStep allotmentStep(boolean south, boolean north, String text, Requirement... requirements)
+	{
+		if (south && north)
+		{
+			var step = new ObjectStep(this, ObjectID.FARMING_VEG_PATCH_13, new WorldPoint(1267, 3729, 0), text, true, requirements);
+			step.addAlternateObjects(ObjectID.FARMING_VEG_PATCH_12);
+			return step;
+		}
+		if (south)
+		{
+			return new ObjectStep(this, ObjectID.FARMING_VEG_PATCH_13, new WorldPoint(1267, 3727, 0), text, requirements);
+		}
+		return new ObjectStep(this, ObjectID.FARMING_VEG_PATCH_12, new WorldPoint(1267, 3732, 0), text, requirements);
 	}
 
 	private NpcStep dennisStep(String text, Requirement... requirements)
@@ -273,18 +315,38 @@ public class ANewLeaf extends BasicQuestHelper
 		askAboutStew = dennisStep("Ask Dishop Dennis about making and distributing stew.", sixFreeInventorySlots);
 		askAboutStew.addDialogSteps(DISCUSS_TASKS, TOPIC_STEW);
 		// FARMING_VEG_PATCH_13 is the south allotment and FARMING_VEG_PATCH_12 the north allotment
-		var southAllotment = new WorldPoint(1267, 3727, 0);
-		var northAllotment = new WorldPoint(1267, 3732, 0);
 		var flowerPatch = new WorldPoint(1260, 3725, 0);
-		plantCabbage = new ObjectStep(this, ObjectID.FARMING_VEG_PATCH_13, southAllotment, "Rake the south allotment in the Farming Guild, add compost and plant 3 cabbage seeds in it.", cabbageSeed.highlighted(), spade, seedDibber, rake);
-		plantCabbage.addIcon(ItemID.CABBAGE_SEED);
-		plantPotato = new ObjectStep(this, ObjectID.FARMING_VEG_PATCH_12, northAllotment, "Rake the north allotment in the Farming Guild, add compost and plant 3 potato seeds in it.", potatoSeed.highlighted(), spade, seedDibber, rake);
-		plantPotato.addIcon(ItemID.POTATO_SEED);
+		var plantCabbageText = "Rake an empty allotment in the Farming Guild, add compost and plant 3 cabbage seeds in it.";
+		plantCabbage = allotmentStep(true, true, plantCabbageText, cabbageSeed.highlighted(), spade, seedDibber, rake);
+		plantCabbageInSouth = allotmentStep(true, false, plantCabbageText, cabbageSeed.highlighted(), spade, seedDibber, rake);
+		plantCabbageInNorth = allotmentStep(false, true, plantCabbageText, cabbageSeed.highlighted(), spade, seedDibber, rake);
+		var plantPotatoText = "Rake an empty allotment in the Farming Guild, add compost and plant 3 potato seeds in it.";
+		plantPotato = allotmentStep(true, true, plantPotatoText, potatoSeed.highlighted(), spade, seedDibber, rake);
+		plantPotatoInSouth = allotmentStep(true, false, plantPotatoText, potatoSeed.highlighted(), spade, seedDibber, rake);
+		plantPotatoInNorth = allotmentStep(false, true, plantPotatoText, potatoSeed.highlighted(), spade, seedDibber, rake);
+		for (var step : List.of(plantCabbage, plantCabbageInSouth, plantCabbageInNorth))
+		{
+			step.addIcon(ItemID.CABBAGE_SEED);
+		}
+		for (var step : List.of(plantPotato, plantPotatoInSouth, plantPotatoInNorth))
+		{
+			step.addIcon(ItemID.POTATO_SEED);
+		}
+		plantCabbage.addSubSteps(plantCabbageInSouth, plantCabbageInNorth);
+		plantPotato.addSubSteps(plantPotatoInSouth, plantPotatoInNorth);
 		plantRosemary = new ObjectStep(this, ObjectID.FARMING_FLOWER_PATCH_6, flowerPatch, "Rake the flower patch in the Farming Guild, add compost and plant a rosemary seed in it.", rosemarySeed.highlighted(), spade, seedDibber, rake);
 		plantRosemary.addIcon(ItemID.ROSEMARY_SEED);
 		readPrayer = new DetailedQuestStep(this, "Read the Prayer to Brassica to fully grow the crops. It can only be used once.", prayerToBrassica.highlighted());
-		harvestCabbage = new ObjectStep(this, ObjectID.FARMING_VEG_PATCH_13, southAllotment, "Harvest the south allotment. The first cabbage is the perfect cabbage. Keep two normal cabbages for later.", spade);
-		harvestPotato = new ObjectStep(this, ObjectID.FARMING_VEG_PATCH_12, northAllotment, "Harvest the north allotment. The first potato is the perfect potato.", spade);
+		var harvestCabbageText = "Harvest the cabbages. The first cabbage is the perfect cabbage. Keep two normal cabbages for later.";
+		harvestCabbage = allotmentStep(true, true, harvestCabbageText, spade);
+		harvestCabbageInSouth = allotmentStep(true, false, harvestCabbageText, spade);
+		harvestCabbageInNorth = allotmentStep(false, true, harvestCabbageText, spade);
+		harvestCabbage.addSubSteps(harvestCabbageInSouth, harvestCabbageInNorth);
+		var harvestPotatoText = "Harvest the potatoes. The first potato is the perfect potato.";
+		harvestPotato = allotmentStep(true, true, harvestPotatoText, spade);
+		harvestPotatoInSouth = allotmentStep(true, false, harvestPotatoText, spade);
+		harvestPotatoInNorth = allotmentStep(false, true, harvestPotatoText, spade);
+		harvestPotato.addSubSteps(harvestPotatoInSouth, harvestPotatoInNorth);
 		harvestRosemary = new ObjectStep(this, ObjectID.FARMING_FLOWER_PATCH_6, flowerPatch, "Pick the perfect rosemary from the flower patch.");
 		cookStew = new ObjectStep(this, ObjectID.ANL_FIREPLACE_COOKING_POT_MULTI, new WorldPoint(1293, 3722, 0), "Use the perfect cabbage on the cooking pot in Dennis's farmhouse.", perfectCabbage.highlighted(), perfectPotato, perfectRosemary);
 		cookStew.addIcon(ItemID.ANL_PERFECT_CABBAGE);
@@ -316,11 +378,21 @@ public class ANewLeaf extends BasicQuestHelper
 		deliverStew.addStep(not(and(stewGivenToJane, stewGivenToSergeant, stewGivenToMary, stewGivenToKonar)), fillBowls);
 
 		var growCropsTask = new ConditionalStep(this, harvestRosemary);
-		growCropsTask.addStep(nor(perfectCabbage, southAllotmentPlanted), plantCabbage);
-		growCropsTask.addStep(nor(perfectPotato, northAllotmentPlanted), plantPotato);
+		var needsCabbagePlanted = nor(perfectCabbage, cabbageInSouthAllotment, cabbageInNorthAllotment);
+		growCropsTask.addStep(and(needsCabbagePlanted, potatoInSouthAllotment), plantCabbageInNorth);
+		growCropsTask.addStep(and(needsCabbagePlanted, potatoInNorthAllotment), plantCabbageInSouth);
+		growCropsTask.addStep(needsCabbagePlanted, plantCabbage);
+		var needsPotatoPlanted = nor(perfectPotato, potatoInSouthAllotment, potatoInNorthAllotment);
+		growCropsTask.addStep(and(needsPotatoPlanted, cabbageInSouthAllotment), plantPotatoInNorth);
+		growCropsTask.addStep(and(needsPotatoPlanted, cabbageInNorthAllotment), plantPotatoInSouth);
+		growCropsTask.addStep(needsPotatoPlanted, plantPotato);
 		growCropsTask.addStep(nor(perfectRosemary, flowerPatchPlanted), plantRosemary);
 		growCropsTask.addStep(prayerToBrassica, readPrayer);
+		growCropsTask.addStep(and(not(perfectCabbage), cabbageInSouthAllotment), harvestCabbageInSouth);
+		growCropsTask.addStep(and(not(perfectCabbage), cabbageInNorthAllotment), harvestCabbageInNorth);
 		growCropsTask.addStep(not(perfectCabbage), harvestCabbage);
+		growCropsTask.addStep(and(not(perfectPotato), potatoInSouthAllotment), harvestPotatoInSouth);
+		growCropsTask.addStep(and(not(perfectPotato), potatoInNorthAllotment), harvestPotatoInNorth);
 		growCropsTask.addStep(not(perfectPotato), harvestPotato);
 
 		stewTask = new ConditionalStep(this, growCropsTask);

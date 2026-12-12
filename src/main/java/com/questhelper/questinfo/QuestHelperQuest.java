@@ -93,6 +93,7 @@ import com.questhelper.helpers.mischelpers.strongholdofsecurity.StrongholdOfSecu
 import com.questhelper.helpers.mischelpers.farmruns.HerbRun;
 import com.questhelper.helpers.mischelpers.farmruns.TreeRun;
 import com.questhelper.helpers.quests.akingdomdivided.AKingdomDivided;
+import com.questhelper.helpers.quests.anewleaf.ANewLeaf;
 import com.questhelper.helpers.quests.anightatthetheatre.ANightAtTheTheatre;
 import com.questhelper.helpers.quests.animalmagnetism.AnimalMagnetism;
 import com.questhelper.helpers.quests.anothersliceofham.AnotherSliceOfHam;
@@ -504,6 +505,7 @@ public enum QuestHelperQuest
 	THE_BLOOD_MOON_RISES(new TheBloodMoonRises(), Quest.THE_BLOOD_MOON_RISES, QuestVarbits.QUEST_THE_BLOOD_MOON_RISES, QuestDetails.Type.P2P, QuestDetails.Difficulty.GRANDMASTER),
 	FALLEN_FROM_GRACE(new FallenFromGrace(), Quest.FALLEN_FROM_GRACE, QuestVarbits.QUEST_FALLEN_FROM_GRACE, QuestDetails.Type.P2P, QuestDetails.Difficulty.EXPERIENCED),
 	THE_WRITINGS_ON_THE_WALL(new TheWritingsOnTheWall(), Quest.THE_WRITINGS_ON_THE_WALL, QuestVarbits.QUEST_THE_WRITINGS_ON_THE_WALL, QuestDetails.Type.P2P, QuestDetails.Difficulty.INTERMEDIATE),
+	A_NEW_LEAF(new ANewLeaf(), Quest.A_NEW_LEAF, QuestVarbits.QUEST_A_NEW_LEAF, QuestDetails.Type.P2P, QuestDetails.Difficulty.INTERMEDIATE),
 	DADDYS_HOME(new DaddysHome(), Quest.DADDYS_HOME, QuestVarbits.QUEST_DADDYS_HOME, QuestDetails.Type.P2P, QuestDetails.Difficulty.NOVICE),
 	RAG_AND_BONE_MAN_III(new RagAndBoneManIII(), Quest.RAG_AND_BONE_MAN_III, QuestVarbits.QUEST_RAG_AND_BONE_MAN_III, QuestDetails.Type.P2P, QuestDetails.Difficulty.EXPERIENCED),
 	//Miniquests

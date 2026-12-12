@@ -769,8 +769,8 @@ public class TheGraveyard extends BasicQuestHelper
 		cWeissmere4.addStep(and(inWeissmereTopLevel, spyglass), climbTheMast);
 
 		steps.put(20, cWeissmere4);
-
-		// 20 -> 22 after finishing dialogue with the skeletons, before the actual combat
+		// 20 -> 21 -> 22 after finishing dialogue with the skeletons, before the actual combat
+		steps.put(21, cWeissmere4);
 		steps.put(22, cWeissmere4);
 		steps.put(23, cWeissmere4);
 

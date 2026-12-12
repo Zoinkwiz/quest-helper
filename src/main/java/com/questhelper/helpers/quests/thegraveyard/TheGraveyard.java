@@ -512,9 +512,9 @@ public class TheGraveyard extends BasicQuestHelper
 
 		makeSoulEssence = new DetailedQuestStep(this, "Make soul essence by using your chisel or hammer on the soul runes. DON'T MAKE TOO MANY.", soulRunes.highlighted(), chisel.highlighted());
 
-		infuseStakesEnterFireAltar = new ObjectStep(this, ObjectID.FIRETEMPLE_RUINED_NEW, new WorldPoint(3312, 3254, 0), "Infuse the stakes with the soul essence at any astral except the Blood Altar, Soul Altar, or the Ourania Altar. I will guide you to the fire altar, but another altar is also fine.", captainsLogEnchanted, arcticPineStake.highlighted(), soulEssence, fireTalisman);
+		infuseStakesEnterFireAltar = new ObjectStep(this, ObjectID.FIRETEMPLE_RUINED_NEW, new WorldPoint(3312, 3254, 0), "Infuse the stakes with the soul essence at any altar except the Blood Altar, Soul Altar, or the Ourania Altar. I will guide you to the fire altar, but another altar is also fine.", captainsLogEnchanted, arcticPineStake.highlighted(), soulEssence, fireTalisman);
 
-		var infuseStakesText = "Infuse the stakes with the soul essence at any astral except the Blood Altar, Soul Altar, or the Ourania Altar. I will guide you to the fire altar, but another altar is also fine.";
+		var infuseStakesText = "Infuse the stakes with the soul essence at any altar except the Blood Altar, Soul Altar, or the Ourania Altar. I will guide you to the fire altar, but another altar is also fine.";
 		infuseStakes2 = new TileStep(this, new WorldPoint(2584, 4840, 0), infuseStakesText, captainsLogEnchanted, arcticPineStake.highlighted(), soulEssence, fireTalisman);
 		infuseStakes2_01 = new TileStep(this, new WorldPoint(2584, 4840, 0), infuseStakesText, captainsLogEnchanted, arcticPineStake.quantity(6).highlighted(), soulEssence.quantity(18), fireTalisman);
 		infuseStakes2_02 = new TileStep(this, new WorldPoint(2584, 4840, 0), infuseStakesText, captainsLogEnchanted, arcticPineStake.quantity(5).highlighted(), soulEssence.quantity(15), fireTalisman);

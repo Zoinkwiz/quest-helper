@@ -379,7 +379,8 @@ public class HeroesQuest extends BasicQuestHelper
 		talkToGrip = new NpcStep(this, NpcID.GRIP, new WorldPoint(2775, 3192, 0), "Talk to Grip.", idPapers);
 		getKeyFromGrip = new ObjectStep(this, ObjectID.GRIPCBSHUT, new WorldPoint(2776, 3196, 0),
 			"Get a miscellaneous key from Grip then give it to your partner. Once you've done that, wait for your partner to enter the north east room of the mansion. " +
-				"After that, search the cupboard in the north room to lure Grip there. Your partner should kill them.");
+				"After that, search the cupboard in the north room to lure Grip there. Your partner should kill them.")
+			.addAlternateObjects(ObjectID.GRIPCBOPEN);
 		getKeyFromGrip.addDialogStep("So what do my duties involve?");
 		getKeyFromGrip.addDialogStep("Anything I can do now?");
 		getKeyFromGrip.addDialogStep("He won't notice me having a quick look.");

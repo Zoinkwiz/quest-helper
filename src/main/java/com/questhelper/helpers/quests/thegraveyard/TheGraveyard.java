@@ -429,7 +429,7 @@ public class TheGraveyard extends BasicQuestHelper
 		talkToOlafToStartQuest.addDialogStep("Yes.");
 
 		// Get the parchment from the brine rat cavern if the user hasn't already brought it
-		var digNextToWindsweptTree = DigStep.withCustomSpadeRequirement(this, new WorldPoint(2748, 3732, 0), "Dig next to the windswept tree near the entrance to Keldagrim and enter the Brine Rate Cavern.", spade);
+		var digNextToWindsweptTree = DigStep.withCustomSpadeRequirement(this, new WorldPoint(2748, 3732, 0), "Dig next to the windswept tree near the entrance to Keldagrim and enter the Brine Rat Cavern.", spade);
 		digNextToWindsweptTree.setWhenToHighlight(DigStep.WhenToHighlight.OnTile);
 		var searchPainting = new ObjectStep(this, ObjectID.OLAF2_SKULL_PUZZLE_WALL, new WorldPoint(2707, 10147, 0), "Search the picture wall in the north room.");
 		var openGate = new ObjectStep(this, ObjectID.OLAF2_RUSTY_GATE_PUZZLE, new WorldPoint(2725, 10168, 0), "Open the gate on the walkway.");

@@ -7,6 +7,8 @@ public class QuestHelperPluginTest
 {
 	public static void main(String[] args) throws Exception
 	{
+		QuestHelperPlugin.debugRenameRequirements = DebugRenameRequirements::execute;
+
 		ExternalPluginManager.loadBuiltin(QuestHelperPlugin.class);
 		RuneLite.main(args);
 	}

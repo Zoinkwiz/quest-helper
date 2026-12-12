@@ -982,8 +982,8 @@ public class TheGraveyard extends BasicQuestHelper
 	public List<String> getCombatRequirements()
 	{
 		return List.of(
-			"Skeleton captains (lvl 65, lvl 76)",
-			"Skeleton minions (lvl 113, lvl 128)",
+			"Skeleton minions (lvl 65, lvl 76)",
+			"Skeleton captains (lvl 113, lvl 128)",
 			"Ræun (lvl 376)"
 		);
 	}

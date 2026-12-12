@@ -1,13 +1,13 @@
 ## General Development
 
-Use the [Contribution guide](https://github.com/Zoinkwiz/quest-helper/wiki/Contribution-guide)
-to begin working on the project.
-
 Join the [Discord](https://discord.gg/XCfwNnz6RB) to deconflict all current
 development work.
 Check `#where-new-quest` for the status of newly released
 quests and use the `#development` channel to ask any questions directly
 relating to development.
+
+Check out the [Contribution Guide](https://github.com/Zoinkwiz/quest-helper/wiki/Contribution-guide)
+for help with making changes and adding your own helpers.
 
 ## Use of AI
 

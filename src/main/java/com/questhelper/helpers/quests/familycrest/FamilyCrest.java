@@ -32,6 +32,7 @@ import com.questhelper.requirements.conditional.Conditions;
 import com.questhelper.requirements.conditional.ObjectCondition;
 import com.questhelper.requirements.item.ItemOnTileRequirement;
 import com.questhelper.requirements.item.ItemRequirement;
+import com.questhelper.requirements.player.CombatLevelRequirement;
 import com.questhelper.requirements.player.SkillRequirement;
 import com.questhelper.requirements.zone.Zone;
 import com.questhelper.requirements.zone.ZoneRequirement;
@@ -393,5 +394,13 @@ public class FamilyCrest extends BasicQuestHelper
 		req.add(new SkillRequirement(Skill.MAGIC, 59, true));
 		req.add(new SkillRequirement(Skill.CRAFTING, 40, true));
 		return req;
+	}
+
+	@Override
+	public List<Requirement> getGeneralRecommended()
+	{
+		return List.of(
+			new CombatLevelRequirement(55)
+		);
 	}
 }

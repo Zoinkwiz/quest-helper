@@ -25,4 +25,5 @@
 
 - [ ] I have read `CONTRIBUTING.md`.
 - [ ] I personally can explain the behavior and likely impact of this modification.
-- [ ] I tested this modification through RuneLite and in-game (unless docs/CI-only edit or a spelling correction).
+- [ ] I tested this modification through RuneLite and in-game (unless docs/CI-only edit or a spelling correction that
+  does not affect gameplay).

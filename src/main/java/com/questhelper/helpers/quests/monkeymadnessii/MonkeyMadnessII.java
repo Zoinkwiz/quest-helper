@@ -85,7 +85,9 @@ public class MonkeyMadnessII extends BasicQuestHelper
 		usePestleOnGrapes, useBrushOnNote, readScrawledNote, goDown3rdto2nd, useTranslationOnNote, talkToNarnodeBlank, readTranslatedNote,
 		talkToAuguste, talkToNarnodeAfterEntrana;
 
-	QuestStep talkToGarkor, talkToAwowogei, talkToGarkorAfterAwow, talkToArcher, enterTrapdoor, pickUpGreegree, doAgilitySection, pickUpKrukCorpse, leaveKrukDungeon, goDownToZooknock, talkToZooknock, talkToAwowAsKruk,
+	QuestStep talkToGarkor, talkToAwowogei, talkToGarkorAfterAwow, talkToArcher, enterTrapdoor, pickUpGreegree;
+	AgilityDungeonSteps doAgilitySection;
+	QuestStep pickUpKrukCorpse, leaveKrukDungeon, goDownToZooknock, talkToZooknock, talkToAwowAsKruk,
 		talkToGarkorAfterKruk;
 
 	DetailedQuestStep enterTrollStronghold, talkToKob, fightKob, talkToKeef, fightKeef, talkToGarkorAfterKeef, findSmith, talkToSmith, talkToGarkorAfterSmith,
@@ -398,6 +400,110 @@ public class MonkeyMadnessII extends BasicQuestHelper
 		killedGorillas = new VarbitRequirement(VarbitID.MM2_BREACH_KC, 3);
 
 		nieveFollowing = new NpcInteractingRequirement(NpcID.MM2_NIEVE_FOLLOWER);
+	}
+
+	@Override
+	public List<Requirement> getAllRequirements()
+	{
+		return List.of(
+			lemon,
+			grape,
+			pestle,
+			pickaxe,
+			logs,
+			lightSource,
+			hammerSidebar,
+			hammer,
+			chisel,
+			chiselSidebar,
+			mspeakAmulet,
+			talisman,
+			ninjaGreegree,
+			translationBook,
+			pestleHighlighted,
+			lemonHighlighted,
+			grapesHighlighted,
+			handkerchief,
+			mysteriousNote,
+			mysteriousNoteLemon,
+			mysteriousNoteLemonCandle,
+			brush,
+			scrawledNote,
+			grapeBrush,
+			translatedNote,
+			noCombatItems,
+			talismanOr1000Coins,
+			ninjaGreegreeEquipped,
+			mspeakAmuletEquipped,
+			greegree,
+			kruksPaw,
+			greegreeEquipped,
+			krukGreegree,
+			coins20,
+			chiselHighlighted,
+			deconstructedOnyx,
+			chargedOnyx,
+			climbingBoots,
+			combatGear,
+			combatGear2,
+			magicLog,
+			food,
+			staminaPotions,
+			prayerPotions,
+			antidote,
+			nieveFollower,
+			strongholdBalloon,
+
+			doAgilitySection.protectFromRanged,
+			doAgilitySection.protectFromMelee,
+			doAgilitySection.inCavesSection2,
+			doAgilitySection.inCavesSection3,
+			doAgilitySection.inCavesSection4,
+			doAgilitySection.hasBronzeKey,
+			doAgilitySection.inFallArea1,
+			doAgilitySection.inFallArea2,
+			doAgilitySection.inFallArea3,
+			doAgilitySection.inFallArea4,
+			doAgilitySection.inKrukRoom,
+			doAgilitySection.openedShortcut,
+			doAgilitySection.path1SouthIsWrong,
+			doAgilitySection.path2NorthIsWrong,
+			doAgilitySection.path3SouthIsWrong,
+			doAgilitySection.path4NorthIsWrong,
+			doAgilitySection.path5WestIsWrong,
+			doAgilitySection.path5MiddleIsWrong,
+			doAgilitySection.path5EastIsWrong,
+			doAgilitySection.path6WestIsWrong,
+			doAgilitySection.shouldUsePath1V2,
+			doAgilitySection.shouldUsePath2V2,
+			doAgilitySection.shouldUsePath3V2,
+			doAgilitySection.shouldUsePath4V2,
+			doAgilitySection.shouldntUsePath5V1,
+			doAgilitySection.shouldntUsePath5V2,
+			doAgilitySection.shouldntUsePath5V3,
+			doAgilitySection.shouldUsePath6V2,
+
+			sabotageShips.satchelCurrentQuantity,
+			sabotageShips.filledSatchelCurrentQuantity,
+			sabotageShips.filledSatchel1,
+			sabotageShips.filledSatchel1Highlighted,
+			sabotageShips.hasSatchelNeededQuantity,
+			sabotageShips.hasFilledSatchelNeededQuantity,
+			sabotageShips.hasFilledSatchel1,
+			sabotageShips.onPlatformF1,
+			sabotageShips.onPlatformF2,
+			sabotageShips.onPlatformF3,
+			sabotageShips.onPlatformSatchelArea,
+			sabotageShips.onPlatformGunpowderArea,
+			sabotageShips.onPlatformAboveGunpowder,
+			sabotageShips.placedSatchel1,
+			sabotageShips.placedSatchel2,
+			sabotageShips.placedSatchel3,
+			sabotageShips.placedSatchel4,
+			sabotageShips.placedSatchel5,
+			sabotageShips.placedSatchel6,
+			sabotageShips.placedAllSatchels
+		);
 	}
 
 	@Override

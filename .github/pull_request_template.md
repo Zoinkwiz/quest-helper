@@ -15,7 +15,7 @@
 
 - Tool(s), specific task(s), and affected files or decisions:
 - Generated suggestions or code retained, if any:
-- How I checked and, where needed, adapted those suggestions:
+- How I, the human, checked and adapted those suggestions (if needed):
 - The extent to which this modification has been tested:
 
 ## Contributor confirmation
@@ -25,4 +25,4 @@
 
 - [ ] I have read `CONTRIBUTING.md`.
 - [ ] I personally can explain the behavior and likely impact of this modification.
-- [ ] I tested this modification through RuneLite and in-game (where applicable).
+- [ ] I tested this modification through RuneLite and in-game (unless docs/CI-only edit or a spelling correction).

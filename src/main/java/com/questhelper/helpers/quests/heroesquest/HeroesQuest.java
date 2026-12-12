@@ -36,6 +36,7 @@ import com.questhelper.requirements.conditional.ObjectCondition;
 import com.questhelper.requirements.item.ItemOnTileRequirement;
 import com.questhelper.requirements.item.ItemRequirement;
 import com.questhelper.requirements.item.KeyringRequirement;
+import com.questhelper.requirements.player.CombatLevelRequirement;
 import com.questhelper.requirements.player.SkillRequirement;
 import com.questhelper.requirements.quest.QuestPointRequirement;
 import com.questhelper.requirements.quest.QuestRequirement;
@@ -596,7 +597,10 @@ public class HeroesQuest extends BasicQuestHelper
 	@Override
 	public List<Requirement> getGeneralRecommended()
 	{
-		return Collections.singletonList(new ItemRequirement("Another player", -1, -1));
+		return List.of(
+			new CombatLevelRequirement(50),
+			new ItemRequirement("Another player", -1, -1)
+		);
 	}
 
 	@Override

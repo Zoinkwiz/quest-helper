@@ -77,6 +77,7 @@ import javax.swing.*;
 import java.awt.image.BufferedImage;
 import java.io.IOException;
 import java.util.*;
+import java.util.function.Consumer;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
@@ -175,7 +176,7 @@ public class QuestHelperPlugin extends Plugin
 	private QuestBankTabInterface questBankTabInterface;
 
 
-	private QuestHelperPanel panel;
+	public QuestHelperPanel panel;
 
 	private NavigationButton navButton;
 
@@ -183,6 +184,9 @@ public class QuestHelperPlugin extends Plugin
 
 	private final Collection<String> configEvents = Arrays.asList("orderListBy", "filterListBy", "questDifficulty", "showCompletedQuests");
 	private final Collection<String> configItemEvents = Arrays.asList("highlightNeededQuestItems", "highlightNeededMiniquestItems", "highlightNeededAchievementDiaryItems");
+
+	/// This static method is called when developers use the "rename requirements" debug function in the quest helper panel
+	public static @Nullable Consumer<QuestHelperPlugin> debugRenameRequirements = null;
 
 	@Getter
 	private boolean inCutscene = false;

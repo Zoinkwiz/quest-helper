@@ -154,7 +154,7 @@ public class VarbitRequirement extends AbstractRequirement
 	}
 
 	@Override
-	public boolean check(Client client)
+	public boolean checkInternal(Client client)
 	{
 		try {
 			var varbitValue = client.getVarbitValue(varbitID);
@@ -188,5 +188,19 @@ public class VarbitRequirement extends AbstractRequirement
 			return varbitID + " must have the " + bitPosition + " bit set.";
 		}
 		return varbitID + " must be + " + operation.name().toLowerCase(Locale.ROOT) + " " + requiredValue;
+	}
+
+	@Override
+	public @Nonnull String getDisplayTextOrInternalName()
+	{
+		// Prefer the internal name over the auto-generated display text.
+		// 1. custom displayText
+		// 2. internal name
+		// 3. auto-generated display text
+		if (displayText != null)
+		{
+			return displayText;
+		}
+		return getInternalName();
 	}
 }

@@ -377,6 +377,11 @@ public class QuestHelperPlugin extends Plugin
 			questBankManager.updateBankForQuestSpeedrunningWorld();
 		}
 
+		if (event.getVarbitId() == VarbitID.HC_MAIN)
+		{
+			panel.updateHardcoreWorldState(event.getValue() != 0);
+		}
+
 		QuestContainerManager.updateRunePouch(client, event.getVarbitId());
 		questManager.handleVarbitChanged();
 	}

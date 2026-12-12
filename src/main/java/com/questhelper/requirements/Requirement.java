@@ -176,4 +176,9 @@ public interface Requirement
 	 * @param requirement the new requirement
 	 */
 	default void setOverlayReplacement(Requirement requirement) {}
+
+	/// For requirements that persist, it's expected that they unset the previously set value.
+	default void reset()
+	{
+	}
 }

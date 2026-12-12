@@ -492,6 +492,7 @@ public class TheGraveyard extends BasicQuestHelper
 		talkToBrundtAfterReadingTheCaptainsLog.addDialogStep("Ask about Weissmere.");
 
 		talkToFossegrimen = new ObjectStep(this, ObjectID.VIKING_LAKE_SHRINE_ALTAR, new WorldPoint(2626, 3598, 0), "Talk to Fossegrimen south of Rellekka about the binding stakes.", captainsLog);
+		talkToFossegrimen.addDialogStep("Ask about the logbook.");
 		talkToFossegrimen.addDialogStep("So how do I stop Ræun?");
 		talkToFossegrimen.addDialogStep("Can you enchant the logbook?");
 		// talkToFossegrimen.addDialogStep("Ask about Weissmere.");
@@ -502,6 +503,7 @@ public class TheGraveyard extends BasicQuestHelper
 		talkToBrundtAfterReadingTheCaptainsLog.addSubSteps(talkToBrundtForANewCaptainsLog);
 
 		talkToFossegrimenEnchantLog = new ObjectStep(this, ObjectID.VIKING_LAKE_SHRINE_ALTAR, new WorldPoint(2626, 3598, 0), "Ask Fossegrimen south of Rellekka to enchant your captain's log.", captainsLog);
+		talkToFossegrimenEnchantLog.addDialogStep("Ask about the logbook.");
 		talkToFossegrimenEnchantLog.addDialogStep("Can you enchant the logbook?");
 
 		makeStakes = new DetailedQuestStep(this, "Make arctic pine stakes.", captainsLogEnchanted, arcticPineLogs.highlighted(), knife.highlighted());

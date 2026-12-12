@@ -28,6 +28,7 @@ package com.questhelper.requirements.util;
 
 import com.questhelper.requirements.Requirement;
 import net.runelite.api.Client;
+import org.jetbrains.annotations.Nullable;
 
 import javax.annotation.Nonnull;
 import java.util.function.Predicate;
@@ -97,8 +98,22 @@ public final class RequirementBuilder
 	{
 		return new Requirement()
 		{
+			private volatile Boolean debugOverride;
+
 			@Override
-			public boolean check(Client client)
+			public @Nullable Boolean getDebugOverride()
+			{
+				return debugOverride;
+			}
+
+			@Override
+			public void setDebugOverride(@Nullable Boolean debugOverride)
+			{
+				this.debugOverride = debugOverride;
+			}
+
+			@Override
+			public boolean checkInternal(Client client)
 			{
 				return requirementPredicate.test(client);
 			}
@@ -108,6 +123,19 @@ public final class RequirementBuilder
 			public String getDisplayText()
 			{
 				return displayText;
+			}
+
+			String internalName;
+
+			@Override
+			public @Nonnull String getInternalName()
+			{
+				if (this.internalName == null)
+				{
+					// We defer to the display text if the internal name is unset, even though this should realistically never happen
+					return this.getDisplayText();
+				}
+				return this.internalName;
 			}
 		};
 	}

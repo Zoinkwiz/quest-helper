@@ -53,9 +53,9 @@ public class HazeelValves extends DetailedOwnerStep
 
 	private Zone valve1, valve2, valve3, valve4, valve5;
 
-	private ZoneRequirement atValve1, atValve2, atValve3, atValve4, atValve5;
+	protected ZoneRequirement atValve1, atValve2, atValve3, atValve4, atValve5;
 
-	private RuneliteRequirement solved1, solved2, solved3, solved4, solved5;
+	protected RuneliteRequirement solved1, solved2, solved3, solved4, solved5;
 
 	public ManualRequirement solved;
 

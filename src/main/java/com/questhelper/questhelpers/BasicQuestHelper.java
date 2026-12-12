@@ -26,9 +26,10 @@ package com.questhelper.questhelpers;
 
 import com.questhelper.QuestHelperConfig;
 import com.questhelper.panel.PanelDetails;
+import com.questhelper.requirements.Requirement;
 import com.questhelper.steps.QuestStep;
 import lombok.Getter;
-
+import javax.annotation.Nullable;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -112,4 +113,10 @@ public abstract class BasicQuestHelper extends QuestHelper
 	}
 
 	public abstract Map<Integer, QuestStep> loadSteps();
+
+	@Override
+	public @Nullable List<Requirement> getAllRequirements()
+	{
+		return null;
+	}
 }

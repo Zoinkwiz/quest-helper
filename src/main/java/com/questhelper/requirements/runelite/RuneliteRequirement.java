@@ -113,7 +113,7 @@ public class RuneliteRequirement extends AbstractRequirement
 	}
 
 	@Override
-	public boolean check(Client client)
+	public boolean checkInternal(Client client)
 	{
 		return check();
 	}
@@ -171,6 +171,13 @@ public class RuneliteRequirement extends AbstractRequirement
 	{
 		if (configManager.getRSProfileKey() == null) return;
 		configManager.setRSProfileConfiguration(CONFIG_GROUP, runeliteIdentifier, obj);
+	}
+
+	@Override
+	public void reset()
+	{
+		if (configManager.getRSProfileKey() == null) return;
+		configManager.unsetRSProfileConfiguration(CONFIG_GROUP, runeliteIdentifier);
 	}
 
 	public boolean configExists()

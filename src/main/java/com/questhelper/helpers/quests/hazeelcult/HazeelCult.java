@@ -215,6 +215,51 @@ public class HazeelCult extends BasicQuestHelper
 		// 14770 1->2
 	}
 
+	@Override
+	public List<Requirement> getAllRequirements()
+	{
+		return List.of(
+			ardougneCloak,
+			hazeelScroll,
+			poison,
+			carnilleanArmour,
+			key,
+			hazeelMark,
+
+			inCultEntrance,
+			inCultRoom,
+			inManorBasement,
+			inManorF1,
+			inManorF2,
+			inManorF2LadderRoom,
+
+			alomoneAttackable,
+			givenAlomoneScroll,
+			givenArmour,
+			canSearchChest,
+			sidedWithCeril,
+			receivedMark,
+			talkedToCerilAfterPoison,
+			butlerArrested,
+			armourNearby,
+			onStep7,
+			hadArmour,
+			valveStepsHazeel.atValve1,
+			valveStepsHazeel.atValve2,
+			valveStepsHazeel.atValve3,
+			valveStepsHazeel.atValve4,
+			valveStepsHazeel.atValve5,
+
+			valveStepsHazeel.solved1,
+			valveStepsHazeel.solved2,
+			valveStepsHazeel.solved3,
+			valveStepsHazeel.solved4,
+			valveStepsHazeel.solved5,
+
+			valveStepsHazeel.solved
+		);
+	}
+
 	public void setupSteps()
 	{
 		talkToCeril = new NpcStep(this, NpcID.SIR_CERIL_CARNILLEAN_VIS, new WorldPoint(2569, 3275, 0),

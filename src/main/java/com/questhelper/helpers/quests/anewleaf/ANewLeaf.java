@@ -129,6 +129,7 @@ public class ANewLeaf extends BasicQuestHelper
 	Requirement cabbageInSouthAllotment;
 	Requirement cabbageInNorthAllotment;
 	VarbitRequirement flowerPatchPlanted;
+	Requirement cropsReadyToHarvest;
 	VarbitRequirement toldToGetCabbage;
 	VarbitRequirement toldToGetBook;
 	VarbitRequirement faladorSpyPlaced;
@@ -247,6 +248,10 @@ public class ANewLeaf extends BasicQuestHelper
 		cabbageInSouthAllotment = holdsCabbage(VarbitID.FARMING_TRANSMIT_D);
 		cabbageInNorthAllotment = holdsCabbage(VarbitID.FARMING_TRANSMIT_C);
 		flowerPatchPlanted = new VarbitRequirement(VarbitID.FARMING_TRANSMIT_H, 8, Operation.GREATER_EQUAL);
+		var cabbageReady = or(perfectCabbage, varbitBetween(VarbitID.FARMING_TRANSMIT_D, 24, 26), varbitBetween(VarbitID.FARMING_TRANSMIT_C, 24, 26));
+		var potatoReady = or(perfectPotato, varbitBetween(VarbitID.FARMING_TRANSMIT_D, 10, 12), varbitBetween(VarbitID.FARMING_TRANSMIT_C, 10, 12));
+		var rosemaryReady = or(perfectRosemary, new VarbitRequirement(VarbitID.FARMING_TRANSMIT_H, 17));
+		cropsReadyToHarvest = and(cabbageReady, potatoReady, rosemaryReady);
 		toldToGetCabbage = new VarbitRequirement(VarbitID.ANL_TOLD_TO_GET_CABBAGE, 1);
 		toldToGetBook = new VarbitRequirement(VarbitID.ANL_TOLD_TO_GET_BOOK, 1);
 
@@ -387,7 +392,7 @@ public class ANewLeaf extends BasicQuestHelper
 		growCropsTask.addStep(and(needsPotatoPlanted, cabbageInNorthAllotment), plantPotatoInSouth);
 		growCropsTask.addStep(needsPotatoPlanted, plantPotato);
 		growCropsTask.addStep(nor(perfectRosemary, flowerPatchPlanted), plantRosemary);
-		growCropsTask.addStep(prayerToBrassica, readPrayer);
+		growCropsTask.addStep(not(cropsReadyToHarvest), readPrayer);
 		growCropsTask.addStep(and(not(perfectCabbage), cabbageInSouthAllotment), harvestCabbageInSouth);
 		growCropsTask.addStep(and(not(perfectCabbage), cabbageInNorthAllotment), harvestCabbageInNorth);
 		growCropsTask.addStep(not(perfectCabbage), harvestCabbage);

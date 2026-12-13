@@ -968,4 +968,9 @@ public class QuestHelperPanel extends PluginPanel
 			regionFilterPanel.clearSelection();
 		}
 	}
+
+	public void updateHardcoreWorldState(boolean onHardcoreWorld)
+	{
+		questOverviewPanel.updateHardcoreWorldState(onHardcoreWorld);
+	}
 }

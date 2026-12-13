@@ -45,6 +45,7 @@ import lombok.Getter;
 import net.runelite.api.Client;
 import net.runelite.api.Skill;
 import net.runelite.client.ui.ColorScheme;
+import net.runelite.client.util.ImageUtil;
 import net.runelite.client.util.LinkBrowser;
 import net.runelite.client.util.SwingUtil;
 import org.apache.commons.lang3.StringUtils;
@@ -53,7 +54,10 @@ import javax.swing.*;
 import javax.swing.border.EmptyBorder;
 import javax.swing.plaf.basic.BasicButtonUI;
 import java.awt.*;
+import java.awt.event.ActionEvent;
 import java.awt.event.ItemEvent;
+import java.awt.event.MouseAdapter;
+import java.awt.event.MouseEvent;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
@@ -68,6 +72,7 @@ public class QuestOverviewPanel extends JPanel
 	@Getter
 	private final QuestHelperPlugin questHelperPlugin;
 	private final QuestManager questManager;
+	private final JButton hcwResetQuestProgressButton;
 
 	public QuestHelper currentQuest;
 
@@ -93,9 +98,15 @@ public class QuestOverviewPanel extends JPanel
 	private final JLabel questNameLabel = JGenerator.makeJLabel();
 
 	private static final ImageIcon CLOSE_ICON = Icon.CLOSE.getIcon();
+	private static final ImageIcon HCW_RESET_ICON;
 	private static final String ACTIVE_STEPS_CARD = "active";
 	private static final String EMPTY_STEPS_CARD = "empty";
 	private final List<AbstractQuestSection> allQuestStepPanelList = new CopyOnWriteArrayList<>();
+
+	static
+	{
+		HCW_RESET_ICON = Icon.HCW_RESET.getIcon(img -> ImageUtil.resizeImage(img, 16, 16));
+	}
 
 	public QuestOverviewPanel(QuestHelperPlugin questHelperPlugin, QuestManager questManager)
 	{
@@ -199,7 +210,30 @@ public class QuestOverviewPanel extends JPanel
 		questExternalResourcesList = externalResources.getRight();
 		overviewPanel.add(externalResources.getLeft());
 
-		introPanel.add(overviewPanel, BorderLayout.NORTH);
+		hcwResetQuestProgressButton = new JButton("HCW: Reset helper progress");
+		hcwResetQuestProgressButton.setIcon(HCW_RESET_ICON);
+		hcwResetQuestProgressButton.addActionListener(e -> {
+			if (JOptionPane.YES_OPTION == JOptionPane.showConfirmDialog(null, "Are you sure you want to manually reset this quest's helper progress?", "Quest Helper Progress Confirmation", JOptionPane.YES_NO_OPTION))
+			{
+				if (currentQuest == null)
+				{
+					return;
+				}
+				// TODO: does this need to be run in the client thread?
+				var allRequirements = currentQuest.getAllRequirements();
+				if (allRequirements == null)
+				{
+					return;
+				}
+				for (var req : allRequirements)
+				{
+					req.reset();
+				}
+			}
+		});
+		introPanel.add(hcwResetQuestProgressButton, BorderLayout.NORTH);
+
+		introPanel.add(overviewPanel, BorderLayout.SOUTH);
 
 		/* Container for quest steps */
 		questStepsContainer = createQuestStepsContainer();
@@ -657,5 +691,10 @@ public class QuestOverviewPanel extends JPanel
 			.collect(Collectors.toList());
 
 		questHelperPlugin.saveSidebarOrder(currentQuest, newOrderIds);
+	}
+
+	public void updateHardcoreWorldState(boolean onHardcoreWorld)
+	{
+		hcwResetQuestProgressButton.setVisible(onHardcoreWorld);
 	}
 }

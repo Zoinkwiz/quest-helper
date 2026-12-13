@@ -175,6 +175,39 @@ public class PrinceAliRescue extends BasicQuestHelper
 	}
 
 	@Override
+	public List<Requirement> getAllRequirements()
+	{
+		return List.of(
+			softClay,
+			ballsOfWool3,
+			yellowDye,
+			redberries,
+			ashes,
+			bucketOfWater,
+			potOfFlour,
+			bronzeBar,
+			pinkSkirt,
+			beers3,
+			rope,
+			coins100,
+			wig,
+			dyedWig,
+			paste,
+			keyPrint,
+			key,
+			ropeReqs,
+			yellowDyeReqs,
+			ropeHighlighted,
+			keyHighlighted,
+			glory,
+			hasOrUsedKeyPrint,
+			inCell,
+			hasWigPasteAndKey,
+			madeKey
+		);
+	}
+
+	@Override
 	protected void setupZones()
 	{
 		cell = new Zone(new WorldPoint(3121, 3240, 0), new WorldPoint(3125, 3243, 0));

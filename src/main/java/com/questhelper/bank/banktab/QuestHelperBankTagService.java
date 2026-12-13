@@ -33,6 +33,8 @@ import com.questhelper.requirements.util.LogicType;
 import net.runelite.api.Client;
 import net.runelite.api.gameval.ItemID;
 import net.runelite.client.config.ConfigManager;
+import net.runelite.client.game.ItemManager;
+import net.runelite.client.game.ItemStats;
 
 import javax.inject.Inject;
 import javax.inject.Singleton;
@@ -53,6 +55,9 @@ public class QuestHelperBankTagService
 
 	@Inject
 	private ConfigManager configManager;
+
+	@Inject
+	private ItemManager itemManager;
 
 	ArrayList<Integer> taggedItems;
 
@@ -245,9 +250,72 @@ public class QuestHelperBankTagService
 		{
 			if (itemRequirement.getDisplayItemId() != null || !itemRequirement.getDisplayItemIds().contains(-1))
 			{
-				pluginItems.add(makeBankTabItem(realItem));
+				if (!addSeparatePieces(pluginItems, realItem))
+				{
+					pluginItems.add(makeBankTabItem(realItem));
+				}
 			}
 		}
+	}
+
+	/**
+	 * A requirement such as "3 pieces of black clothing" can be met by several different items.
+	 * Show each different piece found in the bank, up to the amount needed, instead of only the first one.
+	 * Only one piece per equipment slot is picked, since they all have to be worn at once.
+	 *
+	 * @return true if separate pieces were added
+	 */
+	private boolean addSeparatePieces(List<BankTabItem> pluginItems, ItemRequirement item)
+	{
+		if (item.getQuantity() <= 1 || item.isConsumedItem() || item.getAllIds().size() <= 1)
+		{
+			return false;
+		}
+
+		List<Integer> found = new ArrayList<>();
+		List<Integer> usedSlots = new ArrayList<>();
+		for (int id : item.getAllIds().stream().distinct().collect(Collectors.toList()))
+		{
+			if (found.size() >= item.getQuantity())
+			{
+				break;
+			}
+			if (!hasItemInBankOrPotionStorage(id))
+			{
+				continue;
+			}
+			Integer slot = equipmentSlot(id);
+			if (slot != null)
+			{
+				if (usedSlots.contains(slot))
+				{
+					continue;
+				}
+				usedSlots.add(slot);
+			}
+			found.add(id);
+		}
+		if (found.size() <= 1)
+		{
+			return false;
+		}
+
+		ItemRequirement onePiece = item.quantity(1);
+		for (int id : found)
+		{
+			pluginItems.add(new BankTabItem(onePiece, id));
+		}
+		return true;
+	}
+
+	private Integer equipmentSlot(int itemId)
+	{
+		ItemStats stats = itemManager.getItemStats(itemId);
+		if (stats == null || !stats.isEquipable() || stats.getEquipment() == null)
+		{
+			return null;
+		}
+		return stats.getEquipment().getSlot();
 	}
 
 	private BankTabItem makeBankTabItem(ItemRequirement item)

@@ -593,9 +593,9 @@ public class TheFinalDawn extends BasicQuestHelper
 		var givenBoneToDog = new VarbitRequirement(VarbitID.VMQ4, 17, Operation.GREATER_EQUAL);
 		bone = new ItemRequirement("Any type of bone or raw meat", ItemID.BONES);
 		bone.setConditionToHide(givenBoneToDog);
-		bone.addAlternates(ItemCollections.BONES);
 		bone.addAlternates(ItemCollections.RAW_MEAT);
 		bone.addAlternates(ItemCollections.COOKED_MEAT);
+		bone.addAlternates(ItemCollections.BONES);
 
 		rangedGear = new ItemRequirement("Ranged/Magic Combat gear", -1, -1).isNotConsumed();
 		rangedGear.setDisplayItemId(BankSlotIcons.getRangedCombatGear());

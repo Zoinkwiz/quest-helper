@@ -39,18 +39,21 @@ import com.questhelper.panel.TopLevelPanelDetails;
 import com.questhelper.questhelpers.ComplexStateQuestHelper;
 import com.questhelper.requirements.Requirement;
 import com.questhelper.requirements.StepIsActiveRequirement;
-import com.questhelper.requirements.conditional.Conditions;
-import com.questhelper.requirements.util.LogicType;
+import com.questhelper.requirements.runelite.RuneliteRequirement;
 import com.questhelper.QuestHelperConfig;
 import com.questhelper.questinfo.HelperConfig;
 import com.questhelper.steps.DetailedQuestStep;
 import com.questhelper.steps.QuestStep;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.EnumMap;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
+import static com.questhelper.requirements.util.LogicHelper.and;
 import static com.questhelper.requirements.util.LogicHelper.not;
+import static com.questhelper.requirements.util.LogicHelper.or;
 
 public class ChartingHelper extends ComplexStateQuestHelper
 {
@@ -60,10 +63,33 @@ public class ChartingHelper extends ComplexStateQuestHelper
 		PROXIMITY
 	}
 
-	private final String SELECTION_METHOD = "chartingSelectionMethod";
+	private enum OceanFilter
+	{
+		ALL,
+		ARDENT_OCEAN,
+		WESTERN_OCEAN,
+		SUNSET_OCEAN,
+		UNQUIET_OCEAN,
+		SHROUDED_OCEAN,
+		NORTHERN_OCEAN,
+		BONUS;
 
-	private final DetailedQuestStep overviewStep = new DetailedQuestStep(this, "You have no more things you can chart at your current level.");
+		static OceanFilter fromOcean(String ocean)
+		{
+			if (ocean == null || ocean.isEmpty())
+			{
+				return BONUS;
+			}
+			return valueOf(ocean.toUpperCase(Locale.ROOT).replace(' ', '_'));
+		}
+	}
+
+	private final String SELECTION_METHOD = "chartingSelectionMethod";
+	private final String OCEAN_FILTER = "chartingOceanFilter";
+
+	private final DetailedQuestStep overviewStep = new DetailedQuestStep(this, "You have no more things you can chart at your current level. If you have an Ocean Filter selected, you can change it in this helper's config.");
 	private final List<QuestStep> chartingSteps = new ArrayList<>();
+	private final Map<QuestStep, Requirement> matchesOceanFilter = new LinkedHashMap<>();
 	private List<PanelDetails> panelDetails = new ArrayList<>();
 
 	@Override
@@ -81,6 +107,9 @@ public class ChartingHelper extends ComplexStateQuestHelper
 	private void buildSteps()
 	{
 		chartingSteps.clear();
+		matchesOceanFilter.clear();
+		Map<OceanFilter, Requirement> oceanFilterRequirements = new EnumMap<>(OceanFilter.class);
+		var showAllOceans = oceanFilterRequirement(OceanFilter.ALL);
 		Map<String, List<ChartingTaskInterface>> stepsBySea = new LinkedHashMap<>();
 
 		for (ChartingSeaSection section : ChartingTasksData.getSections())
@@ -90,6 +119,11 @@ public class ChartingHelper extends ComplexStateQuestHelper
 			{
 				ChartingTaskInterface step = createStep(definition);
 				QuestStep questStep = (QuestStep) step;
+
+				var ocean = OceanFilter.fromOcean(definition.getOcean());
+				var matchesFilter = or(showAllOceans, oceanFilterRequirements.computeIfAbsent(ocean, this::oceanFilterRequirement));
+				matchesOceanFilter.put(questStep, matchesFilter);
+				questStep.conditionToHideInSidebar(or(questStep.getConditionToHide(), not(matchesFilter)));
 
 				chartingSteps.add(questStep);
 				steps.add(step);
@@ -103,11 +137,15 @@ public class ChartingHelper extends ComplexStateQuestHelper
 		buildSidePanel(stepsBySea);
 	}
 
+	private Requirement oceanFilterRequirement(OceanFilter filter)
+	{
+		return new RuneliteRequirement(configManager, OCEAN_FILTER, OceanFilter.ALL.name(), filter.name(), filter.name(), Collections.emptyMap());
+	}
+
 	private void buildSidePanel(Map<String, List<ChartingTaskInterface>> stepsBySea)
 	{
 		var topLevelPanel = new TopLevelPanelDetails("Sea charting");
 
-		// Map sea names to their sections to get IDs
 		Map<String, ChartingSeaSection> seaNameToSection = new LinkedHashMap<>();
 		for (ChartingSeaSection section : ChartingTasksData.getSections())
 		{
@@ -168,7 +206,6 @@ public class ChartingHelper extends ComplexStateQuestHelper
 	{
 		buildSteps();
 
-		// Initialize default config value if not set
 		String selectionMethodName = configManager.getRSProfileConfiguration(QuestHelperConfig.QUEST_BACKGROUND_GROUP, SELECTION_METHOD);
 		if (selectionMethodName == null)
 		{
@@ -181,7 +218,7 @@ public class ChartingHelper extends ComplexStateQuestHelper
 			if (step instanceof ChartingTaskInterface)
 			{
 				var chartingStep = (ChartingTaskInterface) step;
-				chartingConditionalStep.addStep(chartingStep.getCanDoRequirement(), step);
+				chartingConditionalStep.addStep(and(chartingStep.getCanDoRequirement(), matchesOceanFilter.get(step)), step);
 			}
 		}
 		return chartingConditionalStep;
@@ -191,7 +228,8 @@ public class ChartingHelper extends ComplexStateQuestHelper
 	public List<HelperConfig> getConfigs()
 	{
 		HelperConfig selectionMethodConfig = new HelperConfig("Selection Method", SELECTION_METHOD, SelectionMethod.values());
-		return List.of(selectionMethodConfig);
+		HelperConfig oceanFilterConfig = new HelperConfig("Ocean Filter", OCEAN_FILTER, OceanFilter.values());
+		return List.of(selectionMethodConfig, oceanFilterConfig);
 	}
 
 	@Override
@@ -207,14 +245,13 @@ public class ChartingHelper extends ComplexStateQuestHelper
 			return null;
 		}
 
-		if (steps.size() == 1)
-		{
-			return steps.get(0).getIncompleteRequirement();
-		}
-
 		var requirements = steps.stream()
-			.map(ChartingTaskInterface::getIncompleteRequirement)
+			.map(step -> and(step.getIncompleteRequirement(), matchesOceanFilter.get((QuestStep) step)))
 			.toArray(Requirement[]::new);
-		return new Conditions(LogicType.OR, requirements);
+		if (requirements.length == 1)
+		{
+			return requirements[0];
+		}
+		return or(requirements);
 	}
 }

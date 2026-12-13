@@ -26,6 +26,7 @@ package com.questhelper.panel.skillfiltering;
 
 import com.questhelper.QuestHelperConfig;
 import com.questhelper.config.RewardFiltering;
+import com.questhelper.config.SkillFiltering;
 import net.runelite.client.config.ConfigManager;
 import net.runelite.client.ui.ColorScheme;
 
@@ -65,9 +66,9 @@ public class SkillIconButton extends JButton
 			@Override
 			public void mousePressed(MouseEvent mouseEvent)
 			{
-				if (isEnabled("skillfilter"))
+				if (isEnabled(SkillFiltering.CONFIG_KEY_PREFIX))
 				{
-					setConfig("skillfilter", false);
+					setConfig(SkillFiltering.CONFIG_KEY_PREFIX, false);
 					setConfig(RewardFiltering.CONFIG_KEY_PREFIX, true);
 				}
 				else if (isEnabled(RewardFiltering.CONFIG_KEY_PREFIX))
@@ -76,7 +77,7 @@ public class SkillIconButton extends JButton
 				}
 				else
 				{
-					setConfig("skillfilter", true);
+					setConfig(SkillFiltering.CONFIG_KEY_PREFIX, true);
 				}
 				updateAppearance();
 				setBackground(currentColor.brighter());
@@ -98,7 +99,7 @@ public class SkillIconButton extends JButton
 
 	private void updateAppearance()
 	{
-		if (isEnabled("skillfilter"))
+		if (isEnabled(SkillFiltering.CONFIG_KEY_PREFIX))
 		{
 			currentColor = FILTERED_COLOR;
 			setToolTipText("Only show quests that reward experience in " + skillName);

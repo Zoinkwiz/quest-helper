@@ -39,6 +39,8 @@ import java.util.stream.Collectors;
 
 public class SkillFiltering
 {
+	public static final String CONFIG_KEY_PREFIX = "skillfilter";
+
 	/**
 	 * Recursively get all quest requirements
 	 *
@@ -74,7 +76,7 @@ public class SkillFiltering
 	public static boolean questPassesSkillFilter(QuestHelper questHelper)
 	{
 		List<Skill> skillsToFilterOut = Arrays.stream(Skill.values())
-			.filter(skill -> "true".equals(questHelper.getConfigManager().getConfiguration(QuestHelperConfig.QUEST_BACKGROUND_GROUP, "skillfilter" + skill.getName())))
+			.filter(skill -> "true".equals(questHelper.getConfigManager().getConfiguration(QuestHelperConfig.QUEST_BACKGROUND_GROUP, CONFIG_KEY_PREFIX + skill.getName())))
 			.collect(Collectors.toList());
 
 		boolean passesAll = true;

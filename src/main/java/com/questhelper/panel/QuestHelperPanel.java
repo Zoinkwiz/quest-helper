@@ -27,6 +27,7 @@ package com.questhelper.panel;
 import com.questhelper.QuestHelperConfig;
 import com.questhelper.QuestHelperPlugin;
 import com.questhelper.config.RewardFiltering;
+import com.questhelper.config.SkillFiltering;
 import com.questhelper.managers.QuestManager;
 import com.questhelper.panel.regionfiltering.RegionFilterPanel;
 import com.questhelper.panel.skillfiltering.SkillFilterPanel;
@@ -926,7 +927,7 @@ public class QuestHelperPanel extends PluginPanel
 		var numFilteredSkills = 0;
 		for (var skill : Skill.values())
 		{
-			var isFiltered = "true".equals(configManager.getConfiguration(QuestHelperConfig.QUEST_BACKGROUND_GROUP, "skillfilter" + skill.getName()))
+			var isFiltered = "true".equals(configManager.getConfiguration(QuestHelperConfig.QUEST_BACKGROUND_GROUP, SkillFiltering.CONFIG_KEY_PREFIX + skill.getName()))
 				|| "true".equals(configManager.getConfiguration(QuestHelperConfig.QUEST_BACKGROUND_GROUP, RewardFiltering.CONFIG_KEY_PREFIX + skill.getName()));
 			if (isFiltered)
 			{

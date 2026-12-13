@@ -137,6 +137,7 @@ public class RFDSirAmikVarze extends BasicQuestHelper
 		sweetcorn = new ItemRequirement("Sweetcorn", ItemID.SWEETCORN);
 
 		axe = new ItemRequirement("Any axe", ItemCollections.AXES).isNotConsumed();
+		axe.setTooltip("Only needed to get a vanilla pod from the Kharazi Jungle.");
 		machete = new ItemRequirement("Any machete", ItemCollections.MACHETE).isNotConsumed();
 		radimusNotes = new ItemRequirement("Radimus notes", ItemID.THKARAMJAMAP).isNotConsumed();
 		radimusNotes.addAlternates(ItemID.THKARAMJAMAPCOMP);
@@ -149,6 +150,7 @@ public class RFDSirAmikVarze extends BasicQuestHelper
 			macheteAndRadimus = new ItemRequirements("Machete and Radimus notes",
 				machete, radimusNotes);
 		}
+		macheteAndRadimus.setTooltip("Only needed to get a vanilla pod from the Kharazi Jungle.");
 		vanillaPod = new ItemRequirement("Vanilla pod", ItemID.CHICKENQUEST_VANILLA_POD);
 		vanillaPod.setTooltip("You can get a pod from the Kharazi Jungle. Bring an axe and machete to get in");
 		vanillaPod.setHighlightInInventory(true);
@@ -309,14 +311,14 @@ public class RFDSirAmikVarze extends BasicQuestHelper
 	@Override
 	public List<ItemRequirement> getItemRequirements()
 	{
-		return Arrays.asList(axe, macheteAndRadimus, dramenStaffOrLunar, rawChicken, bucketOfMilk,
+		return Arrays.asList(dramenStaffOrLunar, rawChicken, bucketOfMilk,
 			potOfCream, cornflour, dramenBranch, vanillaPod, pestleAndMortar, iceGloves);
 	}
 
 	@Override
 	public List<ItemRequirement> getItemRecommended()
 	{
-		return Arrays.asList(combatGear, antidragonShield, antifirePotion, draynorVillageTele, lumbridgeTele);
+		return Arrays.asList(combatGear, antidragonShield, antifirePotion, axe, macheteAndRadimus, draynorVillageTele, lumbridgeTele);
 	}
 
 	@Override

@@ -418,7 +418,7 @@ public class EaglesPeak extends BasicQuestHelper
 
 		sneakPastEagle = new NpcStep(this, NpcID.EAGLEPEAK_EAGLE_GUARD, new WorldPoint(2008, 4955, 3),
 			"Go through the feather door and sneak past the Eagle whilst wearing your eagle disguise.",
-			fakeBeak.equipped(), eagleCape.equipped());
+			fakeBeak.equipped(), eagleCape.equipped(1));
 
 		speakToNickolaus = new NpcStep(this, NpcID.EAGLEPEAK_NICKOLAUS_NORMAL, new WorldPoint(2006, 4960, 3),
 			"Speak to Nickolaus.",

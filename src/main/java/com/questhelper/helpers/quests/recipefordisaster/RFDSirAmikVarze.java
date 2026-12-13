@@ -240,7 +240,7 @@ public class RFDSirAmikVarze extends BasicQuestHelper
 		enterKitchen = new ObjectStep(this, ObjectID.HUNDRED_PORTAL_DOOR1, new WorldPoint(1861, 5316, 0), "Talk to the Lumbridge Cook.");
 		talkToCook = new NpcStep(this, NpcID.COOK, new WorldPoint(3209, 3215, 0),
 			"Talk to the Lumbridge Cook and ask him all the options about Sir Amik Varze.");
-		talkToCook.addDialogSteps("More...", "Protecting Sir Amik Varze");
+		talkToCook.addDialogSteps("Can we talk about what happened in the dining room?", "More...", "Protecting Sir Amik Varze");
 		talkToCook.addSubSteps(enterKitchen);
 
 		talkToWom = new NpcStep(this, NpcID.WISE_OLD_MAN, new WorldPoint(3088, 3255, 0), "Talk to the Wise Old Man in Draynor Village about strange beasts and the Evil Chicken.");

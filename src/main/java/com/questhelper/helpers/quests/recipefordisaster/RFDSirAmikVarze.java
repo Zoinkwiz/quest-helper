@@ -62,7 +62,7 @@ public class RFDSirAmikVarze extends BasicQuestHelper
 		vanillaPod, dramenStaffOrLunar, dramenBranch, pestleAndMortar, iceGloves, rawChicken, antidragonShield,
 		antifirePotion, radimusNotes, bruleeWithEgg, baseBrulee, uncookedBrulee, finishedBrulee, finishedBruleeHighlighted,
 		milkyMixture, cornflourMixture, evilEgg, token, cinnamon, pestleAndMortarHighlighted, tokenHighlighted;
-	ItemRequirement draynorVillageTele, lumbridgeTele, iceGlovesOrShield;
+	ItemRequirement draynorVillageTele, lumbridgeTele;
 
 	Requirement inDiningRoom, talkedToWom, inEvilChickenLair, inZanaris, inDraynorVillage, hasEggAndToken, tokenNearby, eggNearby;
 
@@ -137,7 +137,6 @@ public class RFDSirAmikVarze extends BasicQuestHelper
 		sweetcorn = new ItemRequirement("Sweetcorn", ItemID.SWEETCORN);
 
 		axe = new ItemRequirement("Any axe", ItemCollections.AXES).isNotConsumed();
-		axe.setTooltip("Only needed to get a vanilla pod from the Kharazi Jungle.");
 		machete = new ItemRequirement("Any machete", ItemCollections.MACHETE).isNotConsumed();
 		radimusNotes = new ItemRequirement("Radimus notes", ItemID.THKARAMJAMAP).isNotConsumed();
 		radimusNotes.addAlternates(ItemID.THKARAMJAMAPCOMP);
@@ -150,7 +149,6 @@ public class RFDSirAmikVarze extends BasicQuestHelper
 			macheteAndRadimus = new ItemRequirements("Machete and Radimus notes",
 				machete, radimusNotes);
 		}
-		macheteAndRadimus.setTooltip("Only needed to get a vanilla pod from the Kharazi Jungle.");
 		vanillaPod = new ItemRequirement("Vanilla pod", ItemID.CHICKENQUEST_VANILLA_POD);
 		vanillaPod.setTooltip("You can get a pod from the Kharazi Jungle. Bring an axe and machete to get in");
 		vanillaPod.setHighlightInInventory(true);
@@ -172,9 +170,6 @@ public class RFDSirAmikVarze extends BasicQuestHelper
 		rawChicken.setHighlightInInventory(true);
 		antidragonShield = new ItemRequirement("Anti-dragon shield", ItemCollections.ANTIFIRE_SHIELDS).isNotConsumed();
 		antifirePotion = new ItemRequirement("Antifire potion", ItemCollections.ANTIFIRE);
-		iceGlovesOrShield = new ItemRequirements(LogicType.OR, "Ice gloves or anti-dragon shield",
-			iceGloves, antidragonShield).equipped();
-		iceGlovesOrShield.setTooltip("Ice gloves prevent all damage, an anti-dragon shield reduces it to 5 or less. Without either you take up to 50 damage.");
 		combatGear = new ItemRequirement("Combat gear", -1, -1).isNotConsumed();
 		combatGear.setDisplayItemId(BankSlotIcons.getCombatGear());
 		draynorVillageTele = new ItemRequirement("Draynor Village teleport", ItemCollections.AMULET_OF_GLORIES, 1);
@@ -267,8 +262,7 @@ public class RFDSirAmikVarze extends BasicQuestHelper
 		pickUpToken = new ItemStep(this, "Pick up the dragon token.", token);
 		grindBranch = new DetailedQuestStep(this, "Use a pestle and mortar on the dramen branch.", pestleAndMortarHighlighted, dramenBranch);
 		useCinnamonOnBrulee = new DetailedQuestStep(this, "Use the cinnamon on the brulee.", cinnamon, bruleeWithEgg);
-		rubToken = new DetailedQuestStep(this, "Rub the dragon token in Lumbridge or Zanaris and ask the fairy dragon to flambe your brulee.", tokenHighlighted, uncookedBrulee);
-		((DetailedQuestStep) rubToken).addRecommended(iceGlovesOrShield);
+		rubToken = new DetailedQuestStep(this, "Equip your Ice Gloves and rub the dragon token in Lumbridge or Zanaris. Ask the fairy dragon to cook your brulee.", tokenHighlighted, uncookedBrulee, iceGloves);
 		rubToken.addDialogSteps("Please flambe this creme brulee for me.", "Go ahead, I'll be fine.");
 
 		enterDiningRoomAgain = new ObjectStep(this, ObjectID.HUNDRED_LUMBRIDGE_DOOR, new WorldPoint(3207, 3217, 0), "Go give the Brulee to Sir Amik Varze to finish the quest.", finishedBrulee);
@@ -316,14 +310,14 @@ public class RFDSirAmikVarze extends BasicQuestHelper
 	@Override
 	public List<ItemRequirement> getItemRequirements()
 	{
-		return Arrays.asList(dramenStaffOrLunar, rawChicken, bucketOfMilk,
-			potOfCream, cornflour, dramenBranch, vanillaPod, pestleAndMortar);
+		return Arrays.asList(axe, macheteAndRadimus, dramenStaffOrLunar, rawChicken, bucketOfMilk,
+			potOfCream, cornflour, dramenBranch, vanillaPod, pestleAndMortar, iceGloves);
 	}
 
 	@Override
 	public List<ItemRequirement> getItemRecommended()
 	{
-		return Arrays.asList(combatGear, antidragonShield, antifirePotion, iceGloves, axe, macheteAndRadimus, draynorVillageTele, lumbridgeTele);
+		return Arrays.asList(combatGear, antidragonShield, antifirePotion, draynorVillageTele, lumbridgeTele);
 	}
 
 	@Override
@@ -381,8 +375,8 @@ public class RFDSirAmikVarze extends BasicQuestHelper
 		allSteps.add(tokenAndEggPanel);
 		allSteps.add(new PanelDetails("Making the brulee", Arrays.asList(useMilkOnCream, useCornflourOnMilky, addPodToCornflourMixture,
 			useEggOnBrulee, grindBranch, useCinnamonOnBrulee, rubToken, useBruleeOnVarze),
-			Arrays.asList(bucketOfMilk, potOfCream, cornflour, pestleAndMortar, dramenBranch, vanillaPod, evilEgg, token),
-			Arrays.asList(iceGloves, lumbridgeTele)));
+			Arrays.asList(bucketOfMilk, potOfCream, cornflour, pestleAndMortar, dramenBranch, vanillaPod, evilEgg, token, iceGloves),
+			Arrays.asList(lumbridgeTele)));
 
 		return allSteps;
 	}

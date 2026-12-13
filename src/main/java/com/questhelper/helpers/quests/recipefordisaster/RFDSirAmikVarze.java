@@ -165,7 +165,7 @@ public class RFDSirAmikVarze extends BasicQuestHelper
 
 		iceGloves = new ItemRequirement("Ice gloves or smiths gloves(i)", ItemID.ICE_GLOVES).equipped().isNotConsumed();
 		iceGloves.addAlternates(ItemID.SMITHING_UNIFORM_GLOVES_ICE);
-		iceGloves.setTooltip("Although optional, you'll take a lot of damage if you're not wearing them");
+		iceGloves.setTooltip("Without them you take up to 50 damage. Alternatively, an anti-dragon shield reduces it to 5 or less.");
 		rawChicken = new ItemRequirement("Raw chicken", ItemID.RAW_CHICKEN);
 		rawChicken.setHighlightInInventory(true);
 		antidragonShield = new ItemRequirement("Anti-dragon shield", ItemCollections.ANTIFIRE_SHIELDS).isNotConsumed();
@@ -240,7 +240,7 @@ public class RFDSirAmikVarze extends BasicQuestHelper
 		enterKitchen = new ObjectStep(this, ObjectID.HUNDRED_PORTAL_DOOR1, new WorldPoint(1861, 5316, 0), "Talk to the Lumbridge Cook.");
 		talkToCook = new NpcStep(this, NpcID.COOK, new WorldPoint(3209, 3215, 0),
 			"Talk to the Lumbridge Cook and ask him all the options about Sir Amik Varze.");
-		talkToCook.addDialogSteps("More...", "Protecting Sir Amik Varze");
+		talkToCook.addDialogSteps("Can we talk about what happened in the dining room?", "More...", "Protecting Sir Amik Varze");
 		talkToCook.addSubSteps(enterKitchen);
 
 		talkToWom = new NpcStep(this, NpcID.WISE_OLD_MAN, new WorldPoint(3088, 3255, 0), "Talk to the Wise Old Man in Draynor Village about strange beasts and the Evil Chicken.");
@@ -257,12 +257,13 @@ public class RFDSirAmikVarze extends BasicQuestHelper
 		killEvilChicken = new NpcStep(this, NpcID.CHICKENQUEST_EVIL_CHICKEN, new WorldPoint(2455, 4399, 0), "Kill the Evil Chicken in the north of the range. Pray protect from magic against it.");
 		pickUpEgg = new ItemStep(this, "Pick up the evil chicken egg.", evilEgg);
 		useEggOnBrulee = new DetailedQuestStep(this, "Use the evil chickens egg on the brulee.", evilEgg, baseBrulee, pestleAndMortar);
-		killBlackDragon = new NpcStep(this, NpcID.BLACK_DRAGON, new WorldPoint(2461, 4367, 0), "Kill a black dragon.", combatGear, antidragonShield);
+		killBlackDragon = new NpcStep(this, NpcID.BLACK_DRAGON, new WorldPoint(2461, 4367, 0), "Kill a black dragon.", true,
+			combatGear, antidragonShield);
 		pickUpToken = new ItemStep(this, "Pick up the dragon token.", token);
 		grindBranch = new DetailedQuestStep(this, "Use a pestle and mortar on the dramen branch.", pestleAndMortarHighlighted, dramenBranch);
 		useCinnamonOnBrulee = new DetailedQuestStep(this, "Use the cinnamon on the brulee.", cinnamon, bruleeWithEgg);
 		rubToken = new DetailedQuestStep(this, "Equip your Ice Gloves and rub the dragon token in Lumbridge or Zanaris. Ask the fairy dragon to cook your brulee.", tokenHighlighted, uncookedBrulee, iceGloves);
-		rubToken.addDialogStep("Please flambe this creme brulee for me.");
+		rubToken.addDialogSteps("Please flambe this creme brulee for me.", "Go ahead, I'll be fine.");
 
 		enterDiningRoomAgain = new ObjectStep(this, ObjectID.HUNDRED_LUMBRIDGE_DOOR, new WorldPoint(3207, 3217, 0), "Go give the Brulee to Sir Amik Varze to finish the quest.", finishedBrulee);
 		((ObjectStep) enterDiningRoomAgain).addTeleport(lumbridgeTele);

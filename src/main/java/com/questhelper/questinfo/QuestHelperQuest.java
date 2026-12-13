@@ -253,6 +253,7 @@ import com.questhelper.helpers.quests.thegardenofdeath.TheGardenOfDeath;
 import com.questhelper.helpers.quests.thegiantdwarf.TheGiantDwarf;
 import com.questhelper.helpers.quests.thegolem.TheGolem;
 import com.questhelper.helpers.quests.thegrandtree.TheGrandTree;
+import com.questhelper.helpers.quests.thegraveyard.TheGraveyard;
 import com.questhelper.helpers.quests.thegreatbrainrobbery.TheGreatBrainRobbery;
 import com.questhelper.helpers.quests.thehandinthesand.TheHandInTheSand;
 import com.questhelper.helpers.quests.theheartofdarkness.TheHeartOfDarkness;
@@ -508,6 +509,7 @@ public enum QuestHelperQuest
 	A_NEW_LEAF(new ANewLeaf(), Quest.A_NEW_LEAF, QuestVarbits.QUEST_A_NEW_LEAF, QuestDetails.Type.P2P, QuestDetails.Difficulty.INTERMEDIATE),
 	DADDYS_HOME(new DaddysHome(), Quest.DADDYS_HOME, QuestVarbits.QUEST_DADDYS_HOME, QuestDetails.Type.P2P, QuestDetails.Difficulty.NOVICE),
 	RAG_AND_BONE_MAN_III(new RagAndBoneManIII(), Quest.RAG_AND_BONE_MAN_III, QuestVarbits.QUEST_RAG_AND_BONE_MAN_III, QuestDetails.Type.P2P, QuestDetails.Difficulty.EXPERIENCED),
+	THE_GRAVEYARD(new TheGraveyard(), Quest.THE_GRAVEYARD, QuestVarbits.QUEST_THE_GRAVEYARD, QuestDetails.Type.P2P, QuestDetails.Difficulty.MASTER),
 	//Miniquests
 	ENTER_THE_ABYSS(new EnterTheAbyss(), Quest.ENTER_THE_ABYSS, QuestVarPlayer.QUEST_ENTER_THE_ABYSS, QuestDetails.Type.MINIQUEST, QuestDetails.Difficulty.MINIQUEST),
 	BEAR_YOUR_SOUL(new BearYourSoul(), Quest.BEAR_YOUR_SOUL, QuestVarbits.QUEST_BEAR_YOUR_SOUL, QuestDetails.Type.MINIQUEST, QuestDetails.Difficulty.MINIQUEST),

@@ -391,7 +391,7 @@ public class HolyGrail extends BasicQuestHelper
 		finishQuest.addStep(grail, this.finishQuest);
 		finishQuest.addStep(inFisherKingCastle2ThirdFloor, takeGrail);
 		finishQuest.addStep(inFisherKingCastle2SecondFloor, goUpNewCastleLadder);
-		finishQuest.addStep(or(inFisherKingCastle2BottomFloor, fisherKingCastleOuterDoorOpen), goUpNewCastleStairs);
+		finishQuest.addStep(or(inFisherKingCastle2BottomFloor, and(inFisherKingRealm, fisherKingCastleOuterDoorOpen)), goUpNewCastleStairs);
 		finishQuest.addStep(inFisherKingRealm, openFisherKingCastleDoor);
 		finishQuest.addStep(inTeleportLocation, blowWhistle2);
 

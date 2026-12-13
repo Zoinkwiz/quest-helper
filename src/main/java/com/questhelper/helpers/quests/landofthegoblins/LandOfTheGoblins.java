@@ -332,7 +332,7 @@ public class LandOfTheGoblins extends BasicQuestHelper
 		inGoblinCave = new ZoneRequirement(goblinCave);
 		FollowerRequirement zanikFollowing = new FollowerRequirement("Zanik", NpcID.LOTG_ZANIK_FOLLOWER);
 		inGoblinCaveWithZanik = new Conditions(LogicType.AND, inGoblinCave, zanikFollowing);
-		unlockedDoor = new VarbitRequirement(QuestHelperQuest.LAND_OF_THE_GOBLINS.getId(), 36, Operation.GREATER_EQUAL);
+		unlockedDoor = new VarbitRequirement(VarbitID.LOTG, 36, Operation.GREATER_EQUAL);
 
 		saragorgakKey = new ItemRequirement("Saragorgak key", ItemID.LOTG_KEY_WHITE).alsoCheckBank();
 		yurkolgokhKey = new ItemRequirement("Yurkolgokh key", ItemID.LOTG_KEY_YELLOW).alsoCheckBank();
@@ -368,7 +368,7 @@ public class LandOfTheGoblins extends BasicQuestHelper
 		recommendedCombatLevel = new CombatLevelRequirement(65);
 		tinderbox = new ItemRequirement("Tinderbox", ItemID.TINDERBOX);
 		tinderbox.setTooltip("If using an extinguishable light source");
-		dorgeshKaanSphereRec = new ItemRequirement("Dorgesh-Kaan sphere", ItemID.DORGESH_TELEPORT_ARTIFACT, 2);
+		dorgeshKaanSphereRec = new ItemRequirement("Dorgesh-kaan sphere", ItemID.DORGESH_TELEPORT_ARTIFACT, 2);
 		dramenStaff = new ItemRequirement("Dramen staff", ItemID.DRAMEN_STAFF);
 		dramenStaff.addAlternates(ItemID.LUNAR_MOONCLAN_LIMINAL_STAFF);
 		dramenStaff.setTooltip("For transportation via fairy rings");
@@ -398,7 +398,7 @@ public class LandOfTheGoblins extends BasicQuestHelper
 		blackGoblinMail = new ItemRequirement("Black goblin mail", ItemID.GOBLIN_ARMOUR_BLACK);
 		blackGoblinMailEquipped = new ItemRequirement("Black goblin mail", ItemID.GOBLIN_ARMOUR_BLACK, 1, true);
 		inNorthEastRoom = new Conditions(LogicType.OR, new ZoneRequirement(northEastRoomSouth), new ZoneRequirement(northEastRoomNorth));
-		dorgeshKaanSphere = new ItemRequirement("Dorgesh-Kaan sphere", ItemID.DORGESH_TELEPORT_ARTIFACT);
+		dorgeshKaanSphere = new ItemRequirement("Dorgesh-kaan sphere", ItemID.DORGESH_TELEPORT_ARTIFACT);
 		blackDyeOrBlackGoblinMail = new Conditions(LogicType.OR, blackDye, blackGoblinMail);
 
 		knowsAboutWhitefish = new VarbitRequirement(VarbitID.LOTG_KNOW_ABOUT_FISH, 1);
@@ -487,7 +487,7 @@ public class LandOfTheGoblins extends BasicQuestHelper
 		((ObjectStep) goBackToGoblinCave).addTeleport(skillsNecklace.quantity(1).named("Skills necklace (Fishing Guild [1])"));
 		pickBlackMushrooms = new ObjectStep(this, ObjectID.GOLEM_BLACK_MUSHROOMS, new WorldPoint(2577, 9845, 0), "Pick some black mushrooms and use it on a vial to make black dye.",
 			goblinPotion, vial, pestleAndMortar, noEquippedItems);
-		makeBlackDye = new DetailedQuestStep(this, "Make black dye by using the blackmushrooms on a vial.", blackMushroom.highlighted(), vial.highlighted(), pestleAndMortar);
+		makeBlackDye = new DetailedQuestStep(this, "Make black dye by using the black mushrooms on a vial.", blackMushroom.highlighted(), vial.highlighted(), pestleAndMortar);
 		goToGuards = new DetailedQuestStep(this, new WorldPoint(2580, 9850, 0), "Go to the area outside the temple near the guards.", goblinPotion, noEquippedItems);
 		drinkGoblinPotion = new DetailedQuestStep(this, "Drink the goblin potion.", goblinPotionHighlight, noEquippedItems);
 		confirmGoblin = new WidgetStep(this, "Confirm to become a goblin. Your selection doesn't matter.", 739, 31);
@@ -502,7 +502,7 @@ public class LandOfTheGoblins extends BasicQuestHelper
 		enterNorthEastRoom = new NpcStep(this, NpcID.LOTG_GOBLIN_GUARD_BLACK, new WorldPoint(3753, 4329, 0), "Pass by the guard to the northeastern room. WARNING: If you teleport away with a full inventory and while wearing the goblin mail, it will be DESTROYED.", blackGoblinMail.highlighted().equipped());
 		enterNorthEastRoomForKey = new NpcStep(this, NpcID.LOTG_GOBLIN_GUARD_BLACK, new WorldPoint(3753, 4329, 0), "Pass by the guard to the northeastern room again.", blackGoblinMail.highlighted().equipped());
 
-		searchCrateForSphere = new ObjectStep(this, ObjectID.LOTG_SPHERE_CRATE, new WorldPoint(3757, 4342, 0), "Search the crate for a Dorgesh-Kaan sphere.");
+		searchCrateForSphere = new ObjectStep(this, ObjectID.LOTG_SPHERE_CRATE, new WorldPoint(3757, 4342, 0), "Search the crate for a Dorgesh-kaan sphere.");
 		talkToZanikInCell = new NpcStep(this, NpcID.LOTG_ZANIK, new WorldPoint(3751, 4343, 0), "Talk to Zanik in the cell.", dorgeshKaanSphere);
 		leaveNorthEastRoom = new NpcStep(this, NpcID.LOTG_GOBLIN_GUARD_BLACK, new WorldPoint(3753, 4329, 0), "Pass by the guard to leave the northeastern room.");
 		talkToPriestInTemple = new NpcStep(this, NpcID.LOTG_GOBLIN_HIGH_PRIEST, new WorldPoint(3744, 4328, 0), "Talk to High Priest Bighead. When prompted, answer in this order: True, False, False.");
@@ -534,15 +534,15 @@ public class LandOfTheGoblins extends BasicQuestHelper
 		goToGuardsNoDye = new DetailedQuestStep(this, new WorldPoint(2580, 9850, 0), "Go to the area outside the temple near the guards.", goblinPotion, noEquippedItems);
 		drinkGoblinPotionNoDye = new DetailedQuestStep(this, "Drink the goblin potion.", goblinPotionHighlight, noEquippedItems);
 		talkToGuardAsGoblinNoDye = new NpcStep(this, NpcID.LOTG_GOBLIN_GUARD1, new WorldPoint(2580, 9852, 0), "Talk to the goblin guard to enter the temple. If you want, you can tell them to guess your name until you get one you like.");
-		talkToGuardAsGoblin.addDialogStep("Me want get into temple.");
-		talkToGuardAsGoblin.addDialogStep(Pattern.compile("^Yes, me .*"));
-		talkToGuardAsGoblin.addDialogStep("Yes.");
+		talkToGuardAsGoblinNoDye.addDialogStep("Me want get into temple.");
+		talkToGuardAsGoblinNoDye.addDialogStep(Pattern.compile("^Yes, me .*"));
+		talkToGuardAsGoblinNoDye.addDialogStep("Yes.");
 
 		pickpocketPriest = new NpcStep(this, NpcID.LOTG_GOBLIN_PRIEST_BLACK_2OP, new WorldPoint(3754, 4340, 0), "Pickpocket a key from the priest.");
 		talkToAggie = new NpcStep(this, NpcID.AGGIE, new WorldPoint(3086, 3258, 0), "Talk to Aggie in Draynor Village.");
 		((NpcStep) talkToAggie).addAlternateNpcs(NpcID.AGGIE_1OP);
 		((NpcStep) talkToAggie).addTeleport(draynorTeleport.quantity(1).named("Amulet of glory (Draynor Village [3])"));
-		talkToAggie.addDialogSteps("Draynor Village", "Can you make dyes for me, please?", "Can you make black or white dye?", "Thanks.");
+		talkToAggie.addDialogSteps("Draynor Village", "What could you make for me?", "Can you make dyes for me, please?", "Can you make black or white dye?", "Thanks.");
 		goToHemenster = new ObjectStep(this, ObjectID.FISHINGGATECLOSEDR, new WorldPoint(2642, 3441, 0), "Go to Hemenster to catch a whitefish.", fishingRod, rawSlimyEel);
 		((ObjectStep) goToHemenster).addTeleport(combatBracelet.named("Combat bracelet (Ranging Guild [4])"));
 		goToHemenster.addDialogSteps("Ranging Guild", "I need to catch a Hemenster Whitefish.");
@@ -550,7 +550,7 @@ public class LandOfTheGoblins extends BasicQuestHelper
 		talkToAggieWithFish = new NpcStep(this, NpcID.AGGIE, new WorldPoint(3086, 3258, 0), "Bring the whitefish and black goblin mail to Aggie.", coins, hemensterWhitefish, blackGoblinMail);
 		((NpcStep) talkToAggieWithFish).addAlternateNpcs(NpcID.AGGIE_1OP);
 		((NpcStep) talkToAggieWithFish).addTeleport(draynorTeleport.quantity(1).named("Amulet of glory (Draynor Village [3])"));
-		talkToAggieWithFish.addDialogSteps("Draynor Village", "Can you make dyes for me, please?", "Could you remove the dye from this goblin mail?");
+		talkToAggieWithFish.addDialogSteps("Draynor Village", "What could you make for me?", "Can you make dyes for me, please?", "Could you remove the dye from this goblin mail?");
 		goToTempleWithDyes = new ObjectStep(this, ObjectID.MCANNONCAVE, new WorldPoint(2624, 3393, 0),
 			"", whiteGoblinMail, goblinPotion, huzamogaarbKey, yellowDye, blueDye, orangeDye, purpleDye, noEquippedItems, combatGear);
 		((ObjectStep) goToTempleWithDyes).addTeleport(skillsNecklace.quantity(1).named("Skills necklace (Fishing Guild [1])"));
@@ -572,10 +572,10 @@ public class LandOfTheGoblins extends BasicQuestHelper
 		passOrangeGuard = new NpcStep(this, NpcID.LOTG_GOBLIN_GUARD_ORANGE, new WorldPoint(3753, 4311, 0), "Pass by the guard to enter the south-eastern area.", orangeGoblinMail.equipped().highlighted());
 		passPurpleGuard = new NpcStep(this, NpcID.LOTG_GOBLIN_GUARD_PURPLE, new WorldPoint(3735, 4311, 0), "Pass by the guard to enter the south-western area.", purpleGoblinMail.equipped().highlighted());
 
-		pickpocketWhitePriest = new NpcStep(this, NpcID.LOTG_GOBLIN_PRIEST_WHITE_2OP, new WorldPoint(3727, 4316, 0), "Pickpocket the priest in the western room for the Saragorak key.");
+		pickpocketWhitePriest = new NpcStep(this, NpcID.LOTG_GOBLIN_PRIEST_WHITE_2OP, new WorldPoint(3727, 4316, 0), "Pickpocket the priest in the western room for the Saragorgak key.");
 		pickpocketYellowPriest = new NpcStep(this, NpcID.LOTG_GOBLIN_PRIEST_YELLOW_2OP, new WorldPoint(3727, 4330, 0), "Pickpocket the priest in the north-western room for the Yurkolgokh key.");
 		pickpocketBluePriest = new NpcStep(this, NpcID.LOTG_GOBLIN_PRIEST_BLUE_2OP, new WorldPoint(3760, 4320, 0), "Pickpocket the priest in the eastern room for the Ekeleshuun key.");
-		pickpocketOrangePriest = new NpcStep(this, NpcID.LOTG_GOBLIN_PRIEST_ORANGE_2OP, new WorldPoint(3762, 4318, 0), "Pickpocket the priest in the south-eastern room for the Narogoshuun key.");
+		pickpocketOrangePriest = new NpcStep(this, NpcID.LOTG_GOBLIN_PRIEST_ORANGE_2OP, new WorldPoint(3763, 4310, 0), "Pickpocket the priest in the south-eastern room for the Narogoshuun key.");
 		pickpocketPurplePriest = new NpcStep(this, NpcID.LOTG_GOBLIN_PRIEST_PURPLE_2OP, new WorldPoint(3730, 4302, 0), "Pickpocket the priest in the south-western room for the Horogothgar key.");
 
 		unlockCrypt = new ObjectStep(this, ObjectID.LOTG_TEMPLE_HUGE_DOOR, new WorldPoint(3744, 4332, 0), "Unlock the door using the 6 keys. You may leave to gear up after unlocking it.", huzamogaarbKey, saragorgakKey, yurkolgokhKey, ekeleshuunKey, nargoshuunKey, horogothgarKey);
@@ -614,20 +614,20 @@ public class LandOfTheGoblins extends BasicQuestHelper
 		climbDorgeshKaanStairsF1 = new ObjectStep(this, ObjectID.DORGESH_2STAIRS_POSH, new WorldPoint(2723, 5253, 1), "Climb up the stairs to the south to enter the Dorgesh-Kaan cave.");
 		climbLadderTop = new ObjectStep(this, ObjectID.DORGESH_CAVES_LADDER_DOWN, new WorldPoint(2719, 5241, 3), "Climb down the ladder to the west.");
 		talkToOldakAtMachine = new NpcStep(this, NpcID.DORGESH_OLDAK_THERE_1OP, new WorldPoint(2741, 5220, 0), "Talk to Oldak near the machine at the fairy ring " +
-			"in the the caves south of Dorgesh-Kaan.");
+			"in the caves south of Dorgesh-Kaan.");
 		inspectMachine = new ObjectStep(this, ObjectID.LOTG_FAIRY_RING_MACHINE_SETUP_THERE, new WorldPoint(2740, 5219, 0), "Fix the machine.");
 
 		increaseFirst = new WidgetStep(this, "Set the first value to 9.", 738, 21);
 		decreaseFirst = new WidgetStep(this, "Set the first value to 9.", 738, 22);
 		increaseSecond = new WidgetStep(this, "Set the second value to 4.", 738, 23);
-		decreaseSecond = new WidgetStep(this, "Set the first value to 4.", 738, 24);
-		increaseThird = new WidgetStep(this, "Set the first value to 1.", 738, 25);
-		decreaseThird = new WidgetStep(this, "Set the first value to 1.", 738, 26);
+		decreaseSecond = new WidgetStep(this, "Set the second value to 4.", 738, 24);
+		increaseThird = new WidgetStep(this, "Set the third value to 1.", 738, 25);
+		decreaseThird = new WidgetStep(this, "Set the third value to 1.", 738, 26);
 		confirmFixMachine = new WidgetStep(this, "Fix the machine.", 738, 39);
 		watchYubiuskCutscene = new DetailedQuestStep(this, "Watch the cutscene.");
 
 		goToYubiusk = new NpcStep(this, NpcID.DORGESH_OLDAK_THERE_1OP, new WorldPoint(2741, 5220, 0),
-			"Talk to Oldak to return to Yu'Biusk.");
+			"Talk to Oldak to return to Yu'biusk.");
 		openBox = new ObjectStep(this, ObjectID.LOTG_BANDOS_SARCOPHAGUS, new WorldPoint(3537, 4389, 0),
 			"Walk up to the strange box and watch the cutscene. Quest complete!");
 
@@ -705,6 +705,12 @@ public class LandOfTheGoblins extends BasicQuestHelper
 	}
 
 	@Override
+	public List<Requirement> getGeneralRecommended()
+	{
+		return Collections.singletonList(recommendedCombatLevel);
+	}
+
+	@Override
 	public QuestPointReward getQuestPointReward()
 	{
 		return new QuestPointReward(2);
@@ -721,7 +727,7 @@ public class LandOfTheGoblins extends BasicQuestHelper
 	@Override
 	public List<UnlockReward> getUnlockRewards() {
 		return Arrays.asList(new UnlockReward("Access to the Goblin Temple"),
-			new UnlockReward("Access to Yu'Biusk (with fairy ring code BLQ)"),
+			new UnlockReward("Access to Yu'biusk (with fairy ring code BLQ)"),
 			new UnlockReward("Ability to purchase plain of mud spheres"),
 			new UnlockReward("Ability to make goblin potions"));
 	}

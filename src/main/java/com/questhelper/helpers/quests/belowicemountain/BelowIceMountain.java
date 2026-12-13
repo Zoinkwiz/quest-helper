@@ -213,6 +213,7 @@ public class BelowIceMountain extends BasicQuestHelper
 		reenterDungeon.addDialogStep("Yes.");
 
 		defeatGuardian = new NpcStep(this, NpcID.BIM_GOLEM_BOSS, "Defeat the Lvl-25 Ancient Guardian. " +
+			"You can safespot it by taking 2 steps south from where the fight starts. " +
 			"Alternatively, with Level 10 Mining, mine the 4 pillars in the corners.");
 		defeatGuardian.addSubSteps(reenterDungeon);
 

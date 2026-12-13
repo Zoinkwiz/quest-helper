@@ -107,21 +107,24 @@ public class QuestHelperBankTagService
 			return newList;
 		}
 
-		List<ItemRequirement> recommendedItems = plugin.getSelectedQuest().getItemRecommended();
-		if (recommendedItems != null)
+		if (!plugin.getConfig().hideRecommendedItems())
 		{
-			recommendedItems = recommendedItems.stream()
-				.filter(Objects::nonNull)
-				.filter(i -> (!onlyGetMissingItems || !i.checkWithAllContainers()) && i.shouldDisplayText(plugin.getClient()))
-				.collect(Collectors.toList());
-		}
+			List<ItemRequirement> recommendedItems = plugin.getSelectedQuest().getItemRecommended();
+			if (recommendedItems != null)
+			{
+				recommendedItems = recommendedItems.stream()
+					.filter(Objects::nonNull)
+					.filter(i -> (!onlyGetMissingItems || !i.checkWithAllContainers()) && i.shouldDisplayText(plugin.getClient()))
+					.collect(Collectors.toList());
+			}
 
-		if (recommendedItems != null && !recommendedItems.isEmpty())
-		{
-			BankTabItems pluginItems = new BankTabItems(RECOMMENDED_TAB_NAME);
-			// Here we specify getItems to avoid a double 'Recommended' title
-			recommendedItems.forEach(item -> getItemsFromRequirement(pluginItems.getItems(), item, item));
-			newList.add(pluginItems);
+			if (recommendedItems != null && !recommendedItems.isEmpty())
+			{
+				BankTabItems pluginItems = new BankTabItems(RECOMMENDED_TAB_NAME);
+				// Here we specify getItems to avoid a double 'Recommended' title
+				recommendedItems.forEach(item -> getItemsFromRequirement(pluginItems.getItems(), item, item));
+				newList.add(pluginItems);
+			}
 		}
 
 		List<PanelDetails> shouldShowSections = questSections.stream()
@@ -144,7 +147,7 @@ public class QuestHelperBankTagService
 					.collect(Collectors.toList());
 			}
 			List<ItemRequirement> recommendedItemsForSection = new ArrayList<>();
-			if (questSection.getRecommended() != null)
+			if (questSection.getRecommended() != null && !plugin.getConfig().hideRecommendedItems())
 			{
 				recommendedItemsForSection = questSection.getRecommended()
 					.stream()

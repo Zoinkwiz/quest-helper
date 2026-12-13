@@ -336,7 +336,7 @@ public class MurderMystery extends BasicQuestHelper
 		);
 		talkedToBob = new Conditions(
 			true,
-			new DialogRequirement("Bob", "What's it to you anyway? If you absolutely", false)
+			new DialogRequirement("Bob", false, "What's it to you anyway?", "If you absolutely")
 		);
 		talkedToCarol = new Conditions(
 			true,
@@ -400,6 +400,78 @@ public class MurderMystery extends BasicQuestHelper
 				checkedElizabeth,
 				checkedFrank
 			)
+		);
+	}
+
+	@Override
+	public List<Requirement> getAllRequirements()
+	{
+		return List.of(
+			pot,
+			pungentPot,
+			criminalsDaggerAny,
+			criminalsDagger,
+			criminalsDaggerFlour,
+			criminalsThread,
+			criminalsThread1,
+			criminalsThread2,
+			criminalsThread3,
+			twoFlypaper,
+			potOfFlourHighlighted,
+			flypaper,
+			unknownPrint,
+			silverNecklace,
+			silverBook,
+			silverBookFlour,
+			silverNecklaceFlour,
+			annaPrint,
+			davidPrint,
+			killersPrint,
+			silverNeedle,
+			silverPot,
+			silverNeedleFlour,
+			silverPotFlour,
+			elizabethPrint,
+			frankPrint,
+			criminalsDaggerHighlighted,
+			criminalsDaggerFlourHighlighted,
+			silverCup,
+			silverCupFlour,
+			silverBottle,
+			silverBottleFlour,
+			bobPrint,
+			carolPrint,
+			heardAboutPoisonSalesman,
+			talkedToPoisonSalesman,
+			talkedToPoisonSalesman2,
+			hadThread,
+			hadPot,
+			hadKillerPrint,
+			annaGuilty,
+			bobGuilty,
+			carolGuilty,
+			davidGuilty,
+			elizabethGuilty,
+			frankGuilty,
+			hasCriminalSilverItem,
+			isUpstairs,
+			hasSuspectPrint,
+			hasSilverItemFlour,
+			talkedToAnna,
+			talkedToBob,
+			talkedToCarol,
+			talkedToDavid,
+			talkedToElizabeth,
+			talkedToFrank,
+			talkedToSuspect,
+			pleaseWaitRequirement,
+			checkedAnna,
+			checkedBob,
+			checkedCarol,
+			checkedDavid,
+			checkedElizabeth,
+			checkedFrank,
+			checkedSuspect
 		);
 	}
 

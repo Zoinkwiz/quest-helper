@@ -229,11 +229,11 @@ public class ErnestTheChicken extends BasicQuestHelper
 		pullLeverToLeave = new ObjectStep(this, ObjectID.HAUNTEDLEVERUP, new WorldPoint(3096, 3357, 0), "Pull the lever to leave the secret room");
 		goToFirstFloorToFinish = new ObjectStep(this, ObjectID.DRAYNOR_MANOR_STAIRS_UP, new WorldPoint(3109, 3364, 0), "Bring all the items to Oddenstein on the top floor.", oilCan, rubberTube, pressureGauge);
 		goToSecondFloor = new ObjectStep(this, ObjectID.DRAYNOR_SPIRALSTAIRS, new WorldPoint(3105, 3363, 1), "Bring all the items to Oddenstein on the top floor.", oilCan, rubberTube, pressureGauge);
-		talkToOddenstein = new NpcStep(this, NpcID.PROFESSOR_ODDENSTEIN, new WorldPoint(3116, 3364, 2), "Talk to Professor Oddenstein on the top floor.");
+		talkToOddenstein = new NpcStep(this, NpcID.PROFESSOR_ODDENSTEIN, new WorldPoint(3111, 3367, 2), "Talk to Professor Oddenstein on the top floor.");
 		talkToOddenstein.addDialogStep("I'm looking for a guy called Ernest.");
 		talkToOddenstein.addDialogStep("Change him back this instant!");
 		talkToOddenstein.addSubSteps(goUpFromBasement, pullLeverToLeave, goToFirstFloorToFinish, goToSecondFloor);
-		talkToOddenteinAgain = new NpcStep(this, NpcID.PROFESSOR_ODDENSTEIN, new WorldPoint(3116, 3364, 2), "Give Professor Oddenstein the items to finish.", oilCan, rubberTube, pressureGauge);
+		talkToOddenteinAgain = new NpcStep(this, NpcID.PROFESSOR_ODDENSTEIN, new WorldPoint(3111, 3367, 2), "Give Professor Oddenstein the items to finish.", oilCan, rubberTube, pressureGauge);
 	}
 
 	@Override

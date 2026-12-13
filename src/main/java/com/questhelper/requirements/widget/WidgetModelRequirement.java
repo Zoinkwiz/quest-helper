@@ -28,6 +28,7 @@ package com.questhelper.requirements.widget;
 
 import lombok.Setter;
 import net.runelite.api.Client;
+import net.runelite.api.annotations.Component;
 import net.runelite.api.widgets.Widget;
 
 public class WidgetModelRequirement extends WidgetPresenceRequirement
@@ -44,6 +45,12 @@ public class WidgetModelRequirement extends WidgetPresenceRequirement
 	public WidgetModelRequirement(int groupId, int childId, int id)
 	{
 		super(groupId, childId);
+		this.id = id;
+	}
+
+	public WidgetModelRequirement(@Component int componentId, int id)
+	{
+		super(componentId);
 		this.id = id;
 	}
 

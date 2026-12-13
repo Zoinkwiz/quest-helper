@@ -329,7 +329,10 @@ public class QuestHelperPlugin extends Plugin
 		if (state == GameState.LOGIN_SCREEN)
 		{
 			questBankManager.saveBankToConfig();
-			lastSelectedQuestHelper = questManager.getSelectedQuest();
+			if (questManager.getSelectedQuest() != null)
+			{
+				lastSelectedQuestHelper = questManager.getSelectedQuest();
+			}
 			SwingUtilities.invokeLater(() -> panel.refresh(Collections.emptyList(), true, new HashMap<>()));
 			questBankManager.emptyState();
 			playerStateManager.emptyState();

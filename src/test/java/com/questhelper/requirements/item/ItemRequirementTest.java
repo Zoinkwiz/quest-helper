@@ -2,9 +2,11 @@ package com.questhelper.requirements.item;
 
 import com.questhelper.MockedTest;
 import com.questhelper.managers.QuestContainerManager;
+import java.awt.Color;
 import net.runelite.api.Item;
 import net.runelite.api.Skill;
 import net.runelite.api.gameval.ItemID;
+import net.runelite.client.ui.overlay.components.LineComponent;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -179,5 +181,97 @@ public class ItemRequirementTest extends MockedTest
 		// The item must be equipped, but it's only in the inventory. getColor still returns the pass color.
 		// We append (equipped) next to the name that's red to signify tht it's not fully passed, but can be by the user clicking equip on the item.
 		assertEquals(questHelperConfig.passColour(), normal.getColor(client, questHelperConfig));
+	}
+
+	private static Object leftField(LineComponent line, String name)
+	{
+		try
+		{
+			var field = LineComponent.class.getDeclaredField(name);
+			field.setAccessible(true);
+			return field.get(line);
+		}
+		catch (ReflectiveOperationException e)
+		{
+			throw new AssertionError(e);
+		}
+	}
+
+	@Test
+	void partialEquipPassesWithOneWornAndOneCarried()
+	{
+		setupContainers(
+			new Item[]{new Item(ItemID.HUNTING_EAGLE_CAPE, 1)},
+			new Item[]{new Item(ItemID.HUNTING_EAGLE_CAPE, 1)},
+			new Item[]{}
+		);
+
+		var cape = new ItemRequirement("Eagle cape", ItemID.HUNTING_EAGLE_CAPE, 2);
+		cape.setTooltip("Tooltip");
+		var wearOne = cape.equipped(1);
+
+		assertTrue(wearOne.check(client));
+		var lines = wearOne.getAdditionalText(client, true, questHelperConfig);
+		assertEquals(1, lines.size());
+		assertEquals("(1 equipped)", leftField(lines.get(0), "left"));
+		assertEquals(questHelperConfig.passColour(), (Color) leftField(lines.get(0), "leftColor"));
+	}
+
+	@Test
+	void partialEquipFailsWhenNoneWorn()
+	{
+		setupContainers(
+			new Item[]{new Item(ItemID.HUNTING_EAGLE_CAPE, 2)},
+			new Item[]{},
+			new Item[]{}
+		);
+
+		var wearOne = new ItemRequirement("Eagle cape", ItemID.HUNTING_EAGLE_CAPE, 2).equipped(1);
+
+		assertFalse(wearOne.check(client));
+		var lines = wearOne.getAdditionalText(client, false, questHelperConfig);
+		assertEquals(questHelperConfig.failColour(), (Color) leftField(lines.get(0), "leftColor"));
+	}
+
+	@Test
+	void partialEquipFailsWhenTotalIsShort()
+	{
+		setupContainers(
+			new Item[]{},
+			new Item[]{new Item(ItemID.HUNTING_EAGLE_CAPE, 1)},
+			new Item[]{}
+		);
+
+		var wearOne = new ItemRequirement("Eagle cape", ItemID.HUNTING_EAGLE_CAPE, 2).equipped(1);
+
+		assertFalse(wearOne.check(client));
+		var lines = wearOne.getAdditionalText(client, false, questHelperConfig);
+		assertEquals(questHelperConfig.passColour(), (Color) leftField(lines.get(0), "leftColor"));
+	}
+
+	@Test
+	void fullEquipStillNeedsWholeStackWorn()
+	{
+		setupContainers(
+			new Item[]{new Item(ItemID.BRONZE_ARROW, 49)},
+			new Item[]{new Item(ItemID.BRONZE_ARROW, 1)},
+			new Item[]{}
+		);
+
+		var arrows = new ItemRequirement("Bronze arrows", ItemID.BRONZE_ARROW, 50).equipped();
+
+		assertFalse(arrows.check(client));
+		var lines = arrows.getAdditionalText(client, false, questHelperConfig);
+		assertEquals("(equipped)", leftField(lines.get(0), "left"));
+		assertEquals(questHelperConfig.failColour(), (Color) leftField(lines.get(0), "leftColor"));
+	}
+
+	@Test
+	void copyKeepsEquippedQuantity()
+	{
+		var wearOne = new ItemRequirement("Eagle cape", ItemID.HUNTING_EAGLE_CAPE, 2).equipped(1);
+
+		assertEquals(1, wearOne.copy().getRequiredEquippedQuantity());
+		assertEquals(1, wearOne.quantity(3).getRequiredEquippedQuantity());
 	}
 }

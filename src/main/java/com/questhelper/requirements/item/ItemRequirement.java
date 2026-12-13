@@ -102,6 +102,19 @@ public class ItemRequirement extends AbstractRequirement
 		return this.mustBeEquipped;
 	}
 
+	@Setter
+	protected Integer equippedQuantity;
+
+	public int getRequiredEquippedQuantity()
+	{
+		return equippedQuantity == null ? quantity : Math.min(equippedQuantity, quantity);
+	}
+
+	private boolean hasPartialEquipRequirement()
+	{
+		return mustBeEquipped && equippedQuantity != null && equippedQuantity < quantity;
+	}
+
 	/// Indicates whether the item must be unequipped.
 	/// If set to true, the requirement will have the extra text "(unequipped)" added at the end, which is only green if the item
 	/// is in your inventory.
@@ -433,6 +446,13 @@ public class ItemRequirement extends AbstractRequirement
 		return newItem;
 	}
 
+	public ItemRequirement equipped(int amountEquipped)
+	{
+		ItemRequirement newItem = equipped();
+		newItem.setEquippedQuantity(amountEquipped);
+		return newItem;
+	}
+
 	/**
 	 * Returns a copy of this requirement with the consumed flag set to {@code false}.
 	 *
@@ -527,6 +547,7 @@ public class ItemRequirement extends AbstractRequirement
 		newItem.setMustBeEquipped(mustBeEquipped);
 		newItem.setMustBeUnequipped(mustBeUnequipped);
 		newItem.setQuantity(quantity);
+		newItem.setEquippedQuantity(equippedQuantity);
 		newItem.addAlternates(alternateItems);
 		newItem.setDisplayItemId(displayItemId);
 		newItem.setHighlightInInventory(highlightInInventory);
@@ -933,8 +954,8 @@ public class ItemRequirement extends AbstractRequirement
 
 		if (this.mustBeEquipped())
 		{
-			String equipText = "(equipped)";
-			if (!checkContainers(QuestContainerManager.getEquippedData()))
+			String equipText = hasPartialEquipRequirement() ? "(" + getRequiredEquippedQuantity() + " equipped)" : "(equipped)";
+			if (checkTotalMatchesInContainers(QuestContainerManager.getEquippedData()) < getRequiredEquippedQuantity())
 			{
 				equipColor = config.failColour();
 			}
@@ -983,13 +1004,19 @@ public class ItemRequirement extends AbstractRequirement
 			return true;
 		}
 
+		boolean partialEquip = hasPartialEquipRequirement();
+		if (partialEquip && checkTotalMatchesInContainers(QuestContainerManager.getEquippedData()) < getRequiredEquippedQuantity())
+		{
+			return false;
+		}
+
 		List<ItemAndLastUpdated> containers = new ArrayList<>();
 		if (!mustBeUnequipped)
 		{
 			containers.add(QuestContainerManager.getEquippedData());
 		}
 
-		if (!mustBeEquipped)
+		if (!mustBeEquipped || partialEquip)
 		{
 			containers.add(QuestContainerManager.getInventoryData());
 		}

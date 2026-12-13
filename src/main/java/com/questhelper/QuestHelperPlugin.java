@@ -353,7 +353,7 @@ public class QuestHelperPlugin extends Plugin
 			clientThread.invokeAtTickEnd(() -> {
 				questManager.setupRequirements();
 				questManager.setupOnLogin();
-				if (!profileChanged && lastSelectedQuestHelper != null)
+				if (config.reopenQuestOnLogin() && !profileChanged && lastSelectedQuestHelper != null)
 				{
 					questManager.startUpQuest(lastSelectedQuestHelper, false);
 				}

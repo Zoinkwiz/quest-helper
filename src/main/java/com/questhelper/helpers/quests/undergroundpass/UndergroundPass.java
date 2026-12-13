@@ -44,6 +44,7 @@ import com.questhelper.requirements.zone.ZoneRequirement;
 import com.questhelper.rewards.ExperienceReward;
 import com.questhelper.rewards.ItemReward;
 import com.questhelper.rewards.QuestPointReward;
+import com.questhelper.rewards.UnlockReward;
 import com.questhelper.steps.*;
 import net.runelite.api.QuestState;
 import net.runelite.api.Skill;
@@ -75,20 +76,21 @@ public class UndergroundPass extends BasicQuestHelper
 	ItemRequirement food, staminaPotions, coins, telegrabRunes;
 
 	Requirement inCastleFloor2, inWestArdougne, isBeforeRockslide1, isBeforeRockslide2, isBeforeRockslide3,
-		isBeforeBridge, isNorthEastOfBridge, isBeforeThePit, isAfterThePit, isBeforeTheGrid, isAtTheGrid, isAfterTheGrid, isBeforeTrap1,
-		isBeforeTrap2, isBeforeTrap3, isBeforeTrap4, isBeforeTrap5, isInWellArea, isBeforePlank2, isBeforePlank3,
-		isAtOrb1, haveOrb1, haveOrb2, haveOrb3, haveOrb4, isInsideCell, isBeforeLedge, isAfterMaze,
+		isBeforeBridge, isNorthEastOfBridge, isBeforeThePit, isAfterThePit, isBeforeTheGrid, isAtTheGrid, isAfterTheGrid, isInTrapCorridor,
+		isInWellArea, isBeforePlank2, isBeforePlank3,
+		isAtOrb1, isAtOrb3, isOnOrb3Path1, isOnOrb3Path2, isOnOrb3Path3, isOnOrb3Path4, haveOrb1, haveOrb2, haveOrb3, haveOrb4, isInsideCell, isBeforeLedge, isAfterMaze,
 		isInUnicornArea, isInUnicornArea2, haveUnicornHorn, isInKnightsArea, haveBadgeJerro,
 		haveBadgeCarl, haveBadgeHarry, isBeforeIbansDoor, isInDwarfCavern, haveKlanksGauntlets, isInFinalArea,
-		dollImbued, pouredBrew, dollAshed, kalragKilled, doveSmeared, clothInBag, isInFallArea, isInUndergroundSection2,
+		dollImbued, pouredBrew, dollAshed, kalragKilled, doveSmeared, clothInBag, isInFallArea, isInGridPit, isInUndergroundSection2,
 		usedOrb1, usedOrb2, usedOrb3, usedOrb4, destroyedAllOrbs, isInUndergroundSection3, isInMaze, usedHorn, usedBadgeJerro,
 		usedBadgeCarl, usedBadgeHarry, givenWitchCat, isInTemple, isInPostIbanArea;
 
 	DetailedQuestStep goToArdougneCastleFloor2, talkToKingLathas, goDownCastleStairs, enterWestArdougne, talkToKoftik,
 		enterTheDungeon, climbOverRockslide1, climbOverRockslide2, climbOverRockslide3, talkToKoftikAtBridge,
 		useClothOnArrow, lightArrow, walkNorthEastOfBridge, shootBridgeRope, collectPlank, searchBagForCloth,
-		crossThePit, climbOverRockslide4, climbOverRockslide5, crossTheGrid, pullLeverAfterGrid, passTrap1,
-		passTrap2, passTrap3, passTrap4, passTrap5, plankRock1, plankRock2, plankRock3, collectOrb1, collectOrb2,
+		crossThePit, climbOverRockslide4, climbOverRockslide5, crossTheGrid, pullLeverAfterGrid, passTraps,
+		plankRock1, plankRock2, plankRock3, collectOrb1, collectOrb2,
+		plankOrb3Rock1, plankOrb3Rock2, plankOrb3Rock3, plankOrb3Rock4, plankOrb3Rock5,
 		collectOrb3, collectOrb4, orbsToFurnace, climbDownWell, pickCellLock, digMud, crossLedge, navigateMaze,
 		goThroughPipe, searchUnicornCage, useRailingOnBoulder, searchUnicornCageAgain, leaveUnicornArea,
 		walkToKnights, killJerro, killCarl, killHarry, useBadgeJerroOnWell, useBadgeHarryOnWell, useBadgeCarlOnWell,
@@ -96,16 +98,16 @@ public class UndergroundPass extends BasicQuestHelper
 		pickUpWitchsCat, useCatOnDoor, searchWitchsChest, killHolthion, killDoomion, killOthainian,
 		searchDoomionsChest, returnToDwarfs, pickUpBucket, pickUpTinderbox, useBucketOnBrew, useBrewOnTomb, useTinderboxOnTomb,
 		killKalrag, ascendToHalfSoulless, searchCage, killDisciple, enterTemple, useDollOnWell, talkToKoftikAfterTemple,
-		talkToKingLathasAfterTemple, leaveFallArea, useAshOnDoll, useShadowOnDoll, useDoveOnDoll, goUpToLathasToFinish;
+		talkToKingLathasAfterTemple, leaveFallArea, climbOutOfGridPit, useAshOnDoll, useShadowOnDoll, useDoveOnDoll, goUpToLathasToFinish;
 
 	ConditionalStep goTalkToKlankForGauntlets;
 
 	//Zones
 	Zone castleFloor2, westArdougne, beforeRockslide1, beforeRockslide2, beforeRockslide3, beforeBridge,
 		northEastOfBridge, westOfBridge, beforeThePit, afterThePit, beforeTheGrid, atTheGrid, afterTheGrid,
-		beforeTrap1, beforeTrap2, beforeTrap3, beforeTrap4, beforeTrap5, wellArea, beforePlank2, beforePlank3,
-		atOrb1, insideCell, beforeLedge, afterMaze, afterMazeShortcut, inUnicornArea, inUnicornArea2, inKnightsArea1,
-		inKnightsArea2, inKnightsArea3, beforeIbansDoor, inDwarfCavern, inFinalArea, inTemple, inFallArea,
+		trapCorridor, wellArea, beforePlank2, beforePlank3,
+		atOrb1, atOrb3, orb3Path1, orb3Path2, orb3Path3, orb3Path4, insideCell, beforeLedge, afterMaze, afterMazeShortcut, inUnicornArea, inUnicornArea2, inKnightsArea1,
+		inKnightsArea2, inKnightsArea3, beforeIbansDoor, inDwarfCavern, inFinalArea, inTemple, inFallArea, inGridPit,
 		inUndergroundSection2P1, inUndergroundSection2P2, inUndergroundSection2P3, inUndergroundSection2P4,
 		inUndergroundSection3, inMaze1, inMaze2, inPostIbanArea;
 
@@ -116,7 +118,8 @@ public class UndergroundPass extends BasicQuestHelper
 		rope2 = new ItemRequirement("Rope, multiple in case you fail an agility check", ItemID.ROPE);
 		ropeHighlight = new ItemRequirement("Rope", ItemID.ROPE);
 		ropeHighlight.setHighlightInInventory(true);
-		bow = new ItemRequirement("Bow (not crossbow)", ItemCollections.BOWS, 1, true).isNotConsumed();
+		bow = new ItemRequirement("Bow (not crossbow)", ItemCollections.BOWS).isNotConsumed();
+		bow.addAlternates(ItemID.VENATOR_BOW, ItemID.VENATOR_BOW_ORNAMENT);
 		arrows = new ItemRequirement("Arrows (metal, unpoisoned)", ItemCollections.METAL_ARROWS);
 		arrowsHighlight = arrows.highlighted();
 		spade = new ItemRequirement("Spade", ItemID.SPADE).isNotConsumed();
@@ -150,7 +153,6 @@ public class UndergroundPass extends BasicQuestHelper
 		fireArrow.setHighlightInInventory(true);
 		fireArrow.addAlternates(ItemID.IRON_UNLITARROW, ItemID.STEEL_UNLITARROW, ItemID.MITHRIL_UNLITARROW, ItemID.ADAMANT_UNLITARROW, ItemID.RUNE_UNLITARROW);
 		litArrow = new ItemRequirement("Lit Arrow", ItemID.LITARROW);
-		litArrow.setHighlightInInventory(true);
 		litArrow.addAlternates(ItemID.IRON_LITARROW, ItemID.STEEL_LITARROW, ItemID.MITHRIL_LITARROW, ItemID.ADAMANT_LITARROW, ItemID.RUNE_LITARROW);
 		litArrowEquipped = new ItemRequirement("Lit Arrow", ItemID.LITARROW, 1, true);
 		litArrowEquipped.addAlternates(ItemID.IRON_LITARROW, ItemID.STEEL_LITARROW, ItemID.MITHRIL_LITARROW, ItemID.ADAMANT_LITARROW, ItemID.RUNE_LITARROW);
@@ -221,16 +223,20 @@ public class UndergroundPass extends BasicQuestHelper
 		afterThePit = new Zone(new WorldPoint(2463, 9691, 0), new WorldPoint(2493, 9709, 0));
 		beforeTheGrid = new Zone(new WorldPoint(2482, 9668, 0), new WorldPoint(2494, 9690, 0));
 		atTheGrid = new Zone(new WorldPoint(2467, 9672, 0), new WorldPoint(2482, 9684, 0));
+		inGridPit = new Zone(new WorldPoint(2391, 9554, 0), new WorldPoint(2401, 9564, 0));
 		afterTheGrid = new Zone(new WorldPoint(2466, 9672, 0), new WorldPoint(2466, 9683, 0));
-		beforeTrap1 = new Zone(new WorldPoint(2444, 9668, 0), new WorldPoint(2465, 9690, 0));
-		beforeTrap2 = new Zone(new WorldPoint(2441, 9676, 0), new WorldPoint(2442, 9678, 0));
-		beforeTrap3 = new Zone(new WorldPoint(2436, 9675, 0), new WorldPoint(2439, 9683, 0));
-		beforeTrap4 = new Zone(new WorldPoint(2433, 9675, 0), new WorldPoint(2434, 9677, 0));
-		beforeTrap5 = new Zone(new WorldPoint(2431, 9675, 0), new WorldPoint(2431, 9677, 0));
+		trapCorridor = new Zone(new WorldPoint(2431, 9668, 0), new WorldPoint(2465, 9690, 0));
 		wellArea = new Zone(new WorldPoint(2409, 9663, 0), new WorldPoint(2430, 9680, 0));
 		beforePlank2 = new Zone(new WorldPoint(2416, 9682, 0), new WorldPoint(2420, 9684, 0));
 		beforePlank3 = new Zone(new WorldPoint(2414, 9686, 0), new WorldPoint(2420, 9688, 0));
 		atOrb1 = new Zone(new WorldPoint(2412, 9690, 0), new WorldPoint(2422, 9698, 0));
+		// The stretches between the flat rocks on the path to the third orb, from east to west. They include the rocks, which the
+		// player stands on while crossing them, so the step doesn't switch to another one in between.
+		orb3Path1 = new Zone(new WorldPoint(2404, 9673, 0), new WorldPoint(2408, 9678, 0));
+		orb3Path2 = new Zone(new WorldPoint(2401, 9673, 0), new WorldPoint(2403, 9678, 0));
+		orb3Path3 = new Zone(new WorldPoint(2396, 9673, 0), new WorldPoint(2400, 9678, 0));
+		orb3Path4 = new Zone(new WorldPoint(2393, 9673, 0), new WorldPoint(2395, 9678, 0));
+		atOrb3 = new Zone(new WorldPoint(2384, 9674, 0), new WorldPoint(2392, 9679, 0));
 
 		insideCell = new Zone(new WorldPoint(2392, 9650, 0), new WorldPoint(2394, 9654, 0));
 		beforeLedge = new Zone(new WorldPoint(2374, 9639, 0), new WorldPoint(2395, 9647, 0));
@@ -268,12 +274,9 @@ public class UndergroundPass extends BasicQuestHelper
 		isAfterThePit = new ZoneRequirement(afterThePit);
 		isBeforeTheGrid = new ZoneRequirement(beforeTheGrid);
 		isAtTheGrid = new ZoneRequirement(atTheGrid);
+		isInGridPit = new ZoneRequirement(inGridPit);
 		isAfterTheGrid = new ZoneRequirement(afterTheGrid);
-		isBeforeTrap1 = new ZoneRequirement(beforeTrap1);
-		isBeforeTrap2 = new ZoneRequirement(beforeTrap2);
-		isBeforeTrap3 = new ZoneRequirement(beforeTrap3);
-		isBeforeTrap4 = new ZoneRequirement(beforeTrap4);
-		isBeforeTrap5 = new ZoneRequirement(beforeTrap5);
+		isInTrapCorridor = new ZoneRequirement(trapCorridor);
 		usedOrb1 = new VarbitRequirement(VarbitID.UPASS_CAVEORB_4, 1);
 		usedOrb2 = new VarbitRequirement(VarbitID.UPASS_CAVEORB_3, 1);
 		usedOrb3 = new VarbitRequirement(VarbitID.UPASS_CAVEORB_2, 1);
@@ -290,6 +293,11 @@ public class UndergroundPass extends BasicQuestHelper
 		isBeforePlank2 = new ZoneRequirement(beforePlank2);
 		isBeforePlank3 = new ZoneRequirement(beforePlank3);
 		isAtOrb1 = new ZoneRequirement(atOrb1);
+		isOnOrb3Path1 = new ZoneRequirement(orb3Path1);
+		isOnOrb3Path2 = new ZoneRequirement(orb3Path2);
+		isOnOrb3Path3 = new ZoneRequirement(orb3Path3);
+		isOnOrb3Path4 = new ZoneRequirement(orb3Path4);
+		isAtOrb3 = new ZoneRequirement(atOrb3);
 		isInsideCell = new ZoneRequirement(insideCell);
 		isBeforeLedge = new ZoneRequirement(beforeLedge);
 		isInMaze = new ZoneRequirement(inMaze1, inMaze2);
@@ -343,13 +351,17 @@ public class UndergroundPass extends BasicQuestHelper
 
 		searchBagForCloth = new ObjectStep(this, ObjectID.UPASS_GEAR, new WorldPoint(2452, 9715, 0), "Search the abandoned equipment for an oily cloth.");
 		useClothOnArrow = new DetailedQuestStep(this, "Use the oily cloth on an arrow.", oilyClothHighlight, arrowsHighlight);
-		lightArrow = new DetailedQuestStep(this, "Use the tinderbox on the fire arrow. If you don't have a tinderbox, use the arrow on the nearby fire instead.", fireArrow, tinderboxHighlight);
+		lightArrow = new ObjectStep(this, ObjectID.FIRE, "Use the fire arrow on the fire next to Koftik to light it. You can also use a tinderbox on the arrow.", fireArrow);
+		lightArrow.addIcon(ItemID.UNLITARROW);
 		walkNorthEastOfBridge = new DetailedQuestStep(this, new WorldPoint(2447, 9722, 0), "Walk to the room north of Koftik.",
-			litArrowEquipped);
-		shootBridgeRope = new ObjectStep(this, ObjectID.OLDBRIDGE_GUIDEROPE, "Wield a lit arrow and shoot the guide-rope.", bow, litArrowEquipped);
+			bow, litArrow);
+		shootBridgeRope = new ObjectStep(this, ObjectID.OLDBRIDGE_GUIDEROPE, "Wield your bow and the lit arrow, then shoot the guide-rope.", bow.equipped().highlighted(), litArrowEquipped.highlighted());
 		shootBridgeRope.addSubSteps(searchBagForCloth, useClothOnArrow, lightArrow, walkNorthEastOfBridge);
 
-		leaveFallArea = new ObjectStep(this, ObjectID.CAVEROCKPILE, new WorldPoint(2443, 9652, 0), "Follow the path west to leave.");
+		leaveFallArea = new ObjectStep(this, ObjectID.CAVEROCKPILE, new WorldPoint(2443, 9652, 0), "Follow the path west to leave, climbing over the rockslides on the way.", true)
+			.addAlternateObjects(ObjectID.ROCKSLIDE2_OBSTACLE_UPASS);
+		// The arrow would point at the closest rockslide, which can be one you've already climbed
+		leaveFallArea.setHideWorldArrow(true);
 		leaveFallArea.setLinePoints(Arrays.asList(
 			new WorldPoint(2485, 9648, 0),
 			new WorldPoint(2485, 9645, 0),
@@ -376,6 +388,7 @@ public class UndergroundPass extends BasicQuestHelper
 			new WorldPoint(2449, 9650, 0),
 			new WorldPoint(2444, 9651, 0)
 		));
+		talkToKoftikAtBridge.addSubSteps(leaveFallArea);
 
 		collectPlank = new DetailedQuestStep(this, new WorldPoint(2435, 9726, 0), "Pick up the plank in the north room.", plank);
 		crossThePit = new ObjectStep(this, ObjectID.OBSTICAL_ROCKSWING_NOROPE, new WorldPoint(2463, 9699, 0), "Swing across the pit " +
@@ -386,14 +399,10 @@ public class UndergroundPass extends BasicQuestHelper
 		climbOverRockslide5 = new ObjectStep(this, ObjectID.ROCKSLIDE2_OBSTACLE_UPASS, new WorldPoint(2482, 9679, 0), "Climb-over rockslide");
 		crossTheGrid = new DetailedQuestStep(this, "Cross the grid by trial and error. Keep health above 15, and remember the path for Regicide.");
 		pullLeverAfterGrid = new ObjectStep(this, ObjectID.PORTCULLIS_LEVER_UP, "Pull the lever to raise the gate.");
-		crossTheGrid.addSubSteps(climbOverRockslide4, climbOverRockslide5, pullLeverAfterGrid);
+		climbOutOfGridPit = new ObjectStep(this, ObjectID.UPASS_GRILLTRAP_HAND_HOLDS, "Climb the protruding rocks to get out of the pit.");
+		crossTheGrid.addSubSteps(climbOverRockslide4, climbOverRockslide5, climbOutOfGridPit, pullLeverAfterGrid);
 
-		passTrap1 = new ObjectStep(this, ObjectID.UPASS_SPEARTRAP, new WorldPoint(2443, 9678, 0), "Either disable or walk past the traps.");
-		passTrap2 = new ObjectStep(this, ObjectID.UPASS_SPEARTRAP, new WorldPoint(2440, 9678, 0), "Either disable or walk past the traps.");
-		passTrap3 = new ObjectStep(this, ObjectID.UPASS_SPEARTRAP, new WorldPoint(2435, 9676, 0), "Either disable or walk past the traps.");
-		passTrap4 = new ObjectStep(this, ObjectID.UPASS_SPEARTRAP, new WorldPoint(2432, 9676, 0), "Either disable or walk past the traps.");
-		passTrap5 = new ObjectStep(this, ObjectID.UPASS_SPEARTRAP, new WorldPoint(2430, 9676, 0), "Either disable or walk past the traps.");
-		passTrap1.addSubSteps(passTrap2, passTrap3, passTrap4, passTrap5);
+		passTraps = new ObjectStep(this, ObjectID.UPASS_SPEARTRAP, "Either disable or walk past the traps to the west.");
 
 		collectOrb1 = new ObjectStep(this, ORB_OF_LIGHT1, "Take the first orb of light.");
 		plankRock1 = new ObjectStep(this, ObjectID.UPASS_DOUBLE_SPRINGTRAP_TRIGGER, new WorldPoint(2418, 9681, 0), "Use a plank on the flat rock to cross it.", plankHighlight);
@@ -406,13 +415,31 @@ public class UndergroundPass extends BasicQuestHelper
 
 		collectOrb2 = new ObjectStep(this, ORB_OF_LIGHT2, new WorldPoint(2385, 9685, 0), "Take the second orb of light north west of the well.");
 		collectOrb3 = new ObjectStep(this, ORB_OF_LIGHT3, new WorldPoint(2386, 9677, 0), "Take the third orb of light west of the well. Remember to use a plank on the flat rocks to cross them.");
+		plankOrb3Rock1 = new ObjectStep(this, ObjectID.UPASS_DOUBLE_SPRINGTRAP_TRIGGER, new WorldPoint(2408, 9674, 0), "Use a plank on the flat rock to cross it.", plankHighlight);
+		plankOrb3Rock1.addIcon(ItemID.WOODPLANK);
+		plankOrb3Rock2 = new ObjectStep(this, ObjectID.UPASS_DOUBLE_SPRINGTRAP_TRIGGER, new WorldPoint(2404, 9675, 0), "Use a plank on the flat rock to cross it.", plankHighlight);
+		plankOrb3Rock2.addIcon(ItemID.WOODPLANK);
+		plankOrb3Rock3 = new ObjectStep(this, ObjectID.UPASS_DOUBLE_SPRINGTRAP_TRIGGER, new WorldPoint(2401, 9675, 0), "Use a plank on the flat rock to cross it.", plankHighlight);
+		plankOrb3Rock3.addIcon(ItemID.WOODPLANK);
+		plankOrb3Rock4 = new ObjectStep(this, ObjectID.UPASS_DOUBLE_SPRINGTRAP_TRIGGER, new WorldPoint(2396, 9677, 0), "Use a plank on the flat rock to cross it.", plankHighlight);
+		plankOrb3Rock4.addIcon(ItemID.WOODPLANK);
+		plankOrb3Rock5 = new ObjectStep(this, ObjectID.UPASS_DOUBLE_SPRINGTRAP_TRIGGER, new WorldPoint(2393, 9676, 0), "Use a plank on the flat rock to cross it.", plankHighlight);
+		plankOrb3Rock5.addIcon(ItemID.WOODPLANK);
+		collectOrb3.addSubSteps(plankOrb3Rock1, plankOrb3Rock2, plankOrb3Rock3, plankOrb3Rock4, plankOrb3Rock5);
 		collectOrb4 = new ObjectStep(this, ObjectID.UPASS_LOGTRAP_TRIGGER, new WorldPoint(2382, 9668, 0), "Search the flat rock to remove the trap and take the fourth orb to the south west of the well.");
 		collectOrb4.addDialogStep("Yes, I'll give it a go.");
-		orbsToFurnace = new ObjectStep(this, ObjectID.FURNACE_UPASS, new WorldPoint(2455, 9683, 0), "Return to the furnace to the east, and use the orbs on it.");
-		climbDownWell = new ObjectStep(this, ObjectID.CAVE_WELL, new WorldPoint(2417, 9675, 0), "Climb down the well.");
+		// The wall traps between the furnace and the well have to be passed again on the way there and back
+		orbsToFurnace = new ObjectStep(this, ObjectID.FURNACE_UPASS, new WorldPoint(2455, 9683, 0), "Return to the furnace to the east, and use the orbs on it. " +
+			"Either disable or walk past the traps on the way.", true)
+			.addAlternateObjects(ObjectID.UPASS_SPEARTRAP);
+		climbDownWell = new ObjectStep(this, ObjectID.CAVE_WELL, new WorldPoint(2417, 9675, 0), "Climb down the well. Either disable or walk past the traps on the way.", true)
+			.addAlternateObjects(ObjectID.UPASS_SPEARTRAP);
 
-		navigateMaze = new DetailedQuestStep(this, "Navigate the maze, or use the shortcut to the south with 50 Thieving.");
-		pickCellLock = new ObjectStep(this, ObjectID.CAVE_RAILINGS2, new WorldPoint(2393, 9655, 0), "Pick the lock to enter the cell.");
+		navigateMaze = new DetailedQuestStep(this, "If you have 50 Thieving, pick the lock of the gate to the south to skip the maze. " +
+			"Otherwise, cross the marked stone bridges. If you fall off a bridge, climb back up and try it again.");
+		navigateMaze.addHighlightZones(new Zone[]{new Zone(new WorldPoint(2380, 9634, 0)), new Zone(new WorldPoint(2387, 9631, 0)),
+			new Zone(new WorldPoint(2392, 9627, 0)), new Zone(new WorldPoint(2399, 9632, 0)), new Zone(new WorldPoint(2406, 9637, 0))});
+		pickCellLock = new ObjectStep(this, ObjectID.CAVE_RAILINGS2, new WorldPoint(2393, 9655, 0), "Pick the lock of the gate to enter the cell. Optionally, search the crate near the well for some food.");
 		digMud = new ObjectStep(this, ObjectID.UPASS_MUD, new WorldPoint(2393, 9650, 0), "Dig the loose mud.", spadeHighlight);
 		digMud.addIcon(ItemID.SPADE);
 		crossLedge = new ObjectStep(this, ObjectID.UPASS_LEDGE, new WorldPoint(2374, 9644, 0), "Cross the ledge.");
@@ -435,9 +462,9 @@ public class UndergroundPass extends BasicQuestHelper
 		useBadgeJerroOnWell = new ObjectStep(this, ObjectID.BLOODWELL_UPASS, new WorldPoint(2374, 9719, 0), "Use the badges and unicorn horn on the well.", badgeJerroHighlight);
 		useBadgeJerroOnWell.addIcon(ItemID.PALADINBADGE1);
 		useBadgeHarryOnWell = new ObjectStep(this, ObjectID.BLOODWELL_UPASS, new WorldPoint(2374, 9719, 0), "Use the badges and unicorn horn on the well.", badgeHarryHighlight);
-		useBadgeHarryOnWell.addIcon(ItemID.PALADINBADGE2);
+		useBadgeHarryOnWell.addIcon(ItemID.PALADINBADGE3);
 		useBadgeCarlOnWell = new ObjectStep(this, ObjectID.BLOODWELL_UPASS, new WorldPoint(2374, 9719, 0), "Use the badges and unicorn horn on the well.", badgeCarlHighlight);
-		useBadgeCarlOnWell.addIcon(ItemID.PALADINBADGE3);
+		useBadgeCarlOnWell.addIcon(ItemID.PALADINBADGE2);
 		useUnicornHornOnWell = new ObjectStep(this, ObjectID.BLOODWELL_UPASS, new WorldPoint(2374, 9719, 0), "Use the badges and unicorn horn on the well.", unicornHornHighlight);
 		useUnicornHornOnWell.addIcon(ItemID.CAVE_UNICORN_HORN);
 		useBadgeJerroOnWell.addSubSteps(useBadgeHarryOnWell, useBadgeCarlOnWell, useUnicornHornOnWell);
@@ -452,8 +479,11 @@ public class UndergroundPass extends BasicQuestHelper
 
 		goBackUpToIbansCavern = new ObjectStep(this, ObjectID.CAVEWALLTUNNEL_UPASS_UP, new WorldPoint(2336, 9793, 0), "Return up to Iban's Cavern.");
 
+		// The two bridges over the gaps between the south east corner and the rest of the area
+		Zone[] witchAreaBridges = {new Zone(new WorldPoint(2156, 4582, 1)), new Zone(new WorldPoint(2147, 4583, 1))};
 		pickUpWitchsCat = new NpcStep(this, NpcID.CAVEWITCHCAT_VIS, new WorldPoint(2131, 4602, 1), "Start from the south east corner of the bridges, and go northwest along them and retrieve the witch's cat.");
 		pickUpWitchsCat.addSubSteps(goBackUpToIbansCavern);
+		pickUpWitchsCat.addHighlightZones(witchAreaBridges);
 		pickUpWitchsCat.setLinePoints(Arrays.asList(
 			new WorldPoint(2149, 4547, 1),
 			new WorldPoint(2172, 4547, 1),
@@ -472,9 +502,15 @@ public class UndergroundPass extends BasicQuestHelper
 
 		useCatOnDoor = new ObjectStep(this, ObjectID.CAVEWITCH_DOOR, new WorldPoint(2158, 4566, 1), "Use the cat on the witch's door in the south east corner of the area to distract her.", witchsCat);
 		useCatOnDoor.addIcon(ItemID.CAVEWITCHCAT);
-		searchWitchsChest = new ObjectStep(this, ObjectID.CAVEWITCHCHEST, new WorldPoint(2157, 4564, 1), "Search the chest in the witch's house. You'll need 4 empty inventory slots.");
+		useCatOnDoor.addHighlightZones(witchAreaBridges);
+		searchWitchsChest = new ObjectStep(this, ObjectID.CAVEWITCHCHEST, new WorldPoint(2157, 4564, 1), "Open the witch's door and search the chest inside. You'll need 4 empty inventory slots.", true)
+			.addAlternateObjects(ObjectID.CAVEWITCH_DOOR);
 
-		killHolthion = new NpcStep(this, NpcID.HOLTHION_VIS, new WorldPoint(2133, 4555, 1), "From the south east corner of the area, head west then south along the pathways. Kill Holthion and pick up his amulet.", amuletHolthion);
+		killHolthion = new NpcStep(this, NpcID.HOLTHION_VIS, new WorldPoint(2133, 4555, 1), "Leave the witch's house through the door. From the south east corner of the area, head west then south along the pathways. " +
+			"Kill Holthion and pick up his amulet.", amuletHolthion);
+		Zone holthionBridge = new Zone(new WorldPoint(2142, 4562, 1));
+		killHolthion.addHighlightZones(witchAreaBridges);
+		killHolthion.addHighlightZone(holthionBridge);
 		killHolthion.setLinePoints(Arrays.asList(
 			new WorldPoint(2169, 4582, 1),
 			new WorldPoint(2152, 4582, 1),
@@ -485,17 +521,22 @@ public class UndergroundPass extends BasicQuestHelper
 		));
 
 		killDoomion = new NpcStep(this, NpcID.DOOMION_VIS, new WorldPoint(2135, 4566, 1), "Kill Doomion and pick up his amulet.", amuletDoomion);
-		killOthainian = new NpcStep(this, NpcID.OTHAINIAN_VIS, new WorldPoint(2123, 4563, 1), "Kill Othainian and pick up his amulet.", amuletOthanian);
+		killOthainian = new NpcStep(this, NpcID.OTHAINIAN_VIS, new WorldPoint(2123, 4563, 1), "Kill Othainian and pick up his amulet. Without telegrab runes, " +
+			"cross the bridge to his island before killing him.", amuletOthanian);
 		useShadowOnDoll = new DetailedQuestStep(this, "Use the shadow on the doll.", ibansShadow, dollOfIbanHighlighted);
 		searchDoomionsChest = new ObjectStep(this, ObjectID.UPASSSHUTCHEST1, new WorldPoint(2136, 4578, 1), "Search the chest north of Doomion.");
 		searchDoomionsChest.addSubSteps(useShadowOnDoll);
 		useAshOnDoll = new DetailedQuestStep(this, "Use the ashes on the doll.", ibansAshes, dollOfIbanHighlighted);
 		useDoveOnDoll = new DetailedQuestStep(this, "Use the dove on the doll.", ibansDove, dollOfIbanHighlighted);
 		returnToDwarfs = new ObjectStep(this, ObjectID.CAVEWALLTUNNEL_UPASS_DOWN, new WorldPoint(2150, 4545, 1), "Return to the dwarf encampment on the lower level.");
+		// The way back crosses the same bridges as the way to Holthion
+		returnToDwarfs.addHighlightZones(witchAreaBridges);
+		returnToDwarfs.addHighlightZone(holthionBridge);
 		pickUpBucket = new ItemStep(this, new WorldPoint(2309, 9798, 0), "Pick up a bucket in the large dwarf encampment building.", bucket);
 		pickUpTinderbox = new ItemStep(this, new WorldPoint(2324, 9800, 0), "Pick up a tinderbox in the small dwarf encampment building.", tinderbox);
-		useBucketOnBrew = new ObjectStep(this, ObjectID.UPASSDWARFBREWBARREL, new WorldPoint(2327, 9799, 0), "Use a bucket on the brew barrel in the dwarf encampment on the south west.", bucketHighlight);
+		useBucketOnBrew = new ObjectStep(this, ObjectID.UPASSDWARFBREWBARREL, new WorldPoint(2327, 9799, 0), "Use a bucket on the brew barrel in the small eastern building of the dwarf encampment.", bucketHighlight);
 		useBucketOnBrew.addIcon(ItemID.BUCKET_EMPTY);
+		useBucketOnBrew.addSubSteps(pickUpBucket, pickUpTinderbox);
 		useBrewOnTomb = new ObjectStep(this, ObjectID.IBANTOMB_LEFT, new WorldPoint(2357, 9802, 0), "Use the bucket of brew on the tomb in the south east corner of the area.", brew);
 		useBrewOnTomb.addIcon(ItemID.UPASSDWARFBREW);
 		useTinderboxOnTomb = new ObjectStep(this, ObjectID.IBANTOMB_LEFT, new WorldPoint(2357, 9802, 0), "Light the tomb with a tinderbox.", tinderboxHighlight);
@@ -517,9 +558,14 @@ public class UndergroundPass extends BasicQuestHelper
 			new WorldPoint(2140, 4702, 1),
 			new WorldPoint(2136, 4702, 1)
 		));
+		Zone northWestBridge = new Zone(new WorldPoint(2121, 4686, 1));
+		searchCage.addHighlightZone(northWestBridge);
 		searchCage.addSubSteps(ascendToHalfSoulless, useDoveOnDoll);
 
 		killDisciple = new NpcStep(this, NpcID.IBANMONK_VIS, new WorldPoint(2163, 4648, 1), "Travel along the pathways from the north west corner of the area to the middle. Kill a disciple of Iban and take their robes.", true, dollOfIban);
+		// The line starts in the north west corner, so it crosses the bridge there as well
+		Zone templeBridge = new Zone(new WorldPoint(2162, 4663, 1));
+		killDisciple.addHighlightZones(new Zone[]{northWestBridge, templeBridge});
 		killDisciple.setLinePoints(Arrays.asList(
 			new WorldPoint(2117, 4686, 1),
 			new WorldPoint(2128, 4686, 1),
@@ -542,6 +588,7 @@ public class UndergroundPass extends BasicQuestHelper
 			new WorldPoint(2161, 4654, 1)
 		));
 		enterTemple = new ObjectStep(this, ObjectID.UPASS_TEMPLEDOOR_CLOSED_RIGHT, new WorldPoint(2144, 4648, 1), "Enter the Temple of Iban wearing monk robes. Prepare to use Iban's doll on the well, as Iban can deal lots of damage quickly.", robeTopEquipped, robeBottomEquipped);
+		enterTemple.addHighlightZones(new Zone[]{northWestBridge, templeBridge, new Zone(new WorldPoint(2161, 4654, 1))});
 		enterTemple.setLinePoints(Arrays.asList(
 			new WorldPoint(2117, 4686, 1),
 			new WorldPoint(2128, 4686, 1),
@@ -592,7 +639,7 @@ public class UndergroundPass extends BasicQuestHelper
 		crossTheBridge.addStep(isBeforeRockslide1, climbOverRockslide1);
 		crossTheBridge.addStep(isBeforeRockslide2, climbOverRockslide2);
 		crossTheBridge.addStep(isBeforeRockslide3, climbOverRockslide3);
-		crossTheBridge.addStep(new Conditions(isNorthEastOfBridge, litArrowEquipped), shootBridgeRope);
+		crossTheBridge.addStep(new Conditions(isNorthEastOfBridge, litArrow), shootBridgeRope);
 		crossTheBridge.addStep(new Conditions(new Conditions(LogicType.OR, isBeforeBridge, isNorthEastOfBridge), litArrow), walkNorthEastOfBridge);
 		crossTheBridge.addStep(new Conditions(new Conditions(LogicType.OR, isBeforeBridge, isNorthEastOfBridge), fireArrow), lightArrow);
 		crossTheBridge.addStep(new Conditions(new Conditions(LogicType.OR, isBeforeBridge, isNorthEastOfBridge), oilyCloth), useClothOnArrow);
@@ -607,8 +654,23 @@ public class UndergroundPass extends BasicQuestHelper
 		theUndergroundPass.addStep(isAtTheGrid, crossTheGrid);
 		theUndergroundPass.addStep(isAfterTheGrid, pullLeverAfterGrid);
 		theUndergroundPass.addStep(destroyedAllOrbs, climbDownWell);
+		// The flat rocks on the north path have to be crossed again on the way back from the first orb
+		theUndergroundPass.addStep(new Conditions(orb1, isAtOrb1), plankRock3);
+		theUndergroundPass.addStep(new Conditions(orb1, isBeforePlank3), plankRock2);
+		theUndergroundPass.addStep(new Conditions(orb1, isBeforePlank2), plankRock1);
+		// The same goes for the flat rocks on the path to the third orb, which is a dead end
+		theUndergroundPass.addStep(new Conditions(orb3, isAtOrb3), plankOrb3Rock5);
+		theUndergroundPass.addStep(new Conditions(orb3, isOnOrb3Path4), plankOrb3Rock4);
+		theUndergroundPass.addStep(new Conditions(orb3, isOnOrb3Path3), plankOrb3Rock3);
+		theUndergroundPass.addStep(new Conditions(orb3, isOnOrb3Path2), plankOrb3Rock2);
+		theUndergroundPass.addStep(new Conditions(orb3, isOnOrb3Path1), plankOrb3Rock1);
 		theUndergroundPass.addStep(new Conditions(haveOrb1, haveOrb2, haveOrb3, haveOrb4), orbsToFurnace);
 		theUndergroundPass.addStep(new Conditions(haveOrb1, haveOrb2, haveOrb3), collectOrb4);
+		theUndergroundPass.addStep(new Conditions(haveOrb1, haveOrb2, isInWellArea), plankOrb3Rock1);
+		theUndergroundPass.addStep(new Conditions(haveOrb1, haveOrb2, isOnOrb3Path1), plankOrb3Rock2);
+		theUndergroundPass.addStep(new Conditions(haveOrb1, haveOrb2, isOnOrb3Path2), plankOrb3Rock3);
+		theUndergroundPass.addStep(new Conditions(haveOrb1, haveOrb2, isOnOrb3Path3), plankOrb3Rock4);
+		theUndergroundPass.addStep(new Conditions(haveOrb1, haveOrb2, isOnOrb3Path4), plankOrb3Rock5);
 		theUndergroundPass.addStep(new Conditions(haveOrb1, haveOrb2), collectOrb3);
 		theUndergroundPass.addStep(new Conditions(haveOrb1), collectOrb2);
 		theUndergroundPass.addStep(isInWellArea, plankRock1);
@@ -616,13 +678,10 @@ public class UndergroundPass extends BasicQuestHelper
 		theUndergroundPass.addStep(isBeforePlank3, plankRock3);
 		theUndergroundPass.addStep(isAtOrb1, collectOrb1);
 
-		theUndergroundPass.addStep(isBeforeTrap1, passTrap1);
-		theUndergroundPass.addStep(isBeforeTrap2, passTrap2);
-		theUndergroundPass.addStep(isBeforeTrap3, passTrap3);
-		theUndergroundPass.addStep(isBeforeTrap4, passTrap4);
-		theUndergroundPass.addStep(isBeforeTrap5, passTrap5);
+		theUndergroundPass.addStep(isInTrapCorridor, passTraps);
 
 		ConditionalStep travelThroughPassSection2 = new ConditionalStep(this, crossTheBridge);
+		travelThroughPassSection2.addStep(isInGridPit, climbOutOfGridPit);
 		travelThroughPassSection2.addStep(isInUndergroundSection2, theUndergroundPass);
 
 		ConditionalStep descendingDeeper = new ConditionalStep(this, pickCellLock);
@@ -639,10 +698,10 @@ public class UndergroundPass extends BasicQuestHelper
 
 		ConditionalStep killedAUnicorn = new ConditionalStep(this, travelThroughPassSection3);
 		killedAUnicorn.addStep(new Conditions(isInKnightsArea, usedHorn, usedBadgeCarl, usedBadgeHarry, usedBadgeJerro), openIbansDoor);
-		killedAUnicorn.addStep(new Conditions(isBeforeIbansDoor, usedHorn, usedBadgeCarl, usedBadgeHarry, haveBadgeJerro), useBadgeJerroOnWell);
-		killedAUnicorn.addStep(new Conditions(isBeforeIbansDoor, usedHorn, usedBadgeCarl, haveBadgeHarry, haveBadgeJerro), useBadgeHarryOnWell);
-		killedAUnicorn.addStep(new Conditions(isBeforeIbansDoor, usedHorn, haveBadgeCarl, haveBadgeHarry, haveBadgeJerro), useBadgeCarlOnWell);
-		killedAUnicorn.addStep(new Conditions(isBeforeIbansDoor, haveBadgeCarl, haveBadgeHarry, haveBadgeJerro), useUnicornHornOnWell);
+		killedAUnicorn.addStep(new Conditions(isInKnightsArea, usedHorn, usedBadgeCarl, usedBadgeHarry, haveBadgeJerro), useBadgeJerroOnWell);
+		killedAUnicorn.addStep(new Conditions(isInKnightsArea, usedHorn, usedBadgeCarl, haveBadgeHarry, haveBadgeJerro), useBadgeHarryOnWell);
+		killedAUnicorn.addStep(new Conditions(isInKnightsArea, usedHorn, haveBadgeCarl, haveBadgeHarry, haveBadgeJerro), useBadgeCarlOnWell);
+		killedAUnicorn.addStep(new Conditions(isInKnightsArea, haveBadgeCarl, haveBadgeHarry, haveBadgeJerro), useUnicornHornOnWell);
 		killedAUnicorn.addStep(new Conditions(isBeforeIbansDoor, new Conditions(LogicType.NOR, haveBadgeJerro)), killJerro);
 		killedAUnicorn.addStep(new Conditions(isBeforeIbansDoor, new Conditions(LogicType.NOR, haveBadgeCarl)), killCarl);
 		killedAUnicorn.addStep(new Conditions(isBeforeIbansDoor, new Conditions(LogicType.NOR, haveBadgeHarry)), killHarry);
@@ -658,7 +717,7 @@ public class UndergroundPass extends BasicQuestHelper
 		talkingToNiloof.addStep(isInDwarfCavern, talkToNiloof);
 		talkingToNiloof.addStep(isInFinalArea, descendCave);
 
-		goTalkToKlankForGauntlets = new ConditionalStep(this, gettingToFinalSection, "Talk to Klank to obtain his gauntlets. If you've done so before, you may need to pay 5,000gp for them.");
+		goTalkToKlankForGauntlets = new ConditionalStep(this, gettingToFinalSection, "Talk to Klank to obtain his gauntlets. Have a free inventory slot. If you've done so before, you may need to pay 5,000gp for them.");
 		goTalkToKlankForGauntlets.addStep(isInDwarfCavern, talkToKlankForGauntlets);
 		goTalkToKlankForGauntlets.addStep(isInFinalArea, descendCave);
 
@@ -672,6 +731,7 @@ public class UndergroundPass extends BasicQuestHelper
 		ConditionalStep imbuingTheDoll = new ConditionalStep(this, gettingToFinalSection);
 		imbuingTheDoll.addStep(new Conditions(isInFinalArea, dollImbued, dollAshed, kalragKilled, doveSmeared, robeBottom, robeTop), enterTemple);
 		imbuingTheDoll.addStep(new Conditions(isInFinalArea, dollImbued, dollAshed, kalragKilled, doveSmeared), killDisciple);
+		imbuingTheDoll.addStep(new Conditions(isInDwarfCavern, dollImbued, dollAshed, kalragKilled, doveSmeared), ascendToHalfSoulless);
 		imbuingTheDoll.addStep(new Conditions(dollImbued, dollAshed, kalragKilled, ibansDove), useDoveOnDoll);
 		imbuingTheDoll.addStep(new Conditions(isInFinalArea, dollImbued, dollAshed, kalragKilled, klanksGauntlets), searchCage);
 		imbuingTheDoll.addStep(new Conditions(isInDwarfCavern, dollImbued, dollAshed, kalragKilled, klanksGauntlets), ascendToHalfSoulless);
@@ -680,6 +740,7 @@ public class UndergroundPass extends BasicQuestHelper
 		imbuingTheDoll.addStep(new Conditions(dollImbued, pouredBrew, ibansAshes), useAshOnDoll);
 		imbuingTheDoll.addStep(new Conditions(isInDwarfCavern, dollImbued, pouredBrew, tinderbox), useTinderboxOnTomb);
 		imbuingTheDoll.addStep(new Conditions(isInDwarfCavern, dollImbued, brew, tinderbox), useBrewOnTomb);
+		imbuingTheDoll.addStep(new Conditions(isInDwarfCavern, dollImbued, new Conditions(LogicType.OR, brew, pouredBrew)), pickUpTinderbox);
 		imbuingTheDoll.addStep(new Conditions(isInDwarfCavern, dollImbued, bucket, tinderbox), useBucketOnBrew);
 		imbuingTheDoll.addStep(new Conditions(isInDwarfCavern, dollImbued, bucket), pickUpTinderbox);
 		imbuingTheDoll.addStep(new Conditions(isInDwarfCavern, dollImbued), pickUpBucket);
@@ -697,8 +758,9 @@ public class UndergroundPass extends BasicQuestHelper
 		goDestroyDoll.addStep(isInFinalArea, killDisciple);
 		goDestroyDoll.addStep(isInDwarfCavern, ascendToHalfSoulless);
 
-		ConditionalStep wrappingUp = new ConditionalStep(this, talkToKingLathasAfterTemple);
+		ConditionalStep wrappingUp = new ConditionalStep(this, goUpToLathasToFinish);
 		wrappingUp.addStep(isInPostIbanArea, talkToKoftikAfterTemple);
+		wrappingUp.addStep(inCastleFloor2, talkToKingLathasAfterTemple);
 
 		return new ImmutableMap.Builder<Integer, QuestStep>()
 			.put(0, beginWithLathas)
@@ -761,6 +823,7 @@ public class UndergroundPass extends BasicQuestHelper
 		notes.add("The 3 Demons can be easily safespotted by staying on the connecting bridges.");
 		notes.add("Using the bow provided for combat can save inventory space.");
 		notes.add("Bring all items with you to start the quest, as leaving the dungeon will require you to restart from the beginning.");
+		notes.add("Make sure you don't have a piece of railing in your bank, or you won't be able to get one during the quest.");
 		return notes;
 	}
 
@@ -769,7 +832,7 @@ public class UndergroundPass extends BasicQuestHelper
 	{
 		ArrayList<Requirement> req = new ArrayList<>();
 		req.add(new QuestRequirement(QuestHelperQuest.BIOHAZARD, QuestState.FINISHED));
-		req.add(new SkillRequirement(Skill.RANGED, 25));
+		req.add(new SkillRequirement(Skill.RANGED, 25, true));
 		return req;
 	}
 
@@ -790,7 +853,15 @@ public class UndergroundPass extends BasicQuestHelper
 	@Override
 	public List<ItemReward> getItemRewards()
 	{
-		return Collections.singletonList(new ItemReward("Iban's Staff", ItemID.IBANSTAFF, 1));
+		return Arrays.asList(
+				new ItemReward("Iban's Staff", ItemID.IBANSTAFF, 1),
+				new ItemReward("Klank's gauntlets", ItemID.KLANKS_GAUNTLETS, 1));
+	}
+
+	@Override
+	public List<UnlockReward> getUnlockRewards()
+	{
+		return Collections.singletonList(new UnlockReward("Ability to cast Iban Blast"));
 	}
 
 	@Override
@@ -799,10 +870,10 @@ public class UndergroundPass extends BasicQuestHelper
 		List<PanelDetails> allSteps = new ArrayList<>();
 		allSteps.add(new PanelDetails("Starting out", Arrays.asList(talkToKingLathas, talkToKoftik)));
 		allSteps.add(new PanelDetails("The Underground Pass", Arrays.asList(talkToKoftikAtBridge, shootBridgeRope, crossThePit,
-			crossTheGrid, passTrap1, collectOrb1, collectOrb2, collectOrb3, collectOrb4, orbsToFurnace,
+			crossTheGrid, passTraps, collectOrb1, collectOrb2, collectOrb3, collectOrb4, orbsToFurnace,
 			climbDownWell), rope2, bow, arrows, spade, plank, bucket, tinderbox, combatEquipment));
 		allSteps.add(new PanelDetails("Descending Deeper", Arrays.asList(navigateMaze, searchUnicornCage, useRailingOnBoulder)));
-		allSteps.add(new PanelDetails("Cold-blooded Killing", Arrays.asList(searchUnicornCageAgain, walkToKnights, killJerro, killHarry, killCarl, useBadgeJerroOnWell, openIbansDoor)));
+		allSteps.add(new PanelDetails("Cold-blooded Killing", Arrays.asList(searchUnicornCageAgain, walkToKnights, killJerro, killCarl, killHarry, useBadgeJerroOnWell, openIbansDoor)));
 		allSteps.add(new PanelDetails("The Witch Kardia", Arrays.asList(talkToNiloof, goTalkToKlankForGauntlets, pickUpWitchsCat, useCatOnDoor, searchWitchsChest)));
 		allSteps.add(new PanelDetails("Imbuing the Doll", Arrays.asList(killHolthion, killDoomion, killOthainian, searchDoomionsChest, returnToDwarfs, useBucketOnBrew, useBrewOnTomb, useTinderboxOnTomb, killKalrag, searchCage)));
 		allSteps.add(new PanelDetails("Entering the Temple", Arrays.asList(killDisciple, enterTemple, useDollOnWell)));

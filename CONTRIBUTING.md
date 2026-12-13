@@ -1,6 +1,6 @@
 ## General Development
 
-If you are interested in working on the helper for a new quest, first join the [Discord](https://discord.gg/XCfwNnz6RB) to ensure we don't get double helper submissions.
+If you are interested in working on the helper for a new quest, first join the [Discord](https://discord.gg/XCfwNnz6RB) to ensure we don't get duplicate helper submissions.
 
 If the quest just released, please talk about the new helper in the `#development` channel first, otherwise you can check `#where-new-quest` for the status of any in-progress helpers.
 

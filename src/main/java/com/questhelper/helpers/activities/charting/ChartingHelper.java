@@ -39,19 +39,21 @@ import com.questhelper.panel.TopLevelPanelDetails;
 import com.questhelper.questhelpers.ComplexStateQuestHelper;
 import com.questhelper.requirements.Requirement;
 import com.questhelper.requirements.StepIsActiveRequirement;
-import com.questhelper.requirements.conditional.Conditions;
-import com.questhelper.requirements.util.LogicType;
+import com.questhelper.requirements.runelite.RuneliteRequirement;
 import com.questhelper.QuestHelperConfig;
 import com.questhelper.questinfo.HelperConfig;
 import com.questhelper.steps.DetailedQuestStep;
 import com.questhelper.steps.QuestStep;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.EnumMap;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
-import javax.annotation.Nonnull;
+import static com.questhelper.requirements.util.LogicHelper.and;
 import static com.questhelper.requirements.util.LogicHelper.not;
+import static com.questhelper.requirements.util.LogicHelper.or;
 
 public class ChartingHelper extends ComplexStateQuestHelper
 {
@@ -70,14 +72,24 @@ public class ChartingHelper extends ComplexStateQuestHelper
 		UNQUIET_OCEAN,
 		SHROUDED_OCEAN,
 		NORTHERN_OCEAN,
-		BONUS
+		BONUS;
+
+		static OceanFilter fromOcean(String ocean)
+		{
+			if (ocean == null || ocean.isEmpty())
+			{
+				return BONUS;
+			}
+			return valueOf(ocean.toUpperCase(Locale.ROOT).replace(' ', '_'));
+		}
 	}
 
 	private final String SELECTION_METHOD = "chartingSelectionMethod";
 	private final String OCEAN_FILTER = "chartingOceanFilter";
 
-	private final DetailedQuestStep overviewStep = new DetailedQuestStep(this, "You have no more things you can chart at your current level.");
+	private final DetailedQuestStep overviewStep = new DetailedQuestStep(this, "You have no more things you can chart at your current level. If you have an Ocean Filter selected, you can change it in this helper's config.");
 	private final List<QuestStep> chartingSteps = new ArrayList<>();
+	private final Map<QuestStep, Requirement> matchesOceanFilter = new LinkedHashMap<>();
 	private List<PanelDetails> panelDetails = new ArrayList<>();
 
 	@Override
@@ -95,6 +107,9 @@ public class ChartingHelper extends ComplexStateQuestHelper
 	private void buildSteps()
 	{
 		chartingSteps.clear();
+		matchesOceanFilter.clear();
+		Map<OceanFilter, Requirement> oceanFilterRequirements = new EnumMap<>(OceanFilter.class);
+		var showAllOceans = oceanFilterRequirement(OceanFilter.ALL);
 		Map<String, List<ChartingTaskInterface>> stepsBySea = new LinkedHashMap<>();
 
 		for (ChartingSeaSection section : ChartingTasksData.getSections())
@@ -104,6 +119,11 @@ public class ChartingHelper extends ComplexStateQuestHelper
 			{
 				ChartingTaskInterface step = createStep(definition);
 				QuestStep questStep = (QuestStep) step;
+
+				var ocean = OceanFilter.fromOcean(definition.getOcean());
+				var matchesFilter = or(showAllOceans, oceanFilterRequirements.computeIfAbsent(ocean, this::oceanFilterRequirement));
+				matchesOceanFilter.put(questStep, matchesFilter);
+				questStep.conditionToHideInSidebar(or(questStep.getConditionToHide(), not(matchesFilter)));
 
 				chartingSteps.add(questStep);
 				steps.add(step);
@@ -117,11 +137,15 @@ public class ChartingHelper extends ComplexStateQuestHelper
 		buildSidePanel(stepsBySea);
 	}
 
+	private Requirement oceanFilterRequirement(OceanFilter filter)
+	{
+		return new RuneliteRequirement(configManager, OCEAN_FILTER, OceanFilter.ALL.name(), filter.name(), filter.name(), Collections.emptyMap());
+	}
+
 	private void buildSidePanel(Map<String, List<ChartingTaskInterface>> stepsBySea)
 	{
 		var topLevelPanel = new TopLevelPanelDetails("Sea charting");
 
-		// Map sea names to their sections to get IDs
 		Map<String, ChartingSeaSection> seaNameToSection = new LinkedHashMap<>();
 		for (ChartingSeaSection section : ChartingTasksData.getSections())
 		{
@@ -133,15 +157,11 @@ public class ChartingHelper extends ComplexStateQuestHelper
 			List<QuestStep> steps = new ArrayList<>();
 			for (ChartingTaskInterface chartingStep : entry.getValue())
 			{
-				// Add hide condition for ocean filter to each step
-				chartingStep.addOceanFilterHideCondition(not(createStepShowCondition(chartingStep)));
 				steps.add((QuestStep) chartingStep);
 			}
 			ChartingSeaSection section = seaNameToSection.get(entry.getKey());
 			int panelId = section != null ? section.getId() : -1;
 			var panel = new PanelDetails(entry.getKey(), steps).withId(panelId);
-
-			// Show panel if any task is BOTH incomplete AND matches the ocean filter
 			var displayCondition = createDisplayCondition(entry.getValue());
 			if (displayCondition != null)
 			{
@@ -186,25 +206,19 @@ public class ChartingHelper extends ComplexStateQuestHelper
 	{
 		buildSteps();
 
-		// Initialize default config values if not set
 		String selectionMethodName = configManager.getRSProfileConfiguration(QuestHelperConfig.QUEST_BACKGROUND_GROUP, SELECTION_METHOD);
 		if (selectionMethodName == null)
 		{
 			configManager.setRSProfileConfiguration(QuestHelperConfig.QUEST_BACKGROUND_GROUP, SELECTION_METHOD, SelectionMethod.PROXIMITY.name());
 		}
-		String oceanFilterName = configManager.getRSProfileConfiguration(QuestHelperConfig.QUEST_BACKGROUND_GROUP, OCEAN_FILTER);
-		if (oceanFilterName == null)
-		{
-			configManager.setRSProfileConfiguration(QuestHelperConfig.QUEST_BACKGROUND_GROUP, OCEAN_FILTER, OceanFilter.ALL.name());
-		}
 
-		var chartingConditionalStep = new ChartingConditionalStep(this, overviewStep, SELECTION_METHOD, OCEAN_FILTER);
+		var chartingConditionalStep = new ChartingConditionalStep(this, overviewStep, SELECTION_METHOD);
 		for (QuestStep step : chartingSteps)
 		{
 			if (step instanceof ChartingTaskInterface)
 			{
 				var chartingStep = (ChartingTaskInterface) step;
-				chartingConditionalStep.addStep(chartingStep.getCanDoRequirement(), step);
+				chartingConditionalStep.addStep(and(chartingStep.getCanDoRequirement(), matchesOceanFilter.get(step)), step);
 			}
 		}
 		return chartingConditionalStep;
@@ -231,90 +245,13 @@ public class ChartingHelper extends ComplexStateQuestHelper
 			return null;
 		}
 
-		// For each task, create a condition: (incomplete AND matches ocean filter)
-		// Then OR all of them together: show panel if ANY task satisfies both
-		List<Requirement> perTaskConditions = new ArrayList<>();
-		for (ChartingTaskInterface step : steps)
+		var requirements = steps.stream()
+			.map(step -> and(step.getIncompleteRequirement(), matchesOceanFilter.get((QuestStep) step)))
+			.toArray(Requirement[]::new);
+		if (requirements.length == 1)
 		{
-			Requirement incompleteReq = step.getIncompleteRequirement();
-			Requirement matchesFilterReq = createStepShowCondition(step);
-			perTaskConditions.add(new Conditions(LogicType.AND, incompleteReq, matchesFilterReq));
+			return requirements[0];
 		}
-
-		if (perTaskConditions.size() == 1)
-		{
-			return perTaskConditions.get(0);
-		}
-
-		return new Conditions(LogicType.OR, perTaskConditions.toArray(new Requirement[0]));
-	}
-
-	private Requirement createStepShowCondition(ChartingTaskInterface step)
-	{
-		// Returns true if the step MATCHES the current filter (opposite of hide condition)
-		return new Requirement()
-		{
-			@Override
-			public boolean check(net.runelite.api.Client client)
-			{
-				String filterValue = configManager.getRSProfileConfiguration(
-					QuestHelperConfig.QUEST_BACKGROUND_GROUP, OCEAN_FILTER);
-
-				if (filterValue == null || filterValue.equals("ALL"))
-				{
-					return true;
-				}
-
-				return passesOceanFilter(step.getOcean(), filterValue);
-			}
-
-			@Nonnull
-			@Override
-			public String getDisplayText()
-			{
-				return "";
-			}
-		};
-	}
-
-	private boolean passesOceanFilter(String stepOcean, String filterValue)
-	{
-		if (stepOcean.isEmpty())
-		{
-			return filterValue.equals("BONUS");
-		}
-
-		if (filterValue.equals("BONUS"))
-		{
-			return false;
-		}
-
-		String expectedOcean = filterValue.replace("_", " ");
-		expectedOcean = toTitleCase(expectedOcean);
-		return stepOcean.equals(expectedOcean);
-	}
-
-	private String toTitleCase(String input)
-	{
-		StringBuilder result = new StringBuilder();
-		boolean capitalizeNext = true;
-		for (char c : input.toLowerCase().toCharArray())
-		{
-			if (Character.isWhitespace(c))
-			{
-				capitalizeNext = true;
-				result.append(c);
-			}
-			else if (capitalizeNext)
-			{
-				result.append(Character.toUpperCase(c));
-				capitalizeNext = false;
-			}
-			else
-			{
-				result.append(c);
-			}
-		}
-		return result.toString();
+		return or(requirements);
 	}
 }

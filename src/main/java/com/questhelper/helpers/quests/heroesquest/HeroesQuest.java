@@ -36,6 +36,7 @@ import com.questhelper.requirements.conditional.ObjectCondition;
 import com.questhelper.requirements.item.ItemOnTileRequirement;
 import com.questhelper.requirements.item.ItemRequirement;
 import com.questhelper.requirements.item.KeyringRequirement;
+import com.questhelper.requirements.player.CombatLevelRequirement;
 import com.questhelper.requirements.player.SkillRequirement;
 import com.questhelper.requirements.quest.QuestPointRequirement;
 import com.questhelper.requirements.quest.QuestRequirement;
@@ -357,6 +358,7 @@ public class HeroesQuest extends BasicQuestHelper
 		killJailerForKey = new NpcStep(this, NpcID.JAILER, new WorldPoint(2930, 9692, 0), "Travel through Taverley Dungeon until you reach the Black Knights' Base. Kill the Jailer in the east side of the base for a jail key.");
 		getDustyFromAdventurer = new NpcStep(this, NpcID.VELRAK_THE_EXPLORER, new WorldPoint(2930, 9685, 0), "Use the jail key on the south door and talk to Velrak for a dusty key.", jailKey);
 		getDustyFromAdventurer.addDialogStep("So... do you know anywhere good to explore?");
+		getDustyFromAdventurer.addDialogStep("Yes please!");
 		enterDeeperTaverley = new ObjectStep(this, ObjectID.DEEPDUNGEONDOOR, new WorldPoint(2924, 9803, 0), "Enter the gate to the deeper Taverley dungeon.", dustyKey);
 		fishLavaEel = new NpcStep(this, NpcID._0_45_152_LAVAFISH, new WorldPoint(2898, 9764, 0), "Fish a lava eel from the lava south of the blue dragons.", oilRod, fishingBait);
 		cookLavaEel = new DetailedQuestStep(this, "Cook the Lava Eel at a range. You cannot fail this.", rawLavaEel);
@@ -378,7 +380,8 @@ public class HeroesQuest extends BasicQuestHelper
 		talkToGrip = new NpcStep(this, NpcID.GRIP, new WorldPoint(2775, 3192, 0), "Talk to Grip.", idPapers);
 		getKeyFromGrip = new ObjectStep(this, ObjectID.GRIPCBSHUT, new WorldPoint(2776, 3196, 0),
 			"Get a miscellaneous key from Grip then give it to your partner. Once you've done that, wait for your partner to enter the north east room of the mansion. " +
-				"After that, search the cupboard in the north room to lure Grip there. Your partner should kill them.");
+				"After that, search the cupboard in the north room to lure Grip there. Your partner should kill them.")
+			.addAlternateObjects(ObjectID.GRIPCBOPEN);
 		getKeyFromGrip.addDialogStep("So what do my duties involve?");
 		getKeyFromGrip.addDialogStep("Anything I can do now?");
 		getKeyFromGrip.addDialogStep("He won't notice me having a quick look.");
@@ -594,7 +597,10 @@ public class HeroesQuest extends BasicQuestHelper
 	@Override
 	public List<Requirement> getGeneralRecommended()
 	{
-		return Collections.singletonList(new ItemRequirement("Another player", -1, -1));
+		return List.of(
+			new CombatLevelRequirement(50),
+			new ItemRequirement("Another player", -1, -1)
+		);
 	}
 
 	@Override

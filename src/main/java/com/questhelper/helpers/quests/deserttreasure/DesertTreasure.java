@@ -66,7 +66,6 @@ import static com.questhelper.requirements.util.LogicHelper.or;
  * <p>
  * <a href="https://oldschool.runescape.wiki/w/Desert_Treasure_I">The OSRS wiki guide</a> was referenced for this guide
  */
-
 public class DesertTreasure extends BasicQuestHelper
 {
 	//Items Recommended
@@ -230,9 +229,22 @@ public class DesertTreasure extends BasicQuestHelper
 			ItemID.CHOCOLATE_CAKE,
 			ItemID.PARTIAL_CHOCOLATE_CAKE,
 			ItemID.CHOCOLATE_SLICE,
+			ItemID.APPLE_PIE,
+			ItemID.HALF_AN_APPLE_PIE,
+			ItemID.BANANA,
 			ItemID.CHOCOLATE_BAR,
+			ItemID.CHOCOLATY_MILK,
 			ItemID.COOKING_APPLE,
-			ItemID.PINEAPPLE_PIZZA));
+			ItemID.ORANGE,
+			ItemID.ORANGE_CHUNKS,
+			ItemID.ORANGE_SLICES,
+			ItemID.PINEAPPLE_CHUNKS,
+			ItemID.PINEAPPLE_RING,
+			ItemID.PINEAPPLE_PIZZA,
+			ItemID.HALF_PINEAPPLE_PIZZA,
+			ItemID.REDBERRIES,
+			ItemID.REDBERRY_PIE,
+			ItemID.HALF_A_REDBERRY_PIE));
 		sweetTreat.setDisplayMatchedItemName(true);
 		sweetTreat.setHighlightInInventory(true);
 
@@ -554,8 +566,8 @@ public class DesertTreasure extends BasicQuestHelper
 		usePotOnGrave = new ObjectStep(this, ObjectID.VAMPIRE_BIG_GRAVE_NOBLOOD, new WorldPoint(3570, 3402, 0),
 			"Use the blessed pot on the vampyre tomb in the graveyard south east of Canifis. Be prepared to fight Dessous.", List.of(potComplete), List.of(magicCombatGear, rangedCombatGear));
 		usePotOnGrave.addIcon(ItemID.FD_SILVER_POT_BLOOD_GARLIC_SPICED_BLESSED);
-		usePotOnGrave.addText("Dying or leaving the fight early will require you to to fill up a new pot.");
-		killDessous = new NpcStep(this, NpcID.BLOODDIAMOND_VAMPIREWARRIOR, new WorldPoint(3570, 3403, 0), "Kill Dessous.", null, List.of(magicCombatGear, rangedCombatGear));
+		usePotOnGrave.addText("Dying or leaving the fight early will require you to fill up a new pot.");
+		killDessous = new NpcStep(this, NpcID.BLOODDIAMOND_VAMPIREWARRIOR, new WorldPoint(3570, 3403, 0), "Kill Dessous.", List.of(), List.of(magicCombatGear, rangedCombatGear));
 		killDessous.addText("Dessous is weakest to magic or ranged attacks overall, but does have a weakness to stab attacks.");
 		killDessous.addText("If you attack Dessous from far away he will teleport to you, and if he does this 3 times he will end the fight.");
 		killDessous.addText("Dessous has 2 attacks: a fast and accurate melee attack and a half magic/half ranged bat attack that always hits for double 5s.");
@@ -573,7 +585,7 @@ public class DesertTreasure extends BasicQuestHelper
 
 		enterIceGate = new ObjectStep(this, ObjectID.ICEGATE_LEFT, new WorldPoint(2838, 3740, 0), "Enter the ice gate east of the troll child.", List.of(fireSpells, spikedBoots), List.of(restorePotions));
 		enterIceGate.addText("Make sure you're prepared for combat, and for your stats to be continually drained once you pass through the gate.");
-		enterIceGate.addText("While on this path your run energy and special attack energy will be reduced to 0, your stats will be periodicially drained, and you will periodically take damage.");
+		enterIceGate.addText("While on this path your run energy and special attack energy will be reduced to 0, your stats will be periodically drained, and you will periodically take damage.");
 		killIceTrolls = new NpcStep(this, NpcID.TROLLRESCUE_ICETROLL_MELEE1, new WorldPoint(2854, 3733, 0), "Kill 5 ice trolls.", true);
 		killIceTrolls.addAlternateNpcs(NpcID.TROLLRESCUE_ICETROLL_MELEE2, NpcID.TROLLRESCUE_ICETROLL_MELEE3, NpcID.TROLLRESCUE_ICETROLL_MELEE4, NpcID.TROLLRESCUE_ICETROLL_MELEE5, NpcID.TROLLRESCUE_ICETROLL_MELEE6, NpcID.TROLLRESCUE_ICETROLL_MELEE7);
 		killIceTrolls.addText("Ice trolls with higher levels have stronger offensives but weaker defences, so can be killed faster if praying Protect from Melee.");

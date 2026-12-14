@@ -55,7 +55,7 @@ import java.util.*;
 public class KnightWaves extends BasicQuestHelper
 {
 	//Items Required
-	ItemRequirement combatGear, poisonedWeapon, food, potions;
+	ItemRequirement combatGear, poisonedWeapon, food, potions, restorePotions;
 
 	QuestStep talkToSquire, enterGrounds, killKnights, goToFloor1, goToFloor2;
 
@@ -103,6 +103,7 @@ public class KnightWaves extends BasicQuestHelper
 		poisonedWeapon = new ItemRequirement("Poisoned weapon such as Dragon dagger (p++)", ItemID.DRAGON_DAGGER_P__);
 		food = new ItemRequirement("Food", ItemCollections.GOOD_EATING_FOOD, 25);
 		potions = new ItemRequirement("Attack and strength potions for boost", -1, -1);
+		restorePotions = new ItemRequirement("Restore potions", ItemCollections.RESTORE_POTIONS, -1);
 
 		talkedToSquire = new VarbitRequirement(VarbitID.KR_WAVE_INSTR, 1);
 	}
@@ -163,6 +164,12 @@ public class KnightWaves extends BasicQuestHelper
 	}
 
 	@Override
+	public List<ItemRequirement> getItemRecommended()
+	{
+		return Collections.singletonList(restorePotions);
+	}
+
+	@Override
 	public List<ExperienceReward> getExperienceRewards()
 	{
 		return Arrays.asList(
@@ -186,13 +193,13 @@ public class KnightWaves extends BasicQuestHelper
 	{
 		List<PanelDetails> allSteps = new ArrayList<>();
 		allSteps.add(new PanelDetails("Complete the Knight Waves", Arrays.asList(talkToSquireSteps, killKnightsSteps),
-			combatGear, poisonedWeapon, food, potions));
+			Arrays.asList(combatGear, poisonedWeapon, food, potions), Collections.singletonList(restorePotions)));
 		return allSteps;
 	}
 
 	@Override
 	public List<String> getCombatRequirements()
 	{
-		return Collections.singletonList("8 Knights of the Round Table (levels 110-127)");
+		return Collections.singletonList("8 Knights of the Round Table (levels 110-127, melee only, safespottable)");
 	}
 }

@@ -28,18 +28,24 @@ package com.questhelper.helpers.mischelpers.farmruns;
 import com.google.inject.Inject;
 import com.questhelper.QuestHelperConfig;
 import com.questhelper.collections.ItemCollections;
+import com.questhelper.helpers.mischelpers.farmruns.FarmingUtils.CalquatTreeSapling;
 import com.questhelper.helpers.mischelpers.farmruns.FarmingUtils.FruitTreeSapling;
 import com.questhelper.helpers.mischelpers.farmruns.FarmingUtils.GracefulOrFarming;
 import com.questhelper.helpers.mischelpers.farmruns.FarmingUtils.HardwoodTreeSapling;
-import com.questhelper.helpers.mischelpers.farmruns.FarmingUtils.TreeSapling;
-import com.questhelper.helpers.mischelpers.farmruns.FarmingUtils.CalquatTreeSapling;
-import com.questhelper.helpers.mischelpers.farmruns.FarmingUtils.PayOrCut;
 import com.questhelper.helpers.mischelpers.farmruns.FarmingUtils.PayOrCompost;
+import com.questhelper.helpers.mischelpers.farmruns.FarmingUtils.PayOrCut;
+import com.questhelper.helpers.mischelpers.farmruns.FarmingUtils.TreeSapling;
+import com.questhelper.helpers.mischelpers.farmruns.TreeRunOptions.Category;
+import com.questhelper.helpers.mischelpers.farmruns.TreeRunOptions.CompostSource;
+import com.questhelper.helpers.mischelpers.farmruns.TreeRunOptions.CompostType;
+import com.questhelper.helpers.mischelpers.farmruns.TreeRunOptions.Destination;
+import com.questhelper.helpers.mischelpers.farmruns.TreeRunOptions.Travel;
 import com.questhelper.panel.PanelDetails;
 import com.questhelper.panel.TopLevelPanelDetails;
 import com.questhelper.questhelpers.ComplexStateQuestHelper;
 import com.questhelper.questinfo.HelperConfig;
 import com.questhelper.questinfo.QuestHelperQuest;
+import com.questhelper.requirements.ManualRequirement;
 import com.questhelper.requirements.Requirement;
 import com.questhelper.requirements.conditional.Conditions;
 import com.questhelper.requirements.item.ItemRequirement;
@@ -47,13 +53,11 @@ import com.questhelper.requirements.item.ItemRequirements;
 import com.questhelper.requirements.player.SkillRequirement;
 import com.questhelper.requirements.quest.QuestRequirement;
 import com.questhelper.requirements.runelite.RuneliteRequirement;
-import com.questhelper.requirements.util.LogicType;
 import com.questhelper.requirements.var.VarbitRequirement;
 import com.questhelper.steps.*;
 import com.questhelper.steps.widget.LunarSpells;
 import com.questhelper.steps.widget.NormalSpells;
-import java.util.Set;
-
+import com.questhelper.steps.widget.SpellWidgetHighlight;
 import com.questhelper.steps.widget.WidgetHighlight;
 import net.runelite.api.QuestState;
 import net.runelite.api.Skill;
@@ -64,17 +68,24 @@ import net.runelite.client.eventbus.Subscribe;
 import net.runelite.client.events.ConfigChanged;
 import net.runelite.client.game.ItemManager;
 import net.runelite.client.plugins.timetracking.Tab;
+import net.runelite.client.plugins.timetracking.TimeTrackingConfig;
+import net.runelite.client.plugins.timetracking.farming.CompostState;
+
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collections;
+import java.util.EnumSet;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
 
 import static com.questhelper.requirements.util.LogicHelper.*;
 
-/*
-*
-* TODO LIST:
-*  Add better direction for using spirit trees and such
-* */
+/** Combined tree runs with player-selected transport and supplies. */
 public class TreeRun extends ComplexStateQuestHelper
 {
 	private static final String TREE_PROTECTION_DIALOG = "Would you look after my crops for me?";
@@ -89,6 +100,45 @@ public class TreeRun extends ComplexStateQuestHelper
 	ItemManager itemManager;
 
 	private FarmingHandler farmingHandler;
+	private TreeRunOptions options;
+	private final Map<PatchStates, PatchChoice> patchChoices = new LinkedHashMap<>();
+	private final Map<DetailedQuestStep, List<String>> originalStepText = new LinkedHashMap<>();
+	private final Map<FarmingPatch, CropState> previousStates = new HashMap<>();
+	private final Set<FarmingPatch> replantedThisRun = new HashSet<>();
+	private final ManualRequirement showCompost = new ManualRequirement();
+	private int compostNeeded;
+	private String lastSupplySignature = "";
+	private final Map<Integer, ItemRequirement> travelCatalog = new LinkedHashMap<>();
+	private final Map<Integer, ManualRequirement> travelVisibility = new HashMap<>();
+	private final Map<ItemRequirement, ManualRequirement> quantityVisibility = new HashMap<>();
+	private final ManualRequirement showCoins = new ManualRequirement();
+	private final ManualRequirement showRake = new ManualRequirement();
+	private final Map<Destination, String> nexusKeys = new LinkedHashMap<>();
+	private Set<Destination> arrived = EnumSet.noneOf(Destination.class);
+	private boolean rocksAvailable;
+	private String lastRouteSignature = "";
+
+	private static final class PatchChoice
+	{
+		final Category category;
+		final Destination destination;
+		final ConditionalStep route;
+		final ConditionalStep parent;
+		final DetailedQuestStep compostStep;
+		final ManualRequirement needsCompost = new ManualRequirement();
+		final List<DetailedQuestStep> instructions;
+
+		PatchChoice(Category category, Destination destination, ConditionalStep route, ConditionalStep parent,
+			DetailedQuestStep compostStep, List<DetailedQuestStep> instructions)
+		{
+			this.category = category;
+			this.destination = destination;
+			this.route = route;
+			this.parent = parent;
+			this.compostStep = compostStep;
+			this.instructions = instructions;
+		}
+	}
 
 	DetailedQuestStep waitForTree;
 
@@ -160,10 +210,6 @@ public class TreeRun extends ComplexStateQuestHelper
 		compost, axe,	protectionItemTree, allProtectionItemTree, protectionItemCalquat, allProtectionItemCalquat,
 		protectionItemFruitTree, allProtectionItemFruitTree, protectionItemHardwood, allProtectionItemHardwood;
 
-	// Teleport Items
-	// TODO: Add these...
-	ItemRequirement farmingGuildTeleport, crystalTeleport, catherbyTeleport, varrockTeleport, lumbridgeTeleport,
-		faladorTeleport, fossilIslandTeleport, auburnvaleTeleport, kastoriTeleport;
 
 	// Graceful Set
 	ItemRequirement gracefulHood, gracefulTop, gracefulLegs, gracefulGloves, gracefulBoots, gracefulCape,
@@ -205,6 +251,22 @@ public class TreeRun extends ComplexStateQuestHelper
 	public QuestStep loadStep()
 	{
 		initializeRequirements();
+		options = new TreeRunOptions(configManager);
+		if (travelCatalog.isEmpty())
+		{
+			for (ItemRequirement item : options.itemCatalog())
+			{
+				ManualRequirement visible = new ManualRequirement();
+				item = item.showConditioned(visible);
+				travelCatalog.put(item.getId(), item);
+				travelVisibility.put(item.getId(), visible);
+			}
+		}
+		patchChoices.clear();
+		originalStepText.clear();
+		previousStates.clear();
+		replantedThisRun.clear();
+		lastSupplySignature = "";
 		setupSteps();
 		farmingHandler = new FarmingHandler(client, configManager);
 
@@ -440,6 +502,73 @@ public class TreeRun extends ComplexStateQuestHelper
 		greatConchStep.addStep(nor(usingCompostorNothing, greatConchStates.getIsProtected()), greatConchCalquatProtect);
 		steps.addStep(and(calquatEnabled, accessToCalquatFarming, accessToGreatConch, not(greatConchStates.getIsGrowing())), greatConchStep.withId(15));
 
+		registerPatch(farmingGuildTreeStates, Category.REGULAR, Destination.GUILD, farmingGuildTreeStep, farmingGuildStep,
+			farmingGuildTreePatchPlant, farmingGuildTreePatchCheckHealth, farmingGuildTreePatchClear,
+			farmingGuildTreePatchCutDown, farmingGuildTreePatchDig, farmingGuildTreePayForProtection);
+		registerPatch(farmingGuildFruitStates, Category.FRUIT, Destination.GUILD, farmingGuildFruitStep, farmingGuildStep,
+			farmingGuildFruitTreePatchPlant, farmingGuildFruitTreePatchCheckHealth, farmingGuildFruitTreePatchClear,
+			farmingGuildFruitTreePatchCutDown, farmingGuildFruitTreePatchDig, guildFruitProtect);
+		registerPatch(lumbridgeStates, Category.REGULAR, Destination.LUMBRIDGE, lumbridgeStep, null,
+			lumbridgeTreePatchPlant, lumbridgeTreePatchCheckHealth, lumbridgeTreePatchClear,
+			lumbridgeTreePatchCutDown, lumbridgeTreePatchDig, lumbridgeTreeProtect);
+		registerPatch(faladorStates, Category.REGULAR, Destination.FALADOR, faladorStep, null,
+			faladorTreePatchPlant, faladorTreePatchCheckHealth, faladorTreePatchClear,
+			faladorTreePatchCutDown, faladorTreePatchDig, faladorTreeProtect);
+		registerPatch(taverleyStates, Category.REGULAR, Destination.TAVERLEY, taverleyStep, null,
+			taverleyTreePatchPlant, taverleyTreePatchCheckHealth, taverleyTreePatchClear,
+			taverleyTreePatchCutDown, taverleyTreePatchDig, taverleyTreeProtect);
+		registerPatch(varrockStates, Category.REGULAR, Destination.VARROCK, varrockStep, null,
+			varrockTreePatchPlant, varrockTreePatchCheckHealth, varrockTreePatchClear,
+			varrockTreePatchCutDown, varrockTreePatchDig, varrockTreeProtect);
+		registerPatch(gnomeStrongholdTreeStates, Category.REGULAR, Destination.STRONGHOLD, strongholdTreeStep, strongholdStep,
+			gnomeStrongholdTreePatchPlant, gnomeStrongholdTreePatchCheckHealth, gnomeStrongholdTreePatchClear,
+			gnomeStrongholdTreePatchCutDown, gnomeStrongholdTreePatchDig, strongholdTreeProtect);
+		registerPatch(gnomeStrongholdFruitStates, Category.FRUIT, Destination.STRONGHOLD, strongholdFruitStep, strongholdStep,
+			gnomeStrongholdFruitTreePatchPlant, gnomeStrongholdFruitTreePatchCheckHealth, gnomeStrongholdFruitTreePatchClear,
+			gnomeStrongholdFruitTreePatchCutDown, gnomeStrongholdFruitTreePatchDig, strongholdFruitProtect);
+		registerPatch(gnomeVillageStates, Category.FRUIT, Destination.VILLAGE, villageStep, null,
+			gnomeVillageFruitTreePatchPlant, gnomeVillageFruitTreePatchCheckHealth, gnomeVillageFruitTreePatchClear,
+			gnomeVillageFruitTreePatchCutDown, gnomeVillageFruitTreePatchDig, villageFruitProtect);
+		registerPatch(catherbyStates, Category.FRUIT, Destination.CATHERBY, catherbyStep, null,
+			catherbyFruitTreePatchPlant, catherbyFruitTreePatchCheckHealth, catherbyFruitTreePatchClear,
+			catherbyFruitTreePatchCutDown, catherbyFruitTreePatchDig, catherbyFruitProtect);
+		registerPatch(brimhavenStates, Category.FRUIT, Destination.BRIMHAVEN, brimhavenStep, karamjaStep,
+			brimhavenFruitTreePatchPlant, brimhavenFruitTreePatchCheckHealth, brimhavenFruitTreePatchClear,
+			brimhavenFruitTreePatchCutDown, brimhavenFruitTreePatchDig, brimhavenFruitProtect);
+		registerPatch(taiBwoWannaiStates, Category.CALQUAT, Destination.TAI_BWO_WANNAI, taiBwoWannaiStep, karamjaStep,
+			taiBwoWannaiCalquatPatchPlant, taiBwoWannaiCalquatPatchCheckHealth, taiBwoWannaiCalquatPatchClear,
+			taiBwoWannaiCalquatPatchRemove, taiBwoWannaiCalquatPatchDig, taiBwoWannaiCalquatProtect);
+		registerPatch(lletyaStates, Category.FRUIT, Destination.LLETYA, lletyaStep, null,
+			lletyaFruitTreePatchPlant, lletyaFruitTreePatchCheckHealth, lletyaFruitTreePatchClear,
+			lletyaFruitTreePatchCutDown, lletyaFruitTreePatchDig, lletyaFruitProtect);
+		registerPatch(eastHardwoodStates, Category.HARDWOOD, Destination.FOSSIL_ISLAND, fossilIslandEastStep, fossilIslandStep,
+			eastHardwoodTreePatchPlant, eastHardwoodTreePatchCheckHealth, eastHardwoodTreePatchClear,
+			eastHardwoodTreePatchCutDown, eastHardwoodTreePatchDig, eastHardwoodProtect);
+		registerPatch(middleHardwoodStates, Category.HARDWOOD, Destination.FOSSIL_ISLAND, fossilIslandMiddleStep, fossilIslandStep,
+			middleHardwoodTreePatchPlant, middleHardwoodTreePatchCheckHealth, middleHardwoodTreePatchClear,
+			middleHardwoodTreePatchCutDown, middleHardwoodTreePatchDig, middleHardwoodProtect);
+		registerPatch(westHardwoodStates, Category.HARDWOOD, Destination.FOSSIL_ISLAND, fossilIslandWestStep, fossilIslandStep,
+			westHardwoodTreePatchPlant, westHardwoodTreePatchCheckHealth, westHardwoodTreePatchClear,
+			westHardwoodTreePatchCutDown, westHardwoodTreePatchDig, westHardwoodProtect);
+		registerPatch(savannahStates, Category.HARDWOOD, Destination.SAVANNAH, savannahStep, null,
+			savannahPlant, savannahCheckHealth, savannahClear,
+			savannahCutDown, savannahDig, savannahProtect);
+		registerPatch(auburnvaleStates, Category.REGULAR, Destination.NEMUS, auburnvaleStep, null,
+			auburnvaleTreePatchPlant, auburnvaleTreePatchCheckHealth, auburnvaleTreePatchClear,
+			auburnvaleTreePatchCutDown, auburnvaleTreePatchDig, auburnvaleTreeProtect);
+		registerPatch(kastoriFruitStates, Category.FRUIT, Destination.KASTORI, kastoriFruitStep, kastoriStep,
+			kastoriFruitTreePatchPlant, kastoriFruitTreePatchCheckHealth, kastoriFruitTreePatchClear,
+			kastoriFruitTreePatchCutDown, kastoriFruitTreePatchDig, kastoriFruitProtect);
+		registerPatch(kastoriCalquatStates, Category.CALQUAT, Destination.KASTORI, kastoriCalquatStep, kastoriStep,
+			kastoriCalquatPatchPlant, kastoriCalquatPatchCheckHealth, kastoriCalquatPatchClear,
+			kastoriCalquatPatchRemove, kastoriCalquatPatchDig, kastoriCalquatProtect);
+		registerPatch(anglersRetreatStates, Category.HARDWOOD, Destination.ANGLERS, anglersRetreatStep, null,
+			anglersPlant, anglersCheckHealth, anglersClear,
+			anglersCutDown, anglersDig, anglersProtect);
+		registerPatch(greatConchStates, Category.CALQUAT, Destination.GREAT_CONCH, greatConchStep, null,
+			greatConchCalquatPatchPlant, greatConchCalquatPatchCheckHealth, greatConchCalquatPatchClear,
+			greatConchCalquatPatchRemove, greatConchCalquatPatchDig, greatConchCalquatProtect);
+		refreshRun(true);
 		return steps;
 	}
 
@@ -448,10 +577,10 @@ public class TreeRun extends ComplexStateQuestHelper
 		// Tree Patch Ready Requirements
 
 		// Toggle Requirements
-		treesEnabled = not(new RuneliteRequirement(configManager, TREE_SAPLING, TreeSapling.NONE.name()));
-		fruitTreesEnabled = not(new RuneliteRequirement(configManager, FRUIT_TREE_SAPLING, FruitTreeSapling.NONE.name()));
-		hardwoodEnabled = not(new RuneliteRequirement(configManager, HARDWOOD_TREE_SAPLING, HardwoodTreeSapling.NONE.name()));
-		calquatEnabled = not(new RuneliteRequirement(configManager, CALQUAT_TREE_SAPLING, CalquatTreeSapling.NONE.name()));
+		treesEnabled = categoryEnabled(Category.REGULAR, TREE_SAPLING, TreeSapling.NONE.name());
+		fruitTreesEnabled = categoryEnabled(Category.FRUIT, FRUIT_TREE_SAPLING, FruitTreeSapling.NONE.name());
+		hardwoodEnabled = categoryEnabled(Category.HARDWOOD, HARDWOOD_TREE_SAPLING, HardwoodTreeSapling.NONE.name());
+		calquatEnabled = categoryEnabled(Category.CALQUAT, CALQUAT_TREE_SAPLING, CalquatTreeSapling.NONE.name());
 
 		// Access Requirements
 		// ME1 partial completion required only, however much easier to access when finished.
@@ -549,82 +678,113 @@ public class TreeRun extends ComplexStateQuestHelper
 					or(not(accessToGreatConch), greatConchStates.getIsGrowing())))
 		);
 
-		payingForRemoval = new RuneliteRequirement(configManager, PAY_OR_CUT, PayOrCut.PAY.name());
-		payingForProtection = new RuneliteRequirement(configManager, PAY_OR_COMPOST, PayOrCompost.PAY.name());
+		// Match the dropdown's first choice when migrating a legacy boolean or missing selection.
+		normalizeEnumSetting(PAY_OR_CUT, PayOrCut.class, PayOrCut.PAY);
+		normalizeEnumSetting(PAY_OR_COMPOST, PayOrCompost.class, PayOrCompost.PAY);
+		payingForRemoval = enumRequirement(PAY_OR_CUT, PayOrCut.PAY.name());
+		payingForProtection = enumRequirement(PAY_OR_COMPOST, PayOrCompost.PAY.name());
 		usingCompostorNothing = or(new RuneliteRequirement(configManager, PAY_OR_COMPOST, PayOrCompost.COMPOST.name()),
 			new RuneliteRequirement(configManager, PAY_OR_COMPOST, PayOrCompost.NEITHER.name()));
+	}
+
+	private <T extends Enum<T>> void normalizeEnumSetting(String key, Class<T> type, T fallback)
+	{
+		String saved = configManager.getRSProfileConfiguration(QuestHelperConfig.QUEST_BACKGROUND_GROUP, key);
+		try
+		{
+			Enum.valueOf(type, saved == null ? "" : saved);
+		}
+		catch (IllegalArgumentException ignored)
+		{
+			if (configManager.getRSProfileKey() != null)
+			{
+				configManager.setRSProfileConfiguration(QuestHelperConfig.QUEST_BACKGROUND_GROUP, key, fallback.name());
+			}
+		}
+	}
+
+	private RuneliteRequirement enumRequirement(String key, String expected)
+	{
+		return new RuneliteRequirement(configManager, key, expected, expected, expected, Collections.emptyMap());
 	}
 
 	@Override
 	public void setupRequirements()
 	{
 		setupConditions();
+		quantityVisibility.clear();
 		// Farming Item Requirements
 		spade = new ItemRequirement("Spade", ItemID.SPADE);
 		rake = new ItemRequirement("Rake", ItemID.RAKE)
-			.hideConditioned(new VarbitRequirement(VarbitID.FARMING_BLOCKWEEDS, 2));
-		coins = new ItemRequirement("Coins to quickly remove trees.", ItemID.COINS)
-			.showConditioned(payingForRemoval);
+			.showConditioned(and(showRake, not(new VarbitRequirement(VarbitID.FARMING_BLOCKWEEDS, 2))));
+		coins = new ItemRequirement("Coins for tree removal and travel", ItemID.COINS)
+			.showConditioned(showCoins);
 		axe = new ItemRequirement("Any axe", ItemCollections.AXES).isNotConsumed().showConditioned(not(payingForRemoval));
 
 		TreeSapling treeSaplingEnum = (TreeSapling) FarmingUtils.getEnumFromConfig(configManager, TreeSapling.MAGIC);
-		treeSapling = treeSaplingEnum.getPlantableItemRequirement(itemManager).showConditioned(treesEnabled);
+		if (treeSaplingEnum == TreeSapling.NONE)
+		{
+			treeSaplingEnum = TreeSapling.OAK;
+		}
+		treeSapling = treeSaplingEnum.getPlantableItemRequirement(itemManager);
 		treeSapling.setHighlightInInventory(true);
 		allTreeSaplings = treeSapling.copy();
 
-		protectionItemTree = treeSaplingEnum.getProtectionItemRequirement(itemManager).showConditioned(
-			and(payingForProtection, treesEnabled));
+		protectionItemTree = treeSaplingEnum.getProtectionItemRequirement(itemManager).showConditioned(payingForProtection);
 		protectionItemTree.addAlternates(protectionItemTree.getId() + 1);
 		allProtectionItemTree = protectionItemTree.copy();
 
 		FruitTreeSapling fruitTreeSaplingEnum = (FruitTreeSapling) FarmingUtils.getEnumFromConfig(configManager, FruitTreeSapling.APPLE);
-		fruitTreeSapling = fruitTreeSaplingEnum.getPlantableItemRequirement(itemManager).showConditioned(fruitTreesEnabled);
+		if (fruitTreeSaplingEnum == FruitTreeSapling.NONE)
+		{
+			fruitTreeSaplingEnum = FruitTreeSapling.APPLE;
+		}
+		fruitTreeSapling = fruitTreeSaplingEnum.getPlantableItemRequirement(itemManager);
 		fruitTreeSapling.setHighlightInInventory(true);
 		allFruitSaplings = fruitTreeSapling.copy();
 
-		protectionItemFruitTree = fruitTreeSaplingEnum.getProtectionItemRequirement(itemManager).showConditioned(
-			and(payingForProtection, fruitTreesEnabled));
+		protectionItemFruitTree = fruitTreeSaplingEnum.getProtectionItemRequirement(itemManager).showConditioned(payingForProtection);
 		protectionItemFruitTree.addAlternates(protectionItemFruitTree.getId() + 1);
 		allProtectionItemFruitTree = protectionItemFruitTree.copy();
 
 		HardwoodTreeSapling hardwoodTreeSaplingEnum = (HardwoodTreeSapling) FarmingUtils.getEnumFromConfig(configManager, HardwoodTreeSapling.TEAK);
-		hardwoodSapling = hardwoodTreeSaplingEnum.getPlantableItemRequirement(itemManager).showConditioned(hardwoodEnabled);
+		if (hardwoodTreeSaplingEnum == HardwoodTreeSapling.NONE)
+		{
+			hardwoodTreeSaplingEnum = HardwoodTreeSapling.TEAK;
+		}
+		hardwoodSapling = hardwoodTreeSaplingEnum.getPlantableItemRequirement(itemManager);
 		hardwoodSapling.setHighlightInInventory(true);
 		allHardwoodSaplings = hardwoodSapling.copy();
 
-		protectionItemHardwood = hardwoodTreeSaplingEnum.getProtectionItemRequirement(itemManager).showConditioned(
-			and(payingForProtection, hardwoodEnabled));
+		protectionItemHardwood = hardwoodTreeSaplingEnum.getProtectionItemRequirement(itemManager).showConditioned(payingForProtection);
 		protectionItemHardwood.addAlternates(protectionItemHardwood.getId() + 1);
 		allProtectionItemHardwood = protectionItemHardwood.copy();
 
 		CalquatTreeSapling calquatTreeSaplingEnum = (CalquatTreeSapling) FarmingUtils.getEnumFromConfig(configManager,
 			CalquatTreeSapling.CALQUAT);
-		calquatSapling = calquatTreeSaplingEnum.getPlantableItemRequirement(itemManager).showConditioned(calquatEnabled);
+		if (calquatTreeSaplingEnum == CalquatTreeSapling.NONE)
+		{
+			calquatTreeSaplingEnum = CalquatTreeSapling.CALQUAT;
+		}
+		calquatSapling = calquatTreeSaplingEnum.getPlantableItemRequirement(itemManager);
 		calquatSapling.setHighlightInInventory(true);
 		allCalquatSaplings = calquatSapling.copy();
 
-		protectionItemCalquat = calquatTreeSaplingEnum.getProtectionItemRequirement(itemManager).showConditioned(
-			and(payingForProtection, calquatEnabled));
+		protectionItemCalquat = calquatTreeSaplingEnum.getProtectionItemRequirement(itemManager).showConditioned(payingForProtection);
 		protectionItemCalquat.addAlternates(protectionItemCalquat.getId() + 1);
 		allProtectionItemCalquat = protectionItemCalquat.copy();
 
-		compost	= new ItemRequirement("Compost", ItemCollections.COMPOST).showConditioned(usingCompostorNothing);
-		compost.setDisplayMatchedItemName(true);
+		allTreeSaplings = visibleWhenNeeded(allTreeSaplings, false);
+		allFruitSaplings = visibleWhenNeeded(allFruitSaplings, false);
+		allHardwoodSaplings = visibleWhenNeeded(allHardwoodSaplings, false);
+		allCalquatSaplings = visibleWhenNeeded(allCalquatSaplings, false);
+		allProtectionItemTree = visibleWhenNeeded(allProtectionItemTree, true);
+		allProtectionItemFruitTree = visibleWhenNeeded(allProtectionItemFruitTree, true);
+		allProtectionItemHardwood = visibleWhenNeeded(allProtectionItemHardwood, true);
+		allProtectionItemCalquat = visibleWhenNeeded(allProtectionItemCalquat, true);
 
-		// Teleport Items
-		farmingGuildTeleport = new ItemRequirement("Farming Guild Teleport", ItemCollections.SKILLS_NECKLACES);
-		crystalTeleport = new ItemRequirement("Crystal teleport", ItemCollections.TELEPORT_CRYSTAL);
-		catherbyTeleport = new ItemRequirement("Catherby teleport", ItemID.LUNAR_TABLET_CATHERBY_TELEPORT);
-		catherbyTeleport.addAlternates(ItemID.POH_TABLET_CAMELOTTELEPORT);
-		varrockTeleport = new ItemRequirement("Varrock teleport", ItemID.POH_TABLET_VARROCKTELEPORT);
-		lumbridgeTeleport = new ItemRequirement("Lumbridge teleport", ItemID.POH_TABLET_LUMBRIDGETELEPORT);
-		faladorTeleport = new ItemRequirement("Falador teleport", ItemCollections.RING_OF_WEALTHS);
-		faladorTeleport.addAlternates(ItemID.POH_TABLET_FALADORTELEPORT);
-		fossilIslandTeleport = new ItemRequirement("Teleport to Fossil Island", ItemCollections.DIGSITE_PENDANTS);
-		auburnvaleTeleport = new ItemRequirement("Auburnvale Teleport", ItemID.PENDANT_OF_ATES);
-		auburnvaleTeleport.addAlternates(ItemCollections.FAIRY_STAFF);
-		kastoriTeleport = new ItemRequirement("Kastori Teleport", ItemID.PENDANT_OF_ATES);
-		kastoriTeleport.addAlternates(ItemCollections.FAIRY_STAFF);
+		compost = new ItemRequirement("Ultracompost", ItemID.BOTTOMLESS_COMPOST_BUCKET_FILLED).showConditioned(showCompost);
+		compost.setDisplayMatchedItemName(true);
 
 		// Graceful and Farming Outfit
 		gracefulHood = new ItemRequirement(
@@ -753,15 +913,10 @@ public class TreeRun extends ComplexStateQuestHelper
 		// Tree Patch Steps
 		lumbridgeTreePatchCheckHealth = new ObjectStep(this, ObjectID.FARMING_TREE_PATCH_4, new WorldPoint(3193, 3231, 0),
 			"Check the health of the tree planted in Lumbridge.");
-		lumbridgeTreePatchCheckHealth.addTeleport(lumbridgeTeleport);
-		lumbridgeTreePatchCheckHealth.addSpellHighlight(NormalSpells.LUMBRIDGE_TELEPORT);
-		lumbridgeTreePatchCheckHealth.addSpellHighlight(NormalSpells.LUMBRIDGE_HOME_TELEPORT);
 		lumbridgeTreePatchCheckHealth.conditionToHideInSidebar(not(treesEnabled));
 
 		faladorTreePatchCheckHealth = new ObjectStep(this, ObjectID.FARMING_TREE_PATCH_2, new WorldPoint(3004, 3373, 0),
 			"Check the health of the tree planted in Falador.");
-		faladorTreePatchCheckHealth.addTeleport(faladorTeleport);
-		faladorTreePatchCheckHealth.addSpellHighlight(NormalSpells.FALADOR_TELEPORT);
 		faladorTreePatchCheckHealth.conditionToHideInSidebar(not(treesEnabled));
 
 		taverleyTreePatchCheckHealth = new ObjectStep(this, ObjectID.FARMING_TREE_PATCH_1, new WorldPoint(2936, 3438, 0),
@@ -770,8 +925,6 @@ public class TreeRun extends ComplexStateQuestHelper
 
 		varrockTreePatchCheckHealth = new ObjectStep(this, ObjectID.FARMING_TREE_PATCH_3, new WorldPoint(3229, 3459, 0),
 			"Check the health of the tree planted in Varrock.");
-		varrockTreePatchCheckHealth.addTeleport(varrockTeleport);
-		varrockTreePatchCheckHealth.addSpellHighlight(NormalSpells.VARROCK_TELEPORT);
 		varrockTreePatchCheckHealth.conditionToHideInSidebar(not(treesEnabled));
 
 		gnomeStrongholdTreePatchCheckHealth = new ObjectStep(this, ObjectID.FARMING_TREE_PATCH_5, new WorldPoint(2436, 3415, 0),
@@ -780,32 +933,24 @@ public class TreeRun extends ComplexStateQuestHelper
 
 		farmingGuildTreePatchCheckHealth = new ObjectStep(this, ObjectID.FARMING_TREE_PATCH_6, new WorldPoint(1232, 3736, 0),
 			"Check the health of the tree planted in the Farming Guild.");
-		farmingGuildTreePatchCheckHealth.addTeleport(farmingGuildTeleport);
 		farmingGuildTreePatchCheckHealth.conditionToHideInSidebar(or(not(accessToFarmingGuildTreePatch), not(treesEnabled)));
 
 		auburnvaleTreePatchCheckHealth = new ObjectStep(this, ObjectID.FARMING_TREE_PATCH_7, new WorldPoint(1367, 3322, 0),
 			"Check the health of the tree planted at Auburnvale");
 		auburnvaleTreePatchCheckHealth.conditionToHideInSidebar(or(not(accessToVarlamore), not(treesEnabled)));
-		auburnvaleTreePatchCheckHealth.addTeleport(auburnvaleTeleport);
 
 		// Tree Cut Down Steps
 		farmingGuildTreePatchCutDown = new ObjectStep(this, ObjectID.FARMING_TREE_PATCH_6, new WorldPoint(1232, 3736, 0),
 			"Cut down the tree planted in the Farming Guild.", axe);
 		farmingGuildTreePatchCutDown.conditionToHideInSidebar(or(not(treesEnabled), not(accessToFarmingGuildTreePatch), payingForRemoval));
-		farmingGuildTreePatchCutDown.addTeleport(farmingGuildTeleport);
 
 		lumbridgeTreePatchCutDown = new ObjectStep(this, ObjectID.FARMING_TREE_PATCH_4, new WorldPoint(3193, 3231, 0),
 			"Cut down the tree planted in Lumbridge.", axe);
 		lumbridgeTreePatchCutDown.conditionToHideInSidebar(or(not(treesEnabled), payingForRemoval));
-		lumbridgeTreePatchCutDown.addTeleport(lumbridgeTeleport);
-		lumbridgeTreePatchCutDown.addSpellHighlight(NormalSpells.LUMBRIDGE_TELEPORT);
-		lumbridgeTreePatchCutDown.addSpellHighlight(NormalSpells.LUMBRIDGE_HOME_TELEPORT);
 
 		faladorTreePatchCutDown = new ObjectStep(this, ObjectID.FARMING_TREE_PATCH_2, new WorldPoint(3004, 3373, 0),
 			"Cut down the tree planted in Falador.", axe);
 		faladorTreePatchCutDown.conditionToHideInSidebar(or(not(treesEnabled), payingForRemoval));
-		faladorTreePatchCutDown.addTeleport(faladorTeleport);
-		faladorTreePatchCutDown.addSpellHighlight(NormalSpells.FALADOR_TELEPORT);
 
 		taverleyTreePatchCutDown = new ObjectStep(this, ObjectID.FARMING_TREE_PATCH_1, new WorldPoint(2936, 3438, 0),
 			"Cut down the tree planted in Taverley.", axe);
@@ -814,8 +959,6 @@ public class TreeRun extends ComplexStateQuestHelper
 		varrockTreePatchCutDown = new ObjectStep(this, ObjectID.FARMING_TREE_PATCH_3, new WorldPoint(3229, 3459, 0),
 			"Cut down the tree planted in Varrock.", axe);
 		varrockTreePatchCutDown.conditionToHideInSidebar(or(not(treesEnabled), payingForRemoval));
-		varrockTreePatchCutDown.addTeleport(varrockTeleport);
-		varrockTreePatchCutDown.addSpellHighlight(NormalSpells.VARROCK_TELEPORT);
 
 		gnomeStrongholdTreePatchCutDown = new ObjectStep(this, ObjectID.FARMING_TREE_PATCH_5, new WorldPoint(2436, 3415, 0),
 			"Cut down the tree planted in the Tree Gnome Stronghold.", axe);
@@ -824,7 +967,6 @@ public class TreeRun extends ComplexStateQuestHelper
 		auburnvaleTreePatchCutDown = new ObjectStep(this, ObjectID.FARMING_TREE_PATCH_7, new WorldPoint(1367, 3322, 0),
 			"Cut down the tree planted at Auburnvale.", axe);
 		auburnvaleTreePatchCutDown.conditionToHideInSidebar(or(not(treesEnabled), not(accessToVarlamore), payingForRemoval));
-		auburnvaleTreePatchCutDown.addTeleport(auburnvaleTeleport);
 
 		// Tree Plant Steps
 		lumbridgeTreePatchPlant = new ObjectStep(this, ObjectID.FARMING_TREE_PATCH_4, new WorldPoint(3193, 3231, 0),
@@ -976,29 +1118,23 @@ public class TreeRun extends ComplexStateQuestHelper
 
 		catherbyFruitTreePatchCheckHealth = new ObjectStep(this, ObjectID.FARMING_FRUIT_TREE_PATCH_4, new WorldPoint(2860, 3433, 0),
 			"Check the health of the fruit tree planted in Catherby.");
-		catherbyFruitTreePatchCheckHealth.addTeleport(catherbyTeleport);
-		catherbyFruitTreePatchCheckHealth.addSpellHighlight(NormalSpells.CAMELOT_TELEPORT);
-		catherbyFruitTreePatchCheckHealth.addSpellHighlight(LunarSpells.CATHERBY_TELEPORT);
 		catherbyFruitTreePatchCheckHealth.addSubSteps(catherbyFruitTreePatchPlant);
 		catherbyFruitTreePatchCheckHealth.conditionToHideInSidebar(not(fruitTreesEnabled));
 
 		lletyaFruitTreePatchCheckHealth = new ObjectStep(this, ObjectID.FARMING_FRUIT_TREE_PATCH_5, new WorldPoint(2347, 3162, 0),
 			"Check the health of the fruit tree planted in Lletya.");
 		lletyaFruitTreePatchCheckHealth.conditionToHideInSidebar(or(not(fruitTreesEnabled), not(accessToLletya)));
-		lletyaFruitTreePatchCheckHealth.addTeleport(crystalTeleport);
 		lletyaFruitTreePatchCheckHealth.addSubSteps(lletyaFruitTreePatchPlant);
 
 		farmingGuildFruitTreePatchCheckHealth = new ObjectStep(this, ObjectID.FARMING_FRUIT_TREE_PATCH_6, new WorldPoint(1242, 3758, 0),
 			"Check the health of the fruit tree planted in the Farming Guild.");
 		farmingGuildFruitTreePatchCheckHealth.conditionToHideInSidebar(or(not(fruitTreesEnabled), not(accessToFarmingGuildFruitTreePatch)));
-		farmingGuildFruitTreePatchCheckHealth.addTeleport(farmingGuildTeleport);
 		farmingGuildFruitTreePatchCheckHealth.addWidgetHighlightWithTextRequirement(187, 3, "Farming Guild", true);
 		farmingGuildFruitTreePatchCheckHealth.addSubSteps(farmingGuildFruitTreePatchPlant);
 
 		kastoriFruitTreePatchCheckHealth = new ObjectStep(this, ObjectID.FARMING_FRUIT_TREE_PATCH_7, new WorldPoint(1350, 3057, 0),
 			"Check the health of the fruit tree planted in Kastori.");
 		kastoriFruitTreePatchCheckHealth.conditionToHideInSidebar(or(not(fruitTreesEnabled), not(accessToVarlamore)));
-		kastoriFruitTreePatchCheckHealth.addTeleport(kastoriTeleport);
 		kastoriFruitTreePatchCheckHealth.addWidgetHighlightWithTextRequirement(187, 3, "Kastori", true);
 		kastoriFruitTreePatchCheckHealth.addSubSteps(kastoriFruitTreePatchPlant);
 
@@ -1011,7 +1147,6 @@ public class TreeRun extends ComplexStateQuestHelper
 		kastoriCalquatPatchCheckHealth = new ObjectStep(this, ObjectID.FARMING_CALQUAT_TREE_PATCH_2, new WorldPoint(1366, 3033, 0),
 			"Check the health of the calquat tree planted in Kastori.");
 		kastoriCalquatPatchCheckHealth.conditionToHideInSidebar(or(not(calquatEnabled), not(accessToVarlamore), not(accessToCalquatFarming)));
-		kastoriCalquatPatchCheckHealth.addTeleport(kastoriTeleport);
 		kastoriCalquatPatchCheckHealth.addWidgetHighlightWithTextRequirement(187, 3, "Kastori", true);
 		kastoriCalquatPatchCheckHealth.addSubSteps(kastoriCalquatPatchPlant);
 
@@ -1042,25 +1177,19 @@ public class TreeRun extends ComplexStateQuestHelper
 		catherbyFruitTreePatchCutDown = new ObjectStep(this, ObjectID.FARMING_FRUIT_TREE_PATCH_4, new WorldPoint(2860, 3433, 0),
 			"Cut down the fruit tree planted in Catherby.", axe);
 		catherbyFruitTreePatchCutDown.conditionToHideInSidebar(or(not(fruitTreesEnabled), payingForRemoval));
-		catherbyFruitTreePatchCutDown.addTeleport(catherbyTeleport);
-		catherbyFruitTreePatchCutDown.addSpellHighlight(NormalSpells.CAMELOT_TELEPORT);
-		catherbyFruitTreePatchCutDown.addSpellHighlight(LunarSpells.CATHERBY_TELEPORT);
 
 		lletyaFruitTreePatchCutDown = new ObjectStep(this, ObjectID.FARMING_FRUIT_TREE_PATCH_5, new WorldPoint(2347, 3162, 0),
 			"Cut down the fruit tree planted in Lletya.", axe);
 		lletyaFruitTreePatchCutDown.conditionToHideInSidebar(or(not(fruitTreesEnabled), not(accessToLletya), payingForRemoval));
-		lletyaFruitTreePatchCutDown.addTeleport(crystalTeleport);
 
 		farmingGuildFruitTreePatchCutDown = new ObjectStep(this, ObjectID.FARMING_FRUIT_TREE_PATCH_6, new WorldPoint(1242, 3758, 0),
 			"Cut down the fruit tree planted in the Farming Guild.", axe);
 		farmingGuildFruitTreePatchCutDown.conditionToHideInSidebar(or(not(fruitTreesEnabled), not(accessToFarmingGuildFruitTreePatch), payingForRemoval));
-		farmingGuildFruitTreePatchCutDown.addTeleport(farmingGuildTeleport);
 		farmingGuildFruitTreePatchCutDown.addWidgetHighlightWithTextRequirement(187, 3, "Farming Guild", true);
 
 		kastoriFruitTreePatchCutDown = new ObjectStep(this, ObjectID.FARMING_FRUIT_TREE_PATCH_7, new WorldPoint(1350, 3057, 0),
 			"Cut down the fruit tree planted in Kastori.", axe);
 		kastoriFruitTreePatchCutDown.conditionToHideInSidebar(or(not(fruitTreesEnabled), not(accessToVarlamore), payingForRemoval));
-		kastoriFruitTreePatchCutDown.addTeleport(kastoriTeleport);
 		kastoriFruitTreePatchCutDown.addWidgetHighlightWithTextRequirement(187, 3, "Kastori", true);
 
 		taiBwoWannaiCalquatPatchRemove = new ObjectStep(this, ObjectID.FARMING_CALQUAT_TREE_PATCH, new WorldPoint(2795, 3102, 0),
@@ -1071,7 +1200,6 @@ public class TreeRun extends ComplexStateQuestHelper
 		kastoriCalquatPatchRemove = new ObjectStep(this, ObjectID.FARMING_CALQUAT_TREE_PATCH_2, new WorldPoint(1366, 3033, 0),
 			"Pick the fruit off the calquat and clear the patch in Kastori.");
 		kastoriCalquatPatchRemove.conditionToHideInSidebar(or(not(calquatEnabled), not(accessToVarlamore), not(accessToCalquatFarming), payingForRemoval));
-		kastoriCalquatPatchRemove.addTeleport(kastoriTeleport);
 		kastoriCalquatPatchRemove.addWidgetHighlightWithTextRequirement(187, 3, "Kastori", true);
 
 		greatConchCalquatPatchRemove = new ObjectStep(this, ObjectID.FARMING_CALQUAT_TREE_PATCH_3, new WorldPoint(3129, 2406, 0),
@@ -1352,74 +1480,377 @@ public class TreeRun extends ComplexStateQuestHelper
 	@Subscribe
 	public void onGameTick(GameTick event)
 	{
-		coins.setQuantity(0);
-
-		allProtectionItemTree.setQuantity(protectionItemTree.getQuantity());
-		allProtectionItemFruitTree.setQuantity(protectionItemFruitTree.getQuantity());
-		allProtectionItemHardwood.setQuantity(protectionItemHardwood.getQuantity());
-		allProtectionItemCalquat.setQuantity(protectionItemCalquat.getQuantity());
-		handleTreePatches(PatchImplementation.TREE,
-			List.of(farmingGuildTreeStates, varrockStates, faladorStates, taverleyStates, lumbridgeStates, gnomeStrongholdTreeStates, auburnvaleStates),
-			farmingWorld.getTabs().get(Tab.TREE), allTreeSaplings, allProtectionItemTree);
-		handleTreePatches(PatchImplementation.FRUIT_TREE,
-			List.of(farmingGuildFruitStates, brimhavenStates, catherbyStates, gnomeStrongholdFruitStates, gnomeVillageStates, lletyaStates,
-				kastoriFruitStates),
-			farmingWorld.getTabs().get(Tab.FRUIT_TREE), allFruitSaplings, allProtectionItemFruitTree);
-		handleTreePatches(PatchImplementation.CALQUAT,
-			List.of(taiBwoWannaiStates, kastoriCalquatStates, greatConchStates),
-			farmingWorld.getTabs().get(Tab.FRUIT_TREE), allCalquatSaplings, allProtectionItemCalquat);
-		handleTreePatches(PatchImplementation.HARDWOOD_TREE, List.of(westHardwoodStates, middleHardwoodStates,
-				eastHardwoodStates, savannahStates, anglersRetreatStates),
-			farmingWorld.getTabs().get(Tab.TREE), allHardwoodSaplings, allProtectionItemHardwood);
+		refreshRun(false);
 	}
 
-	public void handleTreePatches(PatchImplementation implementation, List<PatchStates> regions, Set<FarmingPatch> patches, ItemRequirement allSaplings, ItemRequirement allPayment)
+	private void refreshRun(boolean force)
 	{
-		int numberOfSaplings = 0;
+		if (farmingHandler == null)
+		{
+			return;
+		}
+		Map<Destination, String> displayedKeys = TreeRunNexusMenu.rememberedHotkeys(client, configManager);
+		Set<Destination> nearby = EnumSet.noneOf(Destination.class);
+		for (Destination destination : Destination.values())
+		{
+			if (isNearDestination(destination))
+			{
+				nearby.add(destination);
+			}
+		}
+		boolean rocks = canUseRocks();
+		String routeSignature = options.routeSignature() + ";" + isComposting();
+		if (force || !routeSignature.equals(lastRouteSignature) || !displayedKeys.equals(nexusKeys)
+			|| !nearby.equals(arrived) || rocks != rocksAvailable)
+		{
+			lastRouteSignature = routeSignature;
+			rocksAvailable = rocks;
+			nexusKeys.clear();
+			nexusKeys.putAll(displayedKeys);
+			arrived = nearby;
+			refreshRunOptions();
+		}
+		refreshSupplies();
+	}
+
+	private void refreshSupplies()
+	{
+		coins.setQuantity(0);
+		compostNeeded = 0;
+		Set<Destination> neededDestinations = new LinkedHashSet<>();
+		handleTreePatches(PatchImplementation.TREE, farmingWorld.getTabs().get(Tab.TREE), allTreeSaplings, allProtectionItemTree, protectionItemTree, neededDestinations);
+		handleTreePatches(PatchImplementation.FRUIT_TREE, farmingWorld.getTabs().get(Tab.FRUIT_TREE), allFruitSaplings, allProtectionItemFruitTree, protectionItemFruitTree, neededDestinations);
+		handleTreePatches(PatchImplementation.CALQUAT, farmingWorld.getTabs().get(Tab.FRUIT_TREE), allCalquatSaplings, allProtectionItemCalquat, protectionItemCalquat, neededDestinations);
+		handleTreePatches(PatchImplementation.HARDWOOD_TREE, farmingWorld.getTabs().get(Tab.TREE), allHardwoodSaplings, allProtectionItemHardwood, protectionItemHardwood, neededDestinations);
+		List<ItemRequirement> selectedTravelItems = options.travelItems(neededDestinations, arrived);
+		int fares = selectedTravelItems.stream().filter(i -> i.getId() == ItemID.COINS).mapToInt(ItemRequirement::getQuantity).sum();
+		selectedTravelItems.removeIf(i -> i.getId() == ItemID.COINS);
+		coins.setQuantity(coins.getQuantity() + fares);
+		showCoins.setShouldPass(coins.getQuantity() > 0);
+		showRake.setShouldPass(options.bringRake());
+		quantityVisibility.forEach((item, visible) -> visible.setShouldPass(item.getQuantity() > 0));
+		travelVisibility.values().forEach(visible -> visible.setShouldPass(false));
+		for (ItemRequirement selected : selectedTravelItems)
+		{
+			ItemRequirement item = travelCatalog.get(selected.getId());
+			if (item != null)
+			{
+				item.setName(selected.getName());
+				item.setQuantity(selected.getQuantity());
+				travelVisibility.get(item.getId()).setShouldPass(true);
+			}
+		}
+		updateCompostItem();
+		StringBuilder signature = new StringBuilder();
+		List<ItemRequirement> plannedItems = new ArrayList<>(getItemRequirements());
+		plannedItems.addAll(getItemRecommended());
+		for (ItemRequirement item : plannedItems)
+		{
+			if (item.shouldDisplayText(client))
+			{
+				signature.append(item.getId()).append(':').append(item.getQuantity()).append(';');
+			}
+		}
+		String currentSignature = signature.toString();
+		if (!currentSignature.equals(lastSupplySignature))
+		{
+			lastSupplySignature = currentSignature;
+			questHelperPlugin.refreshBank();
+		}
+	}
+
+	private void handleTreePatches(PatchImplementation implementation, Set<FarmingPatch> patches,
+		ItemRequirement allSaplings, ItemRequirement allPayment, ItemRequirement singlePayment, Set<Destination> neededDestinations)
+	{
+		int saplings = 0;
+		int payments = 0;
+		Category category = category(implementation);
+		boolean composting = isComposting();
+		boolean payForProtection = payingForProtection.check(client);
+		boolean payForRemoval = payingForRemoval.check(client);
 		for (FarmingPatch patch : patches)
 		{
 			if (patch.getImplementation() != implementation)
 			{
 				continue;
 			}
-
-			CropState state = farmingHandler.predictPatch(patch);
-			boolean isPlantable = state == CropState.EMPTY || state == CropState.DEAD;
-			boolean isUnchecked = state == CropState.UNCHECKED; // 'Check health'
-			boolean isHarvestable = state == CropState.HARVESTABLE; // 'Chop'
-			boolean isStump = state == CropState.STUMP; // 'Clear'
-			boolean isGrowing = state == CropState.GROWING;
-			boolean isProtected = paymentTracker.getProtectedState(patch);
-			boolean needsProtection = !isProtected && payingForProtection.check(client);
-
-			if (state != CropState.GROWING)
-			{
-				numberOfSaplings++;
-			}
-
-			PatchStates region = regions.stream()
+			PatchStates region = patchChoices.keySet().stream()
 				.filter(r -> r.getRegionName().equals(patch.getRegion().getName()))
 				.filter(r -> r.getPatchName() == null || r.getPatchName().equals(patch.getName()))
-				.findFirst()
-				.orElse(null);
-
-			if (region != null)
+				.filter(r -> patchChoices.get(r).category == category)
+				.findFirst().orElse(null);
+			if (region == null)
 			{
-				region.getIsHarvestable().setShouldPass(isHarvestable);
-				region.getIsEmpty().setShouldPass(isPlantable);
-				region.getIsUnchecked().setShouldPass(isUnchecked);
-				region.getIsStump().setShouldPass(isStump);
-				region.getIsProtected().setShouldPass(isProtected);
-				region.getIsGrowing().setShouldPass(isGrowing && !needsProtection);
-				if (!region.canAccess(client))
+				continue;
+			}
+			PatchChoice choice = patchChoices.get(region);
+			CropState state = farmingHandler.predictPatch(patch);
+			CropState previous = previousStates.put(patch, state);
+			if (state == CropState.EMPTY)
+			{
+				replantedThisRun.remove(patch);
+			}
+			if (previous == CropState.EMPTY && state == CropState.GROWING)
+			{
+				replantedThisRun.add(patch);
+			}
+			boolean growing = state == CropState.GROWING;
+			boolean protectedTree = paymentTracker.getProtectedState(patch);
+			boolean enabled = region.canAccess(client)
+				&& !choice.route.isLocked() && (choice.parent == null || !choice.parent.isLocked());
+			boolean needsProtection = enabled && growing && !protectedTree && payForProtection;
+			boolean needsCompost = enabled && growing && composting && replantedThisRun.contains(patch)
+				&& !hasSelectedCompost(patch);
+			region.getIsHarvestable().setShouldPass(state == CropState.HARVESTABLE);
+			region.getIsEmpty().setShouldPass(state == CropState.EMPTY || state == CropState.DEAD);
+			region.getIsUnchecked().setShouldPass(state == CropState.UNCHECKED);
+			region.getIsStump().setShouldPass(state == CropState.STUMP);
+			region.getIsProtected().setShouldPass(protectedTree);
+			boolean finished = !enabled || (growing && !needsProtection && !needsCompost);
+			region.getIsGrowing().setShouldPass(finished);
+			choice.needsCompost.setShouldPass(needsCompost);
+			if (finished)
+			{
+				continue;
+			}
+			neededDestinations.add(choice.destination);
+			if (!growing)
+			{
+				saplings++;
+				if (payForRemoval && (state == CropState.UNCHECKED || state == CropState.HARVESTABLE || state == null))
 				{
-					numberOfSaplings--;
+					coins.setQuantity(coins.getQuantity() + 200);
 				}
 			}
+			// Compost or payment on a mature tree does not cover its replacement.
+			if (composting)
+			{
+				compostNeeded++;
+			}
+			if (payForProtection)
+			{
+				payments++;
+			}
 		}
-		allSaplings.setQuantity(numberOfSaplings);
-		coins.setQuantity(coins.getQuantity() + (200 * numberOfSaplings));
-		allPayment.setQuantity(allPayment.getQuantity() * numberOfSaplings);
+		allSaplings.setQuantity(saplings);
+		allPayment.setQuantity(singlePayment.getQuantity() * payments);
+	}
+
+	private Requirement categoryEnabled(Category category, String saplingKey, String noneValue)
+	{
+		// Read both selectors without writing boolean defaults into the enum settings.
+		return nor(new RuneliteRequirement(configManager, category.key(), TreeRunOptions.Inclusion.SKIP.name(), category.label),
+			new RuneliteRequirement(configManager, saplingKey, noneValue, category.label));
+	}
+
+	private Category category(PatchImplementation implementation)
+	{
+		switch (implementation)
+		{
+			case TREE: return Category.REGULAR;
+			case FRUIT_TREE: return Category.FRUIT;
+			case HARDWOOD_TREE: return Category.HARDWOOD;
+			case CALQUAT: return Category.CALQUAT;
+			default: throw new IllegalArgumentException("Not a tree patch: " + implementation);
+		}
+	}
+
+	private boolean isComposting()
+	{
+		return options.compostType() != CompostType.NONE &&
+			PayOrCompost.COMPOST.name().equals(configManager.getRSProfileConfiguration(QuestHelperConfig.QUEST_BACKGROUND_GROUP, PAY_OR_COMPOST));
+	}
+
+	private boolean hasSelectedCompost(FarmingPatch patch)
+	{
+		// Time Tracking records compost on use/inspection and clears it when the patch is emptied.
+		CompostState state = configManager.getRSProfileConfiguration(TimeTrackingConfig.CONFIG_GROUP,
+			patch.configKey() + "." + TimeTrackingConfig.COMPOST, CompostState.class);
+		CompostState requested = options.compostType().state;
+		return state != null && requested != null && state.ordinal() >= requested.ordinal();
+	}
+
+	private ItemRequirement visibleWhenNeeded(ItemRequirement item, boolean protection)
+	{
+		ManualRequirement visible = new ManualRequirement();
+		ItemRequirement conditioned = item.showConditioned(protection ? and(payingForProtection, visible) : visible);
+		quantityVisibility.put(conditioned, visible);
+		return conditioned;
+	}
+
+	private void updateCompostItem()
+	{
+		CompostType type = options.compostType();
+		CompostSource source = options.compostSource();
+		if (type == CompostType.NONE)
+		{
+			showCompost.setShouldPass(false);
+			return;
+		}
+		showCompost.setShouldPass(isComposting() && compostNeeded > 0 && source != CompostSource.LEPRECHAUN_STORAGE);
+		compost.setId(source == CompostSource.BOTTOMLESS_BUCKET ? ItemID.BOTTOMLESS_COMPOST_BUCKET_FILLED : type.itemId);
+		compost.setName(source == CompostSource.BOTTOMLESS_BUCKET ? "Bottomless bucket filled with " + type.name().toLowerCase() : type.name().toLowerCase());
+		compost.setQuantity(source == CompostSource.INDIVIDUAL_BUCKETS ? compostNeeded : 1);
+	}
+
+	private void registerPatch(PatchStates states, Category category, Destination destination,
+		ConditionalStep route, ConditionalStep parent, DetailedQuestStep plant, DetailedQuestStep... otherSteps)
+	{
+		DetailedQuestStep compostStep = new DetailedQuestStep(this, plant.getDefinedPoint(), "Apply compost to the newly planted tree.", compost);
+		List<DetailedQuestStep> instructions = new ArrayList<>(Arrays.asList(otherSteps));
+		instructions.add(plant);
+		PatchChoice choice = new PatchChoice(category, destination, route, parent, compostStep, instructions);
+		route.addStep(choice.needsCompost, compostStep);
+		plant.addSubSteps(compostStep);
+		for (DetailedQuestStep instruction : instructions)
+			originalStepText.put(instruction, new ArrayList<>(instruction.getText()));
+		patchChoices.put(states, choice);
+	}
+
+	private boolean isNearDestination(Destination destination)
+	{
+		if (client.getLocalPlayer() == null)
+		{
+			return false;
+		}
+		WorldPoint player = client.getLocalPlayer().getWorldLocation();
+		if (player == null)
+		{
+			return false;
+		}
+		return patchChoices.values().stream().filter(choice -> choice.destination == destination)
+			.anyMatch(choice -> {
+				WorldPoint patch = choice.compostStep.getDefinedPoint().getWorldPoint();
+				if (patch.distanceTo(player) <= 64)
+				{
+					return true;
+				}
+				// Include the spirit-tree arrival and the walk between both Stronghold patches.
+				if (destination == Destination.STRONGHOLD && player.getPlane() == 0
+					&& player.getX() >= 2420 && player.getX() <= 2500
+					&& player.getY() >= 3400 && player.getY() <= 3470) return true;
+				// CKR is farther than 64 tiles from the calquat. Include the walk between
+				// the ring and patch so arriving at CKR does not suggest teleporting again.
+				return destination == Destination.TAI_BWO_WANNAI
+					&& options.travel(destination) == Travel.POH_FAIRY_RING
+					&& player.getPlane() == 0 && player.getX() >= Math.min(2801, patch.getX()) - 12
+					&& player.getX() <= Math.max(2801, patch.getX()) + 12
+					&& player.getY() >= Math.min(3003, patch.getY()) - 12
+					&& player.getY() <= Math.max(3003, patch.getY()) + 12;
+			});
+	}
+
+	private boolean canUseRocks()
+	{
+		return Math.max(client.getRealSkillLevel(Skill.AGILITY), client.getBoostedSkillLevel(Skill.AGILITY)) >= 68;
+	}
+
+	private Map<String, Object> walkingPathConfig()
+	{
+		Map<String, Object> config = new HashMap<>();
+		config.put("useTeleportationItems", "None");
+		for (String key : Arrays.asList("useTeleportationSpells", "useTeleportationSpellsHome",
+			"useTeleportationMinigames", "useTeleportationPortals", "useTeleportationLevers",
+			"usePoh", "useSpiritTrees", "useFairyRings", "useWildernessObelisks"))
+		{
+			config.put(key, false);
+		}
+		config.put("useAgilityShortcuts", true);
+		return config;
+	}
+
+	private void refreshRunOptions()
+	{
+		Map<String, Object> walkingConfig = walkingPathConfig();
+		for (PatchChoice choice : patchChoices.values())
+		{
+			Destination destination = choice.destination;
+			Destination transport = options.transportFor(destination, arrived);
+			boolean local = arrived.contains(destination);
+			boolean walking = arrived.contains(transport);
+			boolean rocks = options.travel(destination) == Travel.WALK_FROM_TAVERLEY_ROCKS;
+			boolean walkingFromTaverley = rocks && rocksAvailable && arrived.contains(Destination.TAVERLEY);
+			boolean guideFromNemus = options.travel(destination) == Travel.MOUNTAIN_GUIDE_QUETZAL
+				&& arrived.contains(Destination.NEMUS);
+			List<ItemRequirement> travelItems = options.travelItems(Collections.singleton(destination), arrived);
+			Travel arrivalMethod = options.travel(transport);
+			boolean houseSpell = travelItems.stream().anyMatch(item -> item.getId() == ItemID.LAWRUNE);
+			List<String> directions = new ArrayList<>();
+			if (local)
+			{
+				directions.add("Already in " + destination.label + ": walk to this patch; no teleport needed.");
+			}
+			else if (guideFromNemus)
+			{
+				directions.add("Follow the mountain guide, then use the nearby quetzal to Kastori and walk to the farming patches. Unlock the quetzal destination first; no house teleport needed.");
+			}
+			else if (walkingFromTaverley)
+			{
+				directions.add("Run south-west to the White Wolf Mountain rocks; climb down west to the Catherby fruit tree (68 Agility). No teleport needed.");
+			}
+			else if (rocks && !rocksAvailable)
+			{
+				directions.add("This rocks route requires 68 Agility. Choose Direct teleport or POH nexus instead.");
+			}
+			else
+			{
+				directions.add(options.instruction(destination, arrived));
+				if (!walking && arrivalMethod == Travel.POH_NEXUS && nexusKeys.containsKey(transport))
+				{
+					directions.add("Portal nexus: press " + nexusKeys.get(transport) + " for " + transport.label + " (last seen; reopen the menu after reordering).");
+				}
+			}
+			if (isComposting())
+			{
+				directions.add("After planting, apply " + options.compostType().name().toLowerCase() + ".");
+			}
+			for (DetailedQuestStep instruction : choice.instructions)
+			{
+				List<String> text = new ArrayList<>(originalStepText.get(instruction));
+				text.addAll(directions);
+				instruction.setText(text);
+				instruction.getTeleport().clear();
+				instruction.getTeleport().addAll(travelItems);
+				instruction.getWidgetsToHighlight().removeIf(SpellWidgetHighlight.class::isInstance);
+				if (!walking && arrivalMethod == Travel.DIRECT_TELEPORT)
+				{
+					addTeleportSpells(instruction, transport);
+				}
+				else if (houseSpell)
+				{
+					instruction.addSpellHighlight(NormalSpells.TELEPORT_TO_HOUSE);
+				}
+				// Selected arrival transport is described above. Let Shortest Path draw only
+				// the local walk, so its independent POH choices cannot contradict that route.
+				instruction.configureShortestPath(local || walkingFromTaverley, walkingConfig);
+			}
+			choice.compostStep.configureShortestPath(local, walkingConfig);
+			choice.compostStep.setText((options.compostSource() == CompostSource.LEPRECHAUN_STORAGE
+				? "Withdraw " + options.compostType().name().toLowerCase() + " from the nearby tool leprechaun, then apply it to this tree."
+				: "Apply " + options.compostType().name().toLowerCase() + " to this newly planted tree.")
+				+ " Inspect the patch if it was already treated.");
+		}
+	}
+
+	private void addTeleportSpells(DetailedQuestStep step, Destination destination)
+	{
+		switch (destination)
+		{
+			case LUMBRIDGE:
+				step.addSpellHighlight(NormalSpells.LUMBRIDGE_TELEPORT);
+				step.addSpellHighlight(NormalSpells.LUMBRIDGE_HOME_TELEPORT);
+				break;
+			case FALADOR:
+				step.addSpellHighlight(NormalSpells.FALADOR_TELEPORT);
+				break;
+			case VARROCK:
+				step.addSpellHighlight(NormalSpells.VARROCK_TELEPORT);
+				break;
+			case CATHERBY:
+				step.addSpellHighlight(NormalSpells.CAMELOT_TELEPORT);
+				step.addSpellHighlight(LunarSpells.CATHERBY_TELEPORT);
+				break;
+		}
 	}
 
 	@Subscribe
@@ -1440,9 +1871,12 @@ public class TreeRun extends ComplexStateQuestHelper
 			FarmingConfigChangeHandler.handleFarmingEnumConfigChange(event, CALQUAT_TREE_SAPLING, CalquatTreeSapling.class,
 				this::updateCalquatTreeSapling, CalquatTreeSapling.CALQUAT, configManager, questHelperPlugin);
 
-			if (event.getKey().equals(GRACEFUL_OR_FARMING) || event.getKey().equals(PAY_OR_CUT) || event.getKey().equals(PAY_OR_COMPOST))
+			if (event.getKey().startsWith(TreeRunOptions.PREFIX) || event.getKey().equals(PAY_OR_COMPOST)
+				|| event.getKey().equals(PAY_OR_CUT) || event.getKey().equals(GRACEFUL_OR_FARMING)
+				|| event.getKey().equals(TREE_SAPLING) || event.getKey().equals(FRUIT_TREE_SAPLING)
+				|| event.getKey().equals(HARDWOOD_TREE_SAPLING) || event.getKey().equals(CALQUAT_TREE_SAPLING))
 			{
-				questHelperPlugin.refreshBank();
+				refreshRun(true);
 			}
 		});
 	}
@@ -1461,19 +1895,25 @@ public class TreeRun extends ComplexStateQuestHelper
 		HelperConfig outfitConfig = new HelperConfig("Outfit", GRACEFUL_OR_FARMING, GracefulOrFarming.values());
 		HelperConfig payOrCutConfig = new HelperConfig("Pay or cut tree removal", PAY_OR_CUT, PayOrCut.values());
 		HelperConfig payOrCompostConfig = new HelperConfig("Pay farmer or compost", PAY_OR_COMPOST, PayOrCompost.values());
-		return Arrays.asList(treesConfig, fruitTreesConfig, hardwoodTreesConfig, calquatTreesConfig, outfitConfig, payOrCutConfig, payOrCompostConfig);
+		List<HelperConfig> configs = new ArrayList<>(Arrays.asList(treesConfig, fruitTreesConfig, hardwoodTreesConfig, calquatTreesConfig, outfitConfig, payOrCutConfig, payOrCompostConfig));
+		configs.addAll(new TreeRunOptions(configManager).configs());
+		return configs;
 	}
 
 	@Override
 	public List<ItemRequirement> getItemRequirements()
 	{
-		return Arrays.asList(spade, rake, compost, coins, axe, allTreeSaplings, allFruitSaplings, allHardwoodSaplings, allCalquatSaplings, allProtectionItemTree, allProtectionItemFruitTree, allProtectionItemHardwood, allProtectionItemCalquat);
+		// The sidebar retains the required and recommended items and rechecks visibility on each update.
+		return Arrays.asList(spade, rake, coins, axe, allTreeSaplings, allFruitSaplings, allHardwoodSaplings,
+			allCalquatSaplings, allProtectionItemTree, allProtectionItemFruitTree, allProtectionItemHardwood, allProtectionItemCalquat);
 	}
 
 	@Override
 	public List<ItemRequirement> getItemRecommended()
 	{
-		return Arrays.asList(gracefulOutfit, farmersOutfit, farmingGuildTeleport, lumbridgeTeleport, faladorTeleport, varrockTeleport, catherbyTeleport, crystalTeleport, fossilIslandTeleport);
+		List<ItemRequirement> recommended = new ArrayList<>(Arrays.asList(compost, gracefulOutfit, farmersOutfit));
+		recommended.addAll(travelCatalog.values());
+		return recommended;
 	}
 
 	@Override

@@ -8,6 +8,7 @@ import net.runelite.client.events.PluginMessage;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 
+import java.util.List;
 import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -53,5 +54,29 @@ class DetailedQuestStepPathTest extends MockedTest
 		ArgumentCaptor<PluginMessage> message = ArgumentCaptor.forClass(PluginMessage.class);
 		verify(eventBus).post(message.capture());
 		assertEquals("clear", message.getValue().getName());
+	}
+
+	@Test
+	void pathOverridesPreserveTheFirstWaypointOfADrawnLine()
+	{
+		QuestHelper helper = mock(QuestHelper.class);
+		when(helper.getConfig()).thenReturn(questHelperConfig);
+		when(questHelperConfig.useShortestPath()).thenReturn(true);
+		Player player = mock(Player.class);
+		when(player.getWorldLocation()).thenReturn(new WorldPoint(3200, 3200, 0));
+		when(client.getLocalPlayer()).thenReturn(player);
+		WorldPoint waypoint = new WorldPoint(3210, 3210, 0);
+		WorldPoint end = new WorldPoint(3220, 3220, 0);
+		DetailedQuestStep step = new DetailedQuestStep(helper, end, "Follow the line.");
+		injector.injectMembers(step);
+		step.setLinePoints(List.of(waypoint, end));
+		step.configureShortestPath(true, Map.of("usePoh", false));
+		clearInvocations(eventBus);
+		step.setShortestPath();
+
+		ArgumentCaptor<PluginMessage> message = ArgumentCaptor.forClass(PluginMessage.class);
+		verify(eventBus).post(message.capture());
+		assertEquals(waypoint, message.getValue().getData().get("target"));
+		assertEquals(Map.of("usePoh", false), message.getValue().getData().get("config"));
 	}
 }

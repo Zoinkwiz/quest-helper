@@ -34,6 +34,9 @@ import net.runelite.client.plugins.timetracking.farming.CompostState;
 
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collections;
+import java.util.LinkedHashSet;
+import java.util.Set;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -112,7 +115,6 @@ final class TreeRunOptions
 		return fallback;
 	}
 
-	boolean includes(Category category) { return read(category.key(), Inclusion.class, Inclusion.INCLUDE) == Inclusion.INCLUDE; }
 	boolean bringRake() { return read(PREFIX + "Rake", Rake.class, Rake.BRING) == Rake.BRING; }
 	CompostType compostType() { return read(PREFIX + "CompostType", CompostType.class, CompostType.ULTRACOMPOST); }
 	CompostSource compostSource() { return read(PREFIX + "CompostSource", CompostSource.class, CompostSource.BOTTOMLESS_BUCKET); }
@@ -145,8 +147,35 @@ final class TreeRunOptions
 		return configs;
 	}
 
+	/** Resolve the transport shared by connected patches, stopping at a place already reached. */
+	Destination transportFor(Destination destination, Set<Destination> arrived)
+	{
+		if (arrived.contains(destination))
+		{
+			return destination;
+		}
+		switch (travel(destination))
+		{
+			case MOUNTAIN_GUIDE_QUETZAL: return Destination.NEMUS;
+			case WALK_FROM_TAVERLEY_ROCKS: return transportFor(Destination.TAVERLEY, arrived);
+			case WALK_FROM_FALADOR: return Destination.FALADOR;
+			case WALK_FROM_BRIMHAVEN: return Destination.BRIMHAVEN;
+			case SPIRIT_TREE_VIA_GE: return Destination.VARROCK;
+			default: return destination;
+		}
+	}
+
 	String instruction(Destination destination)
 	{
+		return instruction(destination, Collections.emptySet());
+	}
+
+	String instruction(Destination destination, Set<Destination> arrived)
+	{
+		if (arrived.contains(destination))
+		{
+			return "Already in " + destination.label + ".";
+		}
 		switch (travel(destination))
 		{
 			case POH_NEXUS: return "POH nexus/portal -> " + destination.label + ". Open the teleport menu for your configured shortcut; keys depend on your nexus order.";
@@ -159,13 +188,13 @@ final class TreeRunOptions
 			case POH_FAIRY_RING: return "POH fairy ring -> " + fairyCode(destination) + "; " + fairyDirections(destination);
 			case POH_OUTSIDE: return "Teleport to House -> outside your " + destination.label + " house portal. Requires your house to be located in " + destination.label + ". Use Outside on the tablet, or leave through the house portal.";
 			case REDIRECTED_HOUSE_TABLET: return destination.label + " redirected house tablet (teleports outside the house portal).";
-			case SPIRIT_TREE_VIA_GE: return instruction(Destination.VARROCK) + " Walk to the Grand Exchange spirit tree -> " + destination.label +
+			case SPIRIT_TREE_VIA_GE: return instruction(Destination.VARROCK, arrived) + " Walk to the Grand Exchange spirit tree -> " + destination.label +
 				(destination == Destination.VILLAGE ? "; follow Elkoy out of the maze." : ".");
 			case ARDOUGNE_BOAT: return "Ardougne teleport -> Captain Barnaby at the docks -> Brimhaven (30 coins).";
-			case MOUNTAIN_GUIDE_QUETZAL: return "From the Auburnvale tree patch, follow the mountain guide, then use the nearby quetzal to Kastori and walk to the farming patches. Unlock the quetzal destination first. To reach Auburnvale: " + instruction(Destination.NEMUS);
-			case WALK_FROM_FALADOR: return "Walk north-west from Falador to Taverley. To reach Falador: " + instruction(Destination.FALADOR);
-			case WALK_FROM_BRIMHAVEN: return "Walk south from the Brimhaven fruit tree to Tai Bwo Wannai. To reach Brimhaven: " + instruction(Destination.BRIMHAVEN);
-			case WALK_FROM_TAVERLEY_ROCKS: return "From Taverley, run south-west to the rocks on White Wolf Mountain; climb down west to the Catherby fruit tree (68 Agility, no grapple). To reach Taverley: " + instruction(Destination.TAVERLEY);
+			case MOUNTAIN_GUIDE_QUETZAL: return "From the Auburnvale tree patch, follow the mountain guide, then use the nearby quetzal to Kastori and walk to the farming patches. Unlock the quetzal destination first. To reach Auburnvale: " + instruction(Destination.NEMUS, arrived);
+			case WALK_FROM_FALADOR: return "Walk north-west from Falador to Taverley. To reach Falador: " + instruction(Destination.FALADOR, arrived);
+			case WALK_FROM_BRIMHAVEN: return "Walk south from the Brimhaven fruit tree to Tai Bwo Wannai. To reach Brimhaven: " + instruction(Destination.BRIMHAVEN, arrived);
+			case WALK_FROM_TAVERLEY_ROCKS: return "From Taverley, run south-west to the rocks on White Wolf Mountain; climb down west to the Catherby fruit tree (68 Agility, no grapple). To reach Taverley: " + instruction(Destination.TAVERLEY, arrived);
 			case ROWBOAT_FROM_CORSAIR_COVE: return "POH nexus/portal -> Watchtower; run to Corsair Cove -> your built rowboat to Anglers' Retreat. Requires the rowboat and 51 Sailing.";
 			default:
 				switch (destination)
@@ -216,21 +245,22 @@ final class TreeRunOptions
 	/** Count consumables once per destination, and shared reusable items only once. */
 	List<ItemRequirement> travelItems(Iterable<Destination> destinations)
 	{
-		return travelItems(destinations, java.util.Collections.emptySet());
+		return travelItems(destinations, Collections.emptySet());
 	}
 
-	List<ItemRequirement> travelItems(Iterable<Destination> destinations, java.util.Set<Destination> arrived)
+	List<ItemRequirement> travelItems(Iterable<Destination> destinations, Set<Destination> arrived)
 	{
 		Map<Integer, ItemRequirement> items = new LinkedHashMap<>();
 		int houseVisits = 0;
-		java.util.Set<Destination> journeys = new java.util.LinkedHashSet<>();
-		destinations.forEach(journeys::add);
-		if (journeys.contains(Destination.KASTORI) && travel(Destination.KASTORI) == Travel.MOUNTAIN_GUIDE_QUETZAL) journeys.add(Destination.NEMUS);
-		if (journeys.contains(Destination.CATHERBY) && travel(Destination.CATHERBY) == Travel.WALK_FROM_TAVERLEY_ROCKS) journeys.add(Destination.TAVERLEY);
-		if (journeys.contains(Destination.TAI_BWO_WANNAI) && travel(Destination.TAI_BWO_WANNAI) == Travel.WALK_FROM_BRIMHAVEN) journeys.add(Destination.BRIMHAVEN);
-		if (journeys.contains(Destination.TAVERLEY) && travel(Destination.TAVERLEY) == Travel.WALK_FROM_FALADOR) journeys.add(Destination.FALADOR);
-		if (journeys.stream().anyMatch(d -> travel(d) == Travel.SPIRIT_TREE_VIA_GE)) journeys.add(Destination.VARROCK);
-		journeys.removeAll(arrived);
+		Set<Destination> journeys = new LinkedHashSet<>();
+		for (Destination destination : destinations)
+		{
+			Destination transport = transportFor(destination, arrived);
+			if (!arrived.contains(transport))
+			{
+				journeys.add(transport);
+			}
+		}
 		for (Destination destination : journeys)
 		{
 			Travel travel = travel(destination);
@@ -240,14 +270,8 @@ final class TreeRunOptions
 				case POH_MOUNTED_DIGSITE: case POH_FAIRY_RING: case POH_OUTSIDE: case ROWBOAT_FROM_CORSAIR_COVE:
 					houseVisits++;
 					break;
-				case MOUNTAIN_GUIDE_QUETZAL: case WALK_FROM_FALADOR: case WALK_FROM_BRIMHAVEN: case WALK_FROM_TAVERLEY_ROCKS:
-					// Their prerequisite destination was added above, even if its patch is skipped/growing.
-					break;
 				case REDIRECTED_HOUSE_TABLET:
 					add(items, new ItemRequirement(destination.label + " house tablet", destination == Destination.BRIMHAVEN ? ItemID.NZONE_TELETAB_BRIMHAVEN : ItemID.NZONE_TELETAB_TAVERLEY), true);
-					break;
-				case SPIRIT_TREE_VIA_GE:
-					// Use the selected Varrock route, including POH nexus, for the GE connection.
 					break;
 				case ARDOUGNE_BOAT:
 					add(items, new ItemRequirement("Ardougne teleport (boat to Brimhaven)", ItemID.POH_TABLET_ARDOUGNETELEPORT), true);

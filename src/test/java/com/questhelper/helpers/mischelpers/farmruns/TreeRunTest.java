@@ -1,6 +1,8 @@
 package com.questhelper.helpers.mischelpers.farmruns;
 
 import com.questhelper.MockedTest;
+import com.questhelper.panel.TopLevelPanelDetails;
+import com.questhelper.steps.widget.SpellWidgetHighlight;
 import com.questhelper.QuestHelperConfig;
 import net.runelite.api.Skill;
 import net.runelite.api.events.GameTick;
@@ -200,7 +202,10 @@ class TreeRunTest extends MockedTest
 		values.put(PREFIX + "Rake", Rake.SKIP.name());
 		run.onGameTick(new GameTick());
 		assertFalse(run.rake.shouldDisplayText(client));
-		assertFalse(run.getItemRequirements().contains(run.rake));
+		var sidebar = run.getItemRequirements();
+		values.put(PREFIX + "Rake", Rake.BRING.name());
+		run.onGameTick(new GameTick());
+		assertTrue(sidebar.stream().anyMatch(item -> item == run.rake && item.shouldDisplayText(client)));
 	}
 
 	@Test
@@ -399,5 +404,90 @@ class TreeRunTest extends MockedTest
 		run.onGameTick(new GameTick());
 		assertTrue(run.kastoriFruitTreePatchPlant.getTeleport().isEmpty());
 		assertTrue(run.kastoriFruitTreePatchPlant.getText().stream().anyMatch(t -> t.contains("no house teleport needed")));
+	}
+
+	@Test
+	void noEligiblePatchesHidesBothRunAndWaitPanels()
+	{
+		values.put("treeSaplings", "NONE");
+		values.put(Category.FRUIT.key(), Inclusion.SKIP.name());
+		values.put("hardwoodTreeSaplings", "NONE");
+		when(client.getRealSkillLevel(Skill.FARMING)).thenReturn(71);
+		when(client.getBoostedSkillLevel(Skill.FARMING)).thenReturn(71);
+		run.onGameTick(new GameTick());
+
+		assertFalse(run.anyAvailablePatches.check(client));
+		assertFalse(run.allGrowing.check(client));
+		assertTrue(run.getPanels().stream().allMatch(panel -> panel.getHideCondition().check(client)));
+		values.put(Category.FRUIT.key(), Inclusion.INCLUDE.name());
+		when(prediction.predictPatch(any(FarmingPatch.class))).thenReturn(CropState.GROWING);
+		run.onGameTick(new GameTick());
+		assertTrue(run.anyAvailablePatches.check(client));
+		assertTrue(run.allGrowing.check(client));
+	}
+
+	@Test
+	void fossilIslandChildrenRespectBothCategorySelectors()
+	{
+		TopLevelPanelDetails sidebar = (TopLevelPanelDetails) run.getPanels().get(1);
+		TopLevelPanelDetails fossil = (TopLevelPanelDetails) sidebar.getPanelDetails().stream()
+			.filter(panel -> panel.getHeader().equals("Fossil Island")).findFirst().orElseThrow();
+		values.put("hardwoodTreeSaplings", "NONE");
+		run.onGameTick(new GameTick());
+		assertTrue(fossil.getHideCondition().check(client));
+		assertTrue(fossil.getPanelDetails().stream().allMatch(panel -> panel.getHideCondition().check(client)));
+		assertEquals(0, run.allHardwoodSaplings.getQuantity());
+
+		values.put("hardwoodTreeSaplings", "TEAK");
+		values.put(Category.HARDWOOD.key(), Inclusion.SKIP.name());
+		run.onGameTick(new GameTick());
+		assertFalse(run.westHardwoodStates.canAccess(client));
+		assertTrue(fossil.getPanelDetails().stream().allMatch(panel -> panel.getHideCondition().check(client)));
+		assertEquals(0, run.allHardwoodSaplings.getQuantity());
+	}
+
+	@Test
+	void plannedWalksDoNotSendThePlayerBackToTheirArrivalPoint()
+	{
+		values.put(Destination.FALADOR.key(), Travel.POH_NEXUS.name());
+		placePlayer(run.faladorTreePatchPlant.getDefinedPoint().getWorldPoint());
+		run.onGameTick(new GameTick());
+		assertTrue(run.taverleyTreePatchCheckHealth.getTeleport().isEmpty());
+		assertFalse(run.taverleyTreePatchCheckHealth.getText().toString().contains("POH nexus"));
+	}
+
+	@Test
+	void changingProtectionWithoutAnEventRefreshesCompostText()
+	{
+		assertTrue(run.lumbridgeTreePatchPlant.getText().toString().contains("After planting"));
+		values.put("payOrCompostTree", "PAY");
+		run.onGameTick(new GameTick());
+		assertFalse(run.lumbridgeTreePatchPlant.getText().toString().contains("After planting"));
+		assertFalse(run.compost.shouldDisplayText(client));
+	}
+
+	@Test
+	void existingSidebarCanRevealNewlySelectedTravelItems()
+	{
+		var sidebar = run.getItemRecommended();
+		values.put(Destination.LUMBRIDGE.key(), Travel.POH_NEXUS.name());
+		run.onGameTick(new GameTick());
+		assertTrue(sidebar.stream().anyMatch(item -> item.getId() == ItemID.POH_TABLET_TELEPORTTOHOUSE
+			&& item.shouldDisplayText(client)));
+		assertFalse(sidebar.stream().anyMatch(item -> item.getId() == ItemID.POH_TABLET_LUMBRIDGETELEPORT
+			&& item.shouldDisplayText(client)));
+	}
+
+	@Test
+	void directSpellHighlightsFollowTheSelectedRoute()
+	{
+		var step = run.lumbridgeTreePatchCheckHealth;
+		assertEquals(2, step.getWidgetsToHighlight().stream().filter(SpellWidgetHighlight.class::isInstance).count());
+		values.put(Destination.LUMBRIDGE.key(), Travel.POH_NEXUS.name());
+		run.onGameTick(new GameTick());
+		assertFalse(step.getWidgetsToHighlight().stream().anyMatch(SpellWidgetHighlight.class::isInstance));
+		values.put(Destination.LUMBRIDGE.key(), Travel.DIRECT_TELEPORT.name());
+		run.onGameTick(new GameTick());
+		assertEquals(2, step.getWidgetsToHighlight().stream().filter(SpellWidgetHighlight.class::isInstance).count());
 	}
 }

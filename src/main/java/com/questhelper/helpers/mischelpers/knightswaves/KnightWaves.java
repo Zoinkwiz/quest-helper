@@ -55,7 +55,7 @@ import java.util.*;
 public class KnightWaves extends BasicQuestHelper
 {
 	//Items Required
-	ItemRequirement combatGear, poisonedWeapon, food, potions;
+	ItemRequirement combatGear, poisonedWeapon, food, potions, restorePotions;
 
 	QuestStep talkToSquire, enterGrounds, killKnights, goToFloor1, goToFloor2;
 
@@ -103,6 +103,7 @@ public class KnightWaves extends BasicQuestHelper
 		poisonedWeapon = new ItemRequirement("Poisoned weapon such as Dragon dagger (p++)", ItemID.DRAGON_DAGGER_P__);
 		food = new ItemRequirement("Food", ItemCollections.GOOD_EATING_FOOD, 25);
 		potions = new ItemRequirement("Attack and strength potions for boost", -1, -1);
+		restorePotions = new ItemRequirement("Restore potions", ItemCollections.RESTORE_POTIONS, -1);
 
 		talkedToSquire = new VarbitRequirement(VarbitID.KR_WAVE_INSTR, 1);
 	}
@@ -116,6 +117,7 @@ public class KnightWaves extends BasicQuestHelper
 			"Climb up to the roof.");
 		talkToSquire = new NpcStep(this, NpcID.KR_SQUIRE, new WorldPoint(2750, 3507, 2),
 			"");
+		talkToSquire.addDialogStep("Yes please.");
 
 		talkToSquireSteps = new ConditionalStep(this, goToFloor1, "Talk to the Squire on the roof of Camelot.",
 			combatGear, poisonedWeapon, food, potions);
@@ -123,7 +125,7 @@ public class KnightWaves extends BasicQuestHelper
 		talkToSquireSteps.addStep(onFloor1, goToFloor2);
 
 		enterGrounds = new ObjectStep(this, ObjectID.KR_CAM_WAVE_DOUBLEDOORL, new WorldPoint(2751, 3508, 2),
-			"Enter the room to fight.");
+			"Enter the room to fight.").addAlternateObjects(ObjectID.KR_CAM_WAVE_DOUBLEDOORR);
 
 		killKnights = new NpcStep(this, NpcID.KR_KNIGHT6, new WorldPoint(2757, 3507, 2),
 			"", true);
@@ -162,6 +164,12 @@ public class KnightWaves extends BasicQuestHelper
 	}
 
 	@Override
+	public List<ItemRequirement> getItemRecommended()
+	{
+		return Collections.singletonList(restorePotions);
+	}
+
+	@Override
 	public List<ExperienceReward> getExperienceRewards()
 	{
 		return Arrays.asList(
@@ -185,13 +193,13 @@ public class KnightWaves extends BasicQuestHelper
 	{
 		List<PanelDetails> allSteps = new ArrayList<>();
 		allSteps.add(new PanelDetails("Complete the Knight Waves", Arrays.asList(talkToSquireSteps, killKnightsSteps),
-			combatGear, poisonedWeapon, food, potions));
+			Arrays.asList(combatGear, poisonedWeapon, food, potions), Collections.singletonList(restorePotions)));
 		return allSteps;
 	}
 
 	@Override
 	public List<String> getCombatRequirements()
 	{
-		return Collections.singletonList("8 Knights of the Round Table (levels 110-127)");
+		return Collections.singletonList("8 Knights of the Round Table (levels 110-127, melee only, safespottable)");
 	}
 }

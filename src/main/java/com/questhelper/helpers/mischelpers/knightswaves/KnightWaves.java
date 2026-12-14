@@ -116,6 +116,7 @@ public class KnightWaves extends BasicQuestHelper
 			"Climb up to the roof.");
 		talkToSquire = new NpcStep(this, NpcID.KR_SQUIRE, new WorldPoint(2750, 3507, 2),
 			"");
+		talkToSquire.addDialogStep("Yes please.");
 
 		talkToSquireSteps = new ConditionalStep(this, goToFloor1, "Talk to the Squire on the roof of Camelot.",
 			combatGear, poisonedWeapon, food, potions);
@@ -123,7 +124,7 @@ public class KnightWaves extends BasicQuestHelper
 		talkToSquireSteps.addStep(onFloor1, goToFloor2);
 
 		enterGrounds = new ObjectStep(this, ObjectID.KR_CAM_WAVE_DOUBLEDOORL, new WorldPoint(2751, 3508, 2),
-			"Enter the room to fight.");
+			"Enter the room to fight.").addAlternateObjects(ObjectID.KR_CAM_WAVE_DOUBLEDOORR);
 
 		killKnights = new NpcStep(this, NpcID.KR_KNIGHT6, new WorldPoint(2757, 3507, 2),
 			"", true);

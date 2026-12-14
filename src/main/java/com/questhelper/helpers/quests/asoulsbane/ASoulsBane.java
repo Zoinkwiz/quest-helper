@@ -29,6 +29,7 @@ import com.questhelper.collections.ItemCollections;
 import com.questhelper.panel.PanelDetails;
 import com.questhelper.questhelpers.BasicQuestHelper;
 import com.questhelper.requirements.Requirement;
+import com.questhelper.requirements.player.CombatLevelRequirement;
 import com.questhelper.requirements.conditional.Conditions;
 import com.questhelper.requirements.item.ItemRequirement;
 import com.questhelper.requirements.item.ItemRequirements;
@@ -59,7 +60,7 @@ public class ASoulsBane extends BasicQuestHelper
 	ItemRequirement food, digsiteTeleport, antipoison;
 
 	Requirement ropeUsed, inAngerRoom, hasWeapon, hasSword, hasSpear, hasMace, hasBattleaxe, watchedTolnaLeavingCutscene, inHole0, inHole1,
-		inHole2, inHole3, inHole4, inHole5, inFearRoom, reaperNearby, inConfusionRoom, inHopelessRoom, inHopeRoom, inTolnaRoom;
+		inHole2, inHole3, inHole4, inHole5, inFearRoom, reaperNearby, inConfusionRoom, inHopelessRoom, inHopeRoom, inTolnaRoom, inCutscene;
 
 	DetailedQuestStep talkToLauna, useRopeOnRift, enterRift, takeWeapon, killAnimals, killBears, killRats, killUnicorn, killGoblins, leaveAngerRoom,
 		lookInsideHoles, killReaper, leaveFearRoom, killRealConfusionBeast,
@@ -92,11 +93,11 @@ public class ASoulsBane extends BasicQuestHelper
 		ConditionalStep secondRoomSteps = new ConditionalStep(this, enterRift);
 		secondRoomSteps.addStep(new Conditions(inFearRoom, reaperNearby), killReaper);
 		secondRoomSteps.addStep(new Conditions(inFearRoom), lookInsideHoles);
-		secondRoomSteps.addStep(inAngerRoom, leaveAngerRoom);
+		secondRoomSteps.addStep(new Conditions(LogicType.OR, inAngerRoom, inCutscene), leaveAngerRoom);
 
 		ConditionalStep thirdRoomSteps = new ConditionalStep(this, enterRift);
 		thirdRoomSteps.addStep(inConfusionRoom, killRealConfusionBeast);
-		thirdRoomSteps.addStep(inFearRoom, leaveFearRoom);
+		thirdRoomSteps.addStep(new Conditions(LogicType.OR, inFearRoom, inCutscene), leaveFearRoom);
 
 		ConditionalStep fourthRoomSteps = new ConditionalStep(this, enterRift);
 		fourthRoomSteps.addStep(inHopelessRoom, killHopelessCreatures);
@@ -104,7 +105,7 @@ public class ASoulsBane extends BasicQuestHelper
 
 		ConditionalStep tolnaRoomSteps = new ConditionalStep(this, enterRift);
 		tolnaRoomSteps.addStep(inTolnaRoom, killHeads);
-		tolnaRoomSteps.addStep(inHopeRoom, leaveHopelessRoom);
+		tolnaRoomSteps.addStep(new Conditions(LogicType.OR, inHopelessRoom, inHopeRoom), leaveHopelessRoom);
 
 		ConditionalStep tolnaSaveSteps = new ConditionalStep(this, enterRift);
 		tolnaSaveSteps.addStep(inTolnaRoom, talkToTolna);
@@ -161,6 +162,7 @@ public class ASoulsBane extends BasicQuestHelper
 		inHopeRoom = new ZoneRequirement(hopeRoom);
 		inTolnaRoom = new ZoneRequirement(tolnaRoom);
 
+		inCutscene = new VarbitRequirement(VarbitID.CUTSCENE_STATUS, 1);
 		watchedTolnaLeavingCutscene = new VarbitRequirement(VarbitID.SOULBANE_WATCHEDCUTSCENE, 1);
 
 		inHole0 = new VarbitRequirement(VarbitID.SOULBANE_FEAR_ENEMYDOOR, 0);
@@ -269,6 +271,12 @@ public class ASoulsBane extends BasicQuestHelper
 	public List<ItemRequirement> getItemRecommended()
 	{
 		return Arrays.asList(digsiteTeleport, antipoison);
+	}
+
+	@Override
+	public List<Requirement> getGeneralRecommended()
+	{
+		return List.of(new CombatLevelRequirement(30));
 	}
 
 	@Override

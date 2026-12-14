@@ -26,6 +26,7 @@
 package com.questhelper.helpers.mischelpers.farmruns;
 
 import com.questhelper.QuestHelperConfig;
+import com.questhelper.collections.ItemCollections;
 import com.questhelper.questinfo.HelperConfig;
 import com.questhelper.requirements.item.ItemRequirement;
 import net.runelite.api.gameval.ItemID;
@@ -35,11 +36,11 @@ import net.runelite.client.plugins.timetracking.farming.CompostState;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
-import java.util.LinkedHashSet;
-import java.util.Set;
 import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 /** Player-selected transport, shared by the route instructions and the bank list. */
 final class TreeRunOptions
@@ -192,9 +193,10 @@ final class TreeRunOptions
 				(destination == Destination.VILLAGE ? "; follow Elkoy out of the maze." : ".");
 			case ARDOUGNE_BOAT: return "Ardougne teleport -> Captain Barnaby at the docks -> Brimhaven (30 coins).";
 			case MOUNTAIN_GUIDE_QUETZAL: return "From the Auburnvale tree patch, follow the mountain guide, then use the nearby quetzal to Kastori and walk to the farming patches. Unlock the quetzal destination first. To reach Auburnvale: " + instruction(Destination.NEMUS, arrived);
-			case WALK_FROM_FALADOR: return "Walk north-west from Falador to Taverley. To reach Falador: " + instruction(Destination.FALADOR, arrived);
-			case WALK_FROM_BRIMHAVEN: return "Walk south from the Brimhaven fruit tree to Tai Bwo Wannai. To reach Brimhaven: " + instruction(Destination.BRIMHAVEN, arrived);
-			case WALK_FROM_TAVERLEY_ROCKS: return "From Taverley, run south-west to the rocks on White Wolf Mountain; climb down west to the Catherby fruit tree (68 Agility, no grapple). To reach Taverley: " + instruction(Destination.TAVERLEY, arrived);
+			case WALK_FROM_FALADOR: return instruction(Destination.FALADOR, arrived) + " Walk north-west from Falador to Taverley.";
+			case WALK_FROM_BRIMHAVEN: return instruction(Destination.BRIMHAVEN, arrived) + " Walk south from the Brimhaven fruit tree to Tai Bwo Wannai.";
+			case WALK_FROM_TAVERLEY_ROCKS: return instruction(Destination.TAVERLEY, arrived) +
+				" From Taverley, run south-west to the rocks on White Wolf Mountain and climb down west to the Catherby fruit tree (68 Agility, no grapple).";
 			case ROWBOAT_FROM_CORSAIR_COVE: return "POH nexus/portal -> Watchtower; run to Corsair Cove -> your built rowboat to Anglers' Retreat. Requires the rowboat and 51 Sailing.";
 			default:
 				switch (destination)
@@ -317,11 +319,11 @@ final class TreeRunOptions
 	{
 		switch (destination)
 		{
-			case GUILD: return new ItemRequirement("Skills necklace", com.questhelper.collections.ItemCollections.SKILLS_NECKLACES);
+			case GUILD: return new ItemRequirement("Skills necklace", ItemCollections.SKILLS_NECKLACES);
 			case LUMBRIDGE: return new ItemRequirement("Lumbridge teleport", ItemID.POH_TABLET_LUMBRIDGETELEPORT);
 			case VARROCK: return new ItemRequirement("Varrock teleport", ItemID.POH_TABLET_VARROCKTELEPORT);
 			case FALADOR:
-				ItemRequirement falador = new ItemRequirement("Falador Park / Falador teleport", com.questhelper.collections.ItemCollections.RING_OF_WEALTHS);
+				ItemRequirement falador = new ItemRequirement("Falador Park / Falador teleport", ItemCollections.RING_OF_WEALTHS);
 				falador.addAlternates(ItemID.POH_TABLET_FALADORTELEPORT);
 				return falador;
 			case CATHERBY:
@@ -329,8 +331,8 @@ final class TreeRunOptions
 				catherby.addAlternates(ItemID.POH_TABLET_CAMELOTTELEPORT);
 				return catherby;
 			case TAI_BWO_WANNAI: return new ItemRequirement("Tai bwo wannai teleport", ItemID.TELEPORTSCROLL_TAIBWO);
-			case LLETYA: return new ItemRequirement("Lletya teleport crystal", com.questhelper.collections.ItemCollections.TELEPORT_CRYSTAL);
-			case FOSSIL_ISLAND: return new ItemRequirement("Digsite pendant", com.questhelper.collections.ItemCollections.DIGSITE_PENDANTS);
+			case LLETYA: return new ItemRequirement("Lletya teleport crystal", ItemCollections.TELEPORT_CRYSTAL);
+			case FOSSIL_ISLAND: return new ItemRequirement("Digsite pendant", ItemCollections.DIGSITE_PENDANTS);
 			case NEMUS: case KASTORI: return new ItemRequirement("Pendant of Ates", ItemID.PENDANT_OF_ATES);
 			default: throw new IllegalArgumentException("No direct item for " + destination);
 		}

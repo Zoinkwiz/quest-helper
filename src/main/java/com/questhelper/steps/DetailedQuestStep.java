@@ -168,19 +168,26 @@ public class DetailedQuestStep extends QuestStep
 
 	@Setter
 	private boolean onlyHighlightItemsOnTile;
+
 	private boolean shortestPathEnabled = true;
 	private Map<String, Object> shortestPathConfig = Collections.emptyMap();
 
 	/** Per-step overrides, cleared by the existing Shortest Path clear message on shutdown. */
 	public void configureShortestPath(boolean enabled, Map<String, Object> overrides)
 	{
-		if (shortestPathEnabled == enabled && shortestPathConfig.equals(overrides)) return;
+		if (shortestPathEnabled == enabled && shortestPathConfig.equals(overrides))
+		{
+			return;
+		}
 		shortestPathEnabled = enabled;
 		shortestPathConfig = new HashMap<>(overrides);
 		if (started)
 		{
 			removeShortestPath();
-			if (enabled) setShortestPath();
+			if (enabled)
+			{
+				setShortestPath();
+			}
 		}
 	}
 
@@ -1004,8 +1011,7 @@ public class DetailedQuestStep extends QuestStep
 	@Override
 	public void setShortestPath()
 	{
-		if (!shortestPathEnabled) return;
-		if (definedPoint == null)
+		if (!shortestPathEnabled || definedPoint == null)
 		{
 			return;
 		}

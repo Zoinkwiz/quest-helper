@@ -1,17 +1,17 @@
 package com.questhelper.helpers.mischelpers.farmruns;
 
 import com.questhelper.QuestHelperConfig;
-import net.runelite.client.config.ConfigManager;
-import java.util.Map;
-import java.util.LinkedHashMap;
 import com.questhelper.helpers.mischelpers.farmruns.TreeRunOptions.Destination;
 import net.runelite.api.Client;
 import net.runelite.api.gameval.InterfaceID;
 import net.runelite.api.widgets.Widget;
+import net.runelite.client.config.ConfigManager;
 import net.runelite.client.util.Text;
 
 import java.util.Collections;
 import java.util.IdentityHashMap;
+import java.util.LinkedHashMap;
+import java.util.Map;
 import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;

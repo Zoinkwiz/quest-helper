@@ -231,7 +231,7 @@ public class BoneVoyage extends BasicQuestHelper
 			"Talk to the Lead Navigator again.");
 		talkToOddOldMan = new NpcStep(this, NpcID.RAG_ODD_OLD_MAN, new WorldPoint(3360, 3505, 0),
 			"Talk to the Odd Old Man north of the Dig Site.");
-		talkToOddOldMan.addDialogSteps("Talk about lucky charms.", "I'm making a cursed voyage.");
+		talkToOddOldMan.addDialogSteps("Talk about lucky charms.", "I was told you might be able to help me get a lucky charm?", "I'm making a cursed voyage.");
 		talkToApoth = new NpcStep(this, NpcID.APOTHECARY, new WorldPoint(3195, 3405, 0),
 			"Talk to the Apothecary in south west Varrock.", marrentillPotionUnf, vodka2);
 		talkToApoth.addDialogSteps("Talk about something else.", "Talk about Bone Voyage.");

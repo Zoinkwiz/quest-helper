@@ -2009,6 +2009,7 @@ public class TheBloodMoonRises extends BasicQuestHelper
 
 		// veliafSteps can happen whenever, so long as you're downstairs
 		var cAfterUpgradingWeapon = new ConditionalStep(this, returnToVampyrium3);
+		cAfterUpgradingWeapon.addStep(and(veliafProgressDone, ivanProgressDone, inPalaceDungeon), climbUpstairs);
 		cAfterUpgradingWeapon.addStep(and(veliafProgressDone, ivanProgressDone), talkToSugadintiAfterHelpingAllies);
 		cAfterUpgradingWeapon.addStep(inPalaceDungeon, veliafSteps);
 		cAfterUpgradingWeapon.addStep(ivanProgressDone, climbDownstairs);

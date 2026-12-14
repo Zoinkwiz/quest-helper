@@ -283,6 +283,33 @@ class TreeRunTest extends MockedTest
 		assertEquals(0, run.allCalquatSaplings.getQuantity());
 		assertTrue(run.taiBwoWannaiStates.getIsGrowing().check(client));
 	}
+
+	@Test
+	void clearingAPatchDoesNotOverwriteRuneLiteCompostData()
+	{
+		FarmingPatch patch = lumbridge();
+		when(prediction.predictPatch(patch)).thenReturn(CropState.EMPTY);
+		run.onGameTick(new GameTick());
+		verify(configManager, never()).unsetRSProfileConfiguration(eq("timetracking"), anyString());
+		verify(configManager, never()).setRSProfileConfiguration(eq("timetracking"), anyString(), any());
+	}
+
+	@Test
+	void higherTierCompostSatisfiesTheSelectedTreatment()
+	{
+		FarmingPatch patch = lumbridge();
+		values.put(PREFIX + "CompostType", CompostType.SUPERCOMPOST.name());
+		when(prediction.predictPatch(patch)).thenReturn(CropState.EMPTY);
+		run.onGameTick(new GameTick());
+		when(prediction.predictPatch(patch)).thenReturn(CropState.GROWING);
+		when(configManager.getRSProfileConfiguration("timetracking", patch.configKey() + ".compost", CompostState.class))
+			.thenReturn(CompostState.COMPOST, CompostState.ULTRACOMPOST);
+		run.onGameTick(new GameTick());
+		assertFalse(run.lumbridgeStates.getIsGrowing().check(client));
+		run.onGameTick(new GameTick());
+		assertTrue(run.lumbridgeStates.getIsGrowing().check(client));
+	}
+
 	private net.runelite.api.Player placePlayer(net.runelite.api.coords.WorldPoint point)
 	{
 		net.runelite.api.Player player = mock(net.runelite.api.Player.class);

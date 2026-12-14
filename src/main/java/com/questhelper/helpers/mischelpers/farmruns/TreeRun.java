@@ -61,9 +61,6 @@ import com.questhelper.helpers.mischelpers.farmruns.TreeRunOptions.Category;
 import com.questhelper.helpers.mischelpers.farmruns.TreeRunOptions.Destination;
 import com.questhelper.helpers.mischelpers.farmruns.TreeRunOptions.CompostSource;
 import com.questhelper.helpers.mischelpers.farmruns.TreeRunOptions.CompostType;
-import net.runelite.api.events.ChatMessage;
-import net.runelite.api.events.MenuOptionClicked;
-import net.runelite.api.events.GameStateChanged;
 import net.runelite.client.plugins.timetracking.farming.CompostState;
 
 import com.questhelper.steps.widget.LunarSpells;
@@ -80,6 +77,7 @@ import net.runelite.client.eventbus.Subscribe;
 import net.runelite.client.events.ConfigChanged;
 import net.runelite.client.game.ItemManager;
 import net.runelite.client.plugins.timetracking.Tab;
+import net.runelite.client.plugins.timetracking.TimeTrackingConfig;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
@@ -102,7 +100,6 @@ public class TreeRun extends ComplexStateQuestHelper
 
 	private FarmingHandler farmingHandler;
 	private TreeRunOptions options;
-	private TreeRunCompostTracker compostTracker;
 	private final Map<PatchStates, PatchChoice> patchChoices = new LinkedHashMap<>();
 	private final Map<DetailedQuestStep, List<String>> originalStepText = new LinkedHashMap<>();
 	private final Map<FarmingPatch, CropState> previousStates = new HashMap<>();
@@ -254,7 +251,6 @@ public class TreeRun extends ComplexStateQuestHelper
 	{
 		initializeRequirements();
 		options = new TreeRunOptions(configManager);
-		compostTracker = new TreeRunCompostTracker(client, farmingWorld, configManager);
 		if (travelCatalog.isEmpty())
 		{
 			for (ItemRequirement item : options.itemCatalog())
@@ -1517,7 +1513,6 @@ public class TreeRun extends ComplexStateQuestHelper
 			CropState previous = previousStates.put(patch, state);
 			if (state == CropState.EMPTY && previous != null && previous != CropState.EMPTY)
 			{
-				compostTracker.setCompostState(patch, null);
 				replantedThisRun.remove(patch);
 			}
 			if (previous == CropState.EMPTY && state == CropState.GROWING) replantedThisRun.add(patch);
@@ -1579,7 +1574,9 @@ public class TreeRun extends ComplexStateQuestHelper
 
 	private boolean hasSelectedCompost(FarmingPatch patch)
 	{
-		CompostState state = compostTracker.getCompostState(patch);
+		// Time Tracking records compost on use/inspection and clears it when the patch is emptied.
+		CompostState state = configManager.getRSProfileConfiguration(TimeTrackingConfig.CONFIG_GROUP,
+			patch.configKey() + "." + TimeTrackingConfig.COMPOST, CompostState.class);
 		CompostState requested = options.compostType().state;
 		return state != null && requested != null && state.ordinal() >= requested.ordinal();
 	}
@@ -1726,24 +1723,6 @@ public class TreeRun extends ComplexStateQuestHelper
 				step.addSpellHighlight(LunarSpells.CATHERBY_TELEPORT);
 				break;
 		}
-	}
-
-	@Subscribe
-	public void onMenuOptionClicked(MenuOptionClicked event)
-	{
-		if (compostTracker != null) compostTracker.onMenuOptionClicked(event);
-	}
-
-	@Subscribe
-	public void onChatMessage(ChatMessage event)
-	{
-		if (compostTracker != null) compostTracker.onChatMessage(event);
-	}
-
-	@Subscribe
-	public void onGameStateChanged(GameStateChanged event)
-	{
-		if (compostTracker != null) compostTracker.onGameStateChanged(event);
 	}
 
 	@Subscribe

@@ -134,7 +134,8 @@ public class RumSmugglingStep extends ConditionalStep
 
 		Requirement agreedToGetRum = new DialogRequirement("Ok, I will bring you some rum.");
 		Requirement atStartFromWidget = new Conditions(inPirateTreasureMenu, new WidgetTextRequirement(InterfaceID.Questjournal.TEXTLAYER, true, "I need to go to"));
-		atStart = new Conditions(true, LogicType.OR, agreedToGetRum, atStartFromWidget, lostRum, hadRumOffKaramja, haveRumFromWidget);
+		Requirement haveRumOnKaramjaFromWidget = new Conditions(inPirateTreasureMenu, new WidgetTextRequirement(InterfaceID.Questjournal.TEXTLAYER, true, "now I need to find a way to get the rum off"));
+		atStart = new Conditions(true, LogicType.OR, agreedToGetRum, atStartFromWidget, lostRum, hadRumOffKaramja, haveRumFromWidget, haveRumOnKaramjaFromWidget);
 
 		crateSent = new ChatMessageRequirement("Luthas hands you 30 coins.");
 
@@ -167,7 +168,7 @@ public class RumSmugglingStep extends ConditionalStep
 		Requirement shippedRumFromChat = new ChatMessageRequirement("There is already some rum in Wydin's store, I should go and get that first.");
 		haveShippedRum = new Conditions(true, LogicType.OR, shippedRumFromWidget, shippedRumFromDialog, shippedRumFromChat);
 
-		verifiedAState = new Conditions(true, LogicType.OR, atStart, employedFromWidget, employedByWydinFromWidget, stashedRumFromWidget, shippedRumFromWidget, lostRum, hadRumOffKaramja, haveRumFromWidget);
+		verifiedAState = new Conditions(true, LogicType.OR, atStart, employedFromWidget, employedByWydinFromWidget, stashedRumFromWidget, shippedRumFromWidget, lostRum, hadRumOffKaramja, haveRumFromWidget, haveRumOnKaramjaFromWidget);
 	}
 
 	private void setupSteps()

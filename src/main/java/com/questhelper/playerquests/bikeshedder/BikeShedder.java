@@ -30,11 +30,13 @@ import com.questhelper.collections.KeyringCollection;
 import com.questhelper.collections.TeleportCollections;
 import com.questhelper.panel.PanelDetails;
 import com.questhelper.questhelpers.BasicQuestHelper;
+import com.questhelper.requirements.Requirement;
 import com.questhelper.requirements.item.ItemRequirement;
 import com.questhelper.requirements.item.ItemRequirements;
 import com.questhelper.requirements.item.KeyringRequirement;
 import com.questhelper.requirements.player.SkillRequirement;
 import com.questhelper.requirements.player.SpellbookRequirement;
+import com.questhelper.requirements.runelite.RuneliteRequirement;
 import com.questhelper.requirements.util.LogicType;
 import com.questhelper.requirements.util.Spellbook;
 import com.questhelper.requirements.widget.WidgetTextRequirement;
@@ -48,12 +50,12 @@ import net.runelite.api.gameval.InterfaceID;
 import net.runelite.api.gameval.ItemID;
 import net.runelite.api.gameval.NpcID;
 import net.runelite.api.gameval.ObjectID;
-
+import javax.annotation.Nullable;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
-
+import static com.questhelper.requirements.util.LogicHelper.and;
 import static com.questhelper.requirements.util.LogicHelper.or;
 
 public class BikeShedder extends BasicQuestHelper
@@ -91,11 +93,17 @@ public class BikeShedder extends BasicQuestHelper
 	private ZoneRequirement byStaircaseInSunrisePalace;
 	private ObjectStep goDownstairsInSunrisePalace;
 	private DetailedQuestStep haveRunes;
+	private DetailedQuestStep hasKnifeStep;
+	private DetailedQuestStep hasKnifeStep1;
+	private DetailedQuestStep hasKnifeStep2;
+	private DetailedQuestStep hasKnifeStep3;
 	private ItemRequirement lightbearer;
 	private ItemRequirement elemental30Unique;
 	private ItemRequirement elemental30;
 	private ItemRequirement anyCoins;
 	private ItemStep getCoins;
+	private ItemRequirement knife;
+	private RuneliteRequirement hadKnife;
 
 	// Sailing
 	private NpcStep talkToNpcOnBoat;
@@ -111,6 +119,9 @@ public class BikeShedder extends BasicQuestHelper
 	private ItemRequirement dustyKeyItem;
 	private KeyringRequirement dustyKeyKeyRing;
 	private DetailedQuestStep keyringStep;
+
+	// Shortest Path
+	private DetailedQuestStep linePointsStep;
 
 	@Override
 	public Map<Integer, QuestStep> loadSteps()
@@ -188,6 +199,13 @@ public class BikeShedder extends BasicQuestHelper
 
 		steps.addStep(byStaircaseInSunrisePalace, goDownstairsInSunrisePalace);
 		steps.addStep(outsideLumbridge, moveToLumbridge);
+
+		var knifeTile = new ZoneRequirement(new WorldPoint(3224, 3220, 0));
+		steps.addStep(and(knifeTile, knife, hadKnife), hasKnifeStep3);
+		steps.addStep(and(knifeTile, hadKnife), hasKnifeStep2);
+		steps.addStep(and(knifeTile, knife), hasKnifeStep1);
+		steps.addStep(and(knifeTile), hasKnifeStep);
+
 		steps.addStep(new ZoneRequirement(new WorldPoint(3224, 3218, 0)), haveRunes);
 		steps.addStep(new ZoneRequirement(new WorldPoint(3222, 3218, 0)), equipLightbearer);
 		steps.addStep(new ZoneRequirement(new WorldPoint(3223, 3218, 0)), useLogOnBush);
@@ -199,6 +217,7 @@ public class BikeShedder extends BasicQuestHelper
 		steps.addStep(new ZoneRequirement(new WorldPoint(3224, 3216, 0)), getCoins);
 		steps.addStep(conditionalRequirementZoneRequirement, conditionalRequirementLookAtCoins);
 		steps.addStep(new ZoneRequirement(new WorldPoint(3224, 3221, 0)), lookAtCooksAssistant);
+		steps.addStep(new ZoneRequirement(new WorldPoint(3225, 3218, 0)), linePointsStep);
 
 		return new ImmutableMap.Builder<Integer, QuestStep>()
 			.put(-1, steps)
@@ -285,9 +304,15 @@ public class BikeShedder extends BasicQuestHelper
 			ItemID.FIRERUNE), 30);
 		elemental30.setTooltip("You have potato");
 		haveRunes = new DetailedQuestStep(this, "Compare rune checks for ItemRequirement and ItemRequirements with OR.", elemental30, elemental30Unique);
+		hasKnifeStep = new DetailedQuestStep(this, "knife item req and runelitereq", knife, hadKnife);
+		hasKnifeStep1 = new DetailedQuestStep(this, "knife item req and runelitereq 1", knife, hadKnife);
+		hasKnifeStep2 = new DetailedQuestStep(this, "knife item req and runelitereq 2", knife, hadKnife);
+		hasKnifeStep3 = new DetailedQuestStep(this, "knife item req and runelitereq 3", knife, hadKnife);
 
 		anyCoins = new ItemRequirement("Coins", ItemCollections.COINS);
 		getCoins = new ItemStep(this, new WorldPoint(3224, 3215, 0), "Get coins", anyCoins);
+		knife = new ItemRequirement("Knife", ItemID.KNIFE);
+		hadKnife = new RuneliteRequirement(configManager, "bikeshedder_hadknife", knife);
 
 		// Sailing
 
@@ -352,6 +377,15 @@ public class BikeShedder extends BasicQuestHelper
 		dustyKeyItem = new ItemRequirement("Dusty key (ItemReq)", ItemID.DUSTY_KEY);
 		dustyKeyKeyRing = new KeyringRequirement("Dusty key (KeyRingReq)", KeyringCollection.DUSTY_KEY);
 		keyringStep = new DetailedQuestStep(this, "We need the dusty key", dustyKeyItem, dustyKeyKeyRing);
+
+		// Shortest Path
+		linePointsStep = new DetailedQuestStep(this, new WorldPoint(3219, 3192, 0), "Follow the drawn line out of Lumbridge Castle. Shortest Path should route to the start of the line.");
+		linePointsStep.setLinePoints(List.of(
+			new WorldPoint(3222, 3207, 0),
+			new WorldPoint(3222, 3200, 0),
+			new WorldPoint(3219, 3197, 0),
+			new WorldPoint(3219, 3192, 0)
+		));
 	}
 
 	@Override
@@ -377,7 +411,17 @@ public class BikeShedder extends BasicQuestHelper
 		panels.add(new PanelDetails("Ensure staircase upstairs in Sunrise Palace is highlighted", List.of(goDownstairsInSunrisePalace), List.of()));
 		panels.add(new PanelDetails("Sailing", List.of(talkToNpcOnBoat, talkToKlarenceFromShip, useSalvagingHook, useObjectOffBoat), List.of()));
 		panels.add(new PanelDetails("Key ring", List.of(keyringStep), List.of(dustyKeyItem, dustyKeyKeyRing)));
+		panels.add(new PanelDetails("Shortest Path line points", List.of(linePointsStep)));
 
 		return panels;
+	}
+
+	@Override
+	public @Nullable List<Requirement> getAllRequirements()
+	{
+		return List.of(
+			knife,
+			hadKnife
+		);
 	}
 }

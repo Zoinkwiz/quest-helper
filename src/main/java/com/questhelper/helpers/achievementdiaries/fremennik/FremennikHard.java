@@ -30,6 +30,7 @@ import com.questhelper.questhelpers.ComplexStateQuestHelper;
 import com.questhelper.questinfo.QuestHelperQuest;
 import com.questhelper.requirements.Requirement;
 import com.questhelper.requirements.item.ItemRequirement;
+import static com.questhelper.requirements.util.LogicHelper.or;
 import com.questhelper.requirements.player.SkillRequirement;
 import com.questhelper.requirements.player.SpellbookRequirement;
 import com.questhelper.requirements.quest.QuestRequirement;
@@ -56,7 +57,7 @@ import java.util.List;
 public class FremennikHard extends ComplexStateQuestHelper
 {
 	// Items required
-	ItemRequirement bronzeNail, rope, lawRune, lawRune2, astralRune, waterRune, fireRune, teasingStick, knife, axe,
+	ItemRequirement bronzeNail, rope, lawRune, astralRune, waterRune, fireRune, teasingStick, knife, axe,
 		pickaxe, hammer, arcticLog, whiteBerries, log, cadantineUnfPot, rake;
 
 	Requirement notTPTroll, notCatchKyatt, notMixSuperDef, notStealGem, notCraftShield, notMineAddy, notMiscSupport,
@@ -152,8 +153,7 @@ public class FremennikHard extends ComplexStateQuestHelper
 		pickaxe = new ItemRequirement("Any pickaxe", ItemCollections.PICKAXES).showConditioned(notMineAddy).isNotConsumed();
 		bronzeNail = new ItemRequirement("Bronze nails", ItemID.NAILS_BRONZE).showConditioned(notCraftShield);
 		rope = new ItemRequirement("Rope", ItemID.ROPE).showConditioned(notCraftShield).isNotConsumed();
-		lawRune = new ItemRequirement("Law rune", ItemID.LAWRUNE).showConditioned(notTPTroll);
-		lawRune2 = new ItemRequirement("Law runes", ItemID.LAWRUNE).showConditioned(notTPWaterbirth);
+		lawRune = new ItemRequirement("Law rune", ItemID.LAWRUNE).showConditioned(or(notTPTroll, notTPWaterbirth));
 		astralRune = new ItemRequirement("Astral runes", ItemID.ASTRALRUNE).showConditioned(notTPWaterbirth);
 		waterRune = new ItemRequirement("Water rune", ItemID.WATERRUNE).showConditioned(notTPWaterbirth);
 		fireRune = new ItemRequirement("Fire runes", ItemID.FIRERUNE).showConditioned(notTPTroll);
@@ -255,7 +255,7 @@ public class FremennikHard extends ComplexStateQuestHelper
 			"Rake the herb and flax patch until 100% support.", true, rake);
 		miscSupport.addAlternateObjects(ObjectID.MISC_FLAX_MULTILOC);
 		tpWaterbirth = new DetailedQuestStep(this,
-			"Teleport to Waterbirth.", waterRune.quantity(1), astralRune.quantity(2), lawRune2.quantity(1), lunarBook);
+			"Teleport to Waterbirth.", waterRune.quantity(1), astralRune.quantity(2), lawRune.quantity(1), lunarBook);
 		moveToBlast = new ObjectStep(this, ObjectID.DWARF_KELDAGRIM_FACTORY_STAIRS, new WorldPoint(2930, 10197, 0),
 			"Enter the blast furnace.");
 		freeBlast = new NpcStep(this, NpcID.BLAST_FURNACE_INSTRUCTOR, new WorldPoint(1942, 4958, 0),
@@ -375,7 +375,7 @@ public class FremennikHard extends ComplexStateQuestHelper
 		allSteps.add(teleportToTrollheimSteps);
 
 		PanelDetails teleportToWaterbirthSteps = new PanelDetails("Teleport to Waterbirth", Collections.singletonList(tpWaterbirth),
-			lunarDiplomacy, new SkillRequirement(Skill.MAGIC, 72, true), lunarBook, waterRune.quantity(1), astralRune.quantity(2), lawRune2.quantity(1));
+			lunarDiplomacy, new SkillRequirement(Skill.MAGIC, 72, true), lunarBook, waterRune.quantity(1), astralRune.quantity(2), lawRune.quantity(1));
 		teleportToWaterbirthSteps.setDisplayCondition(notTPWaterbirth);
 		teleportToWaterbirthSteps.setLockingStep(tpWaterbirthTask);
 		allSteps.add(teleportToWaterbirthSteps);

@@ -74,7 +74,6 @@ import com.questhelper.helpers.achievementdiaries.wilderness.WildernessMedium;
 import com.questhelper.helpers.miniquests.alfredgrimhandsbarcrawl.AlfredGrimhandsBarcrawl;
 import com.questhelper.helpers.miniquests.barbariantraining.BarbarianTraining;
 import com.questhelper.helpers.miniquests.curseoftheemptylord.CurseOfTheEmptyLord;
-import com.questhelper.helpers.miniquests.daddyshome.DaddysHome;
 import com.questhelper.helpers.miniquests.enchantedkey.EnchantedKey;
 import com.questhelper.helpers.miniquests.familypest.FamilyPest;
 import com.questhelper.helpers.miniquests.hisfaithfulservants.BarrowsHelper;
@@ -82,6 +81,7 @@ import com.questhelper.helpers.miniquests.hisfaithfulservants.HisFaithfulServant
 import com.questhelper.helpers.miniquests.hopespearswill.HopespearsWill;
 import com.questhelper.helpers.miniquests.lairoftarnrazorlor.LairOfTarnRazorlor;
 import com.questhelper.helpers.miniquests.skippyandthemogres.SkippyAndTheMogres;
+import com.questhelper.helpers.miniquests.thefracturedarchive.TheFracturedArchive;
 import com.questhelper.helpers.miniquests.thegeneralsshadow.TheGeneralsShadow;
 import com.questhelper.helpers.miniquests.themagearenai.TheMageArenaI;
 import com.questhelper.helpers.miniquests.themagearenaii.MA2Locator;
@@ -93,11 +93,13 @@ import com.questhelper.helpers.mischelpers.strongholdofsecurity.StrongholdOfSecu
 import com.questhelper.helpers.mischelpers.farmruns.HerbRun;
 import com.questhelper.helpers.mischelpers.farmruns.TreeRun;
 import com.questhelper.helpers.quests.akingdomdivided.AKingdomDivided;
+import com.questhelper.helpers.quests.anewleaf.ANewLeaf;
 import com.questhelper.helpers.quests.anightatthetheatre.ANightAtTheTheatre;
 import com.questhelper.helpers.quests.animalmagnetism.AnimalMagnetism;
 import com.questhelper.helpers.quests.anothersliceofham.AnotherSliceOfHam;
 import com.questhelper.helpers.quests.aporcineofinterest.APorcineOfInterest;
 import com.questhelper.helpers.quests.aruffsituation.ARuffSituation;
+import com.questhelper.helpers.quests.ashellofafriend.AShellOfAFriend;
 import com.questhelper.helpers.quests.asoulsbane.ASoulsBane;
 import com.questhelper.helpers.quests.atailoftwocats.ATailOfTwoCats;
 import com.questhelper.helpers.quests.atasteofhope.ATasteOfHope;
@@ -120,6 +122,7 @@ import com.questhelper.helpers.quests.cooksassistant.CooksAssistant;
 import com.questhelper.helpers.quests.crabquest.CrabQuest;
 import com.questhelper.helpers.quests.creatureoffenkenstrain.CreatureOfFenkenstrain;
 import com.questhelper.helpers.quests.currentaffairs.CurrentAffairs;
+import com.questhelper.helpers.quests.daddyshome.DaddysHome;
 import com.questhelper.helpers.quests.darknessofhallowvale.DarknessOfHallowvale;
 import com.questhelper.helpers.quests.deathontheisle.DeathOnTheIsle;
 import com.questhelper.helpers.quests.deathplateau.DeathPlateau;
@@ -184,6 +187,7 @@ import com.questhelper.helpers.quests.monksfriend.MonksFriend;
 import com.questhelper.helpers.quests.mountaindaughter.MountainDaughter;
 import com.questhelper.helpers.quests.mourningsendparti.MourningsEndPartI;
 import com.questhelper.helpers.quests.mourningsendpartii.MourningsEndPartII;
+import com.questhelper.helpers.quests.mudfootsbigadventure.MudfootsBigAdventure;
 import com.questhelper.helpers.quests.murdermystery.MurderMystery;
 import com.questhelper.helpers.quests.myarmsbigadventure.MyArmsBigAdventure;
 import com.questhelper.helpers.quests.naturespirit.NatureSpirit;
@@ -199,6 +203,7 @@ import com.questhelper.helpers.quests.princealirescue.PrinceAliRescue;
 import com.questhelper.helpers.quests.pryingtimes.PryingTimes;
 import com.questhelper.helpers.quests.ragandboneman.RagAndBoneManI;
 import com.questhelper.helpers.quests.ragandboneman.RagAndBoneManII;
+import com.questhelper.helpers.quests.ragandbonemaniii.RagAndBoneManIII;
 import com.questhelper.helpers.quests.ratcatchers.RatCatchers;
 import com.questhelper.helpers.quests.recipefordisaster.*;
 import com.questhelper.helpers.quests.recruitmentdrive.RecruitmentDrive;
@@ -231,6 +236,7 @@ import com.questhelper.helpers.quests.tearsofguthix.TearsOfGuthix;
 import com.questhelper.helpers.quests.templeofikov.TempleOfIkov;
 import com.questhelper.helpers.quests.templeoftheeye.TempleOfTheEye;
 import com.questhelper.helpers.quests.theascentofarceuus.TheAscentOfArceuus;
+import com.questhelper.helpers.quests.thebirdsandthewasps.TheBirdsAndTheWasps;
 import com.questhelper.helpers.quests.thebloodmoonrises.TheBloodMoonRises;
 import com.questhelper.helpers.quests.thecorsaircurse.TheCorsairCurse;
 import com.questhelper.helpers.quests.thecurseofarrav.TheCurseOfArrav;
@@ -247,6 +253,7 @@ import com.questhelper.helpers.quests.thegardenofdeath.TheGardenOfDeath;
 import com.questhelper.helpers.quests.thegiantdwarf.TheGiantDwarf;
 import com.questhelper.helpers.quests.thegolem.TheGolem;
 import com.questhelper.helpers.quests.thegrandtree.TheGrandTree;
+import com.questhelper.helpers.quests.thegraveyard.TheGraveyard;
 import com.questhelper.helpers.quests.thegreatbrainrobbery.TheGreatBrainRobbery;
 import com.questhelper.helpers.quests.thehandinthesand.TheHandInTheSand;
 import com.questhelper.helpers.quests.theheartofdarkness.TheHeartOfDarkness;
@@ -260,6 +267,7 @@ import com.questhelper.helpers.quests.therestlessghost.TheRestlessGhost;
 import com.questhelper.helpers.quests.theribbitingtaleofalilypadlabourdispute.TheRibbitingTaleOfALilyPadLabourDispute;
 import com.questhelper.helpers.quests.theslugmenace.TheSlugMenace;
 import com.questhelper.helpers.quests.thetouristtrap.TheTouristTrap;
+import com.questhelper.helpers.quests.thewritingsonthewall.TheWritingsOnTheWall;
 import com.questhelper.helpers.quests.throneofmiscellania.ThroneOfMiscellania;
 import com.questhelper.helpers.quests.toweroflife.TowerOfLife;
 import com.questhelper.helpers.quests.treegnomevillage.TreeGnomeVillage;
@@ -323,6 +331,7 @@ public enum QuestHelperQuest
 	VAMPYRE_SLAYER(new VampyreSlayer(), Quest.VAMPYRE_SLAYER, QuestVarPlayer.QUEST_VAMPYRE_SLAYER, QuestDetails.Type.F2P, QuestDetails.Difficulty.INTERMEDIATE),
 	WITCHS_POTION(new WitchsPotion(), Quest.WITCHS_POTION, QuestVarPlayer.QUEST_WITCHS_POTION, QuestDetails.Type.F2P, QuestDetails.Difficulty.NOVICE),
 	X_MARKS_THE_SPOT(new XMarksTheSpot(), Quest.X_MARKS_THE_SPOT, QuestVarbits.QUEST_X_MARKS_THE_SPOT, QuestDetails.Type.F2P, QuestDetails.Difficulty.NOVICE),
+	MUDFOOTS_BIG_ADVENTURE( new MudfootsBigAdventure(), Quest.MUDFOOTS_BIG_ADVENTURE, QuestVarbits.QUEST_MUDFOOTS_BIG_ADVENTURE, QuestDetails.Type.F2P, QuestDetails.Difficulty.NOVICE),
 
 	//Members' Quests
 	ANIMAL_MAGNETISM(new AnimalMagnetism(), Quest.ANIMAL_MAGNETISM.getId(), "Animal Magnetism", QuestVarbits.QUEST_ANIMAL_MAGNETISM, QuestDetails.Type.P2P, QuestDetails.Difficulty.INTERMEDIATE),
@@ -470,6 +479,7 @@ public enum QuestHelperQuest
 	A_KINGDOM_DIVIDED(new AKingdomDivided(), Quest.A_KINGDOM_DIVIDED, QuestVarbits.QUEST_A_KINGDOM_DIVIDED, QuestDetails.Type.P2P, QuestDetails.Difficulty.EXPERIENCED),
 	A_NIGHT_AT_THE_THEATRE(new ANightAtTheTheatre(), Quest.A_NIGHT_AT_THE_THEATRE, QuestVarbits.QUEST_A_NIGHT_AT_THE_THEATRE, QuestDetails.Type.P2P, QuestDetails.Difficulty.MASTER),
 	A_RUFF_SITUATION(new ARuffSituation(), "A Ruff Situation", QuestVarbits.QUEST_A_RUFF_SITUATION, 120, QuestDetails.Type.P2P, QuestDetails.Difficulty.NOVICE),
+	A_SHELL_OF_A_FRIEND(new AShellOfAFriend(), Quest.A_SHELL_OF_A_FRIEND, QuestVarbits.QUEST_A_SHELL_OF_A_FRIEND, QuestDetails.Type.P2P, QuestDetails.Difficulty.INTERMEDIATE),
 	THE_GARDEN_OF_DEATH(new TheGardenOfDeath(), Quest.THE_GARDEN_OF_DEATH, QuestVarbits.QUEST_THE_GARDEN_OF_DEATH, QuestDetails.Type.P2P, QuestDetails.Difficulty.INTERMEDIATE),
 	SECRETS_OF_THE_NORTH(new SecretsOfTheNorth(), Quest.SECRETS_OF_THE_NORTH, QuestVarbits.QUEST_SECRETS_OF_THE_NORTH, QuestDetails.Type.P2P, QuestDetails.Difficulty.MASTER),
 	CHILDREN_OF_THE_SUN(new ChildrenOfTheSun(), Quest.CHILDREN_OF_THE_SUN, QuestVarbits.QUEST_CHILDREN_OF_THE_SUN, QuestDetails.Type.P2P, QuestDetails.Difficulty.NOVICE),
@@ -485,6 +495,7 @@ public enum QuestHelperQuest
 	THE_HEART_OF_DARKNESS(new TheHeartOfDarkness(), Quest.THE_HEART_OF_DARKNESS, QuestVarbits.QUEST_THE_HEART_OF_DARKNESS, QuestDetails.Type.P2P, QuestDetails.Difficulty.EXPERIENCED),
 	THE_CURSE_OF_ARRAV(new TheCurseOfArrav(), Quest.THE_CURSE_OF_ARRAV, QuestVarbits.QUEST_THE_CURSE_OF_ARRAV, QuestDetails.Type.P2P, QuestDetails.Difficulty.MASTER),
 	THE_FINAL_DAWN(new TheFinalDawn(), Quest.THE_FINAL_DAWN, QuestVarbits.QUEST_THE_FINAL_DAWN, QuestDetails.Type.P2P, QuestDetails.Difficulty.MASTER),
+	THE_BIRDS_AND_THE_WASPS(new TheBirdsAndTheWasps(), Quest.THE_BIRDS_AND_THE_WASPS, QuestVarbits.QUEST_THE_BIRDS_AND_THE_WASPS, QuestDetails.Type.P2P, QuestDetails.Difficulty.NOVICE),
 	SHADOWS_OF_CUSTODIA(new ShadowsOfCustodia(), Quest.SHADOWS_OF_CUSTODIA, QuestVarbits.QUEST_SHADOWS_OF_CUSTODIA, QuestDetails.Type.P2P, QuestDetails.Difficulty.EXPERIENCED),
 	SCRAMBLED(new Scrambled(), Quest.SCRAMBLED, QuestVarbits.QUEST_SCRAMBLED, QuestDetails.Type.P2P, QuestDetails.Difficulty.INTERMEDIATE),
 	PANDEMONIUM(new Pandemonium(), Quest.PANDEMONIUM, QuestVarbits.QUEST_PANDEMONIUM, QuestDetails.Type.P2P, QuestDetails.Difficulty.NOVICE),
@@ -494,6 +505,11 @@ public enum QuestHelperQuest
 	THE_RED_REEF(new TheRedReef(), Quest.THE_RED_REEF, QuestVarbits.QUEST_THE_RED_REEF, QuestDetails.Type.P2P, QuestDetails.Difficulty.EXPERIENCED),
 	THE_BLOOD_MOON_RISES(new TheBloodMoonRises(), Quest.THE_BLOOD_MOON_RISES, QuestVarbits.QUEST_THE_BLOOD_MOON_RISES, QuestDetails.Type.P2P, QuestDetails.Difficulty.GRANDMASTER),
 	FALLEN_FROM_GRACE(new FallenFromGrace(), Quest.FALLEN_FROM_GRACE, QuestVarbits.QUEST_FALLEN_FROM_GRACE, QuestDetails.Type.P2P, QuestDetails.Difficulty.EXPERIENCED),
+	THE_WRITINGS_ON_THE_WALL(new TheWritingsOnTheWall(), Quest.THE_WRITINGS_ON_THE_WALL, QuestVarbits.QUEST_THE_WRITINGS_ON_THE_WALL, QuestDetails.Type.P2P, QuestDetails.Difficulty.INTERMEDIATE),
+	A_NEW_LEAF(new ANewLeaf(), Quest.A_NEW_LEAF, QuestVarbits.QUEST_A_NEW_LEAF, QuestDetails.Type.P2P, QuestDetails.Difficulty.INTERMEDIATE),
+	DADDYS_HOME(new DaddysHome(), Quest.DADDYS_HOME, QuestVarbits.QUEST_DADDYS_HOME, QuestDetails.Type.P2P, QuestDetails.Difficulty.NOVICE),
+	RAG_AND_BONE_MAN_III(new RagAndBoneManIII(), Quest.RAG_AND_BONE_MAN_III, QuestVarbits.QUEST_RAG_AND_BONE_MAN_III, QuestDetails.Type.P2P, QuestDetails.Difficulty.EXPERIENCED),
+	THE_GRAVEYARD(new TheGraveyard(), Quest.THE_GRAVEYARD, QuestVarbits.QUEST_THE_GRAVEYARD, QuestDetails.Type.P2P, QuestDetails.Difficulty.MASTER),
 	//Miniquests
 	ENTER_THE_ABYSS(new EnterTheAbyss(), Quest.ENTER_THE_ABYSS, QuestVarPlayer.QUEST_ENTER_THE_ABYSS, QuestDetails.Type.MINIQUEST, QuestDetails.Difficulty.MINIQUEST),
 	BEAR_YOUR_SOUL(new BearYourSoul(), Quest.BEAR_YOUR_SOUL, QuestVarbits.QUEST_BEAR_YOUR_SOUL, QuestDetails.Type.MINIQUEST, QuestDetails.Difficulty.MINIQUEST),
@@ -507,11 +523,11 @@ public enum QuestHelperQuest
 	FAMILY_PEST(new FamilyPest(), Quest.FAMILY_PEST, QuestVarbits.QUEST_FAMILY_PEST, QuestDetails.Type.MINIQUEST, QuestDetails.Difficulty.MINIQUEST),
 	THE_MAGE_ARENA_II(new TheMageArenaII(), Quest.MAGE_ARENA_II, QuestVarbits.QUEST_THE_MAGE_ARENA_II, QuestDetails.Type.MINIQUEST, QuestDetails.Difficulty.MINIQUEST),
 	IN_SEARCH_OF_KNOWLEDGE(new InSearchOfKnowledge(), Quest.IN_SEARCH_OF_KNOWLEDGE, QuestVarbits.QUEST_IN_SEARCH_OF_KNOWLEDGE, QuestDetails.Type.MINIQUEST, QuestDetails.Difficulty.MINIQUEST),
-	DADDYS_HOME(new DaddysHome(), Quest.DADDYS_HOME, QuestVarbits.QUEST_DADDYS_HOME, QuestDetails.Type.MINIQUEST, QuestDetails.Difficulty.MINIQUEST),
 	HOPESPEARS_WILL(new HopespearsWill(), Quest.HOPESPEARS_WILL, QuestVarbits.QUEST_HOPESPEARS_WILL, QuestDetails.Type.MINIQUEST, QuestDetails.Difficulty.MINIQUEST),
 	HIS_FAITHFUL_SERVANTS(new HisFaithfulServants(), Quest.HIS_FAITHFUL_SERVANTS, QuestVarbits.HIS_FAITHFUL_SERVANTS, QuestDetails.Type.MINIQUEST, QuestDetails.Difficulty.MINIQUEST),
 	BARBARIAN_TRAINING(new BarbarianTraining(), Quest.BARBARIAN_TRAINING, QuestVarbits.BARBARIAN_TRAINING, QuestDetails.Type.MINIQUEST, QuestDetails.Difficulty.MINIQUEST),
 	VALE_TOTEMS(new ValeTotems(), Quest.VALE_TOTEMS, QuestVarbits.QUEST_VALE_TOTEMS, QuestDetails.Type.MINIQUEST, QuestDetails.Difficulty.MINIQUEST),
+	THE_FRACTURED_ARCHIVE(new TheFracturedArchive(), Quest.THE_FRACTURED_ARCHIVE, QuestVarbits.QUEST_THE_FRACTURED_ARCHIVE, QuestDetails.Type.MINIQUEST, QuestDetails.Difficulty.MINIQUEST),
 
 	// Fake miniquests
 	KNIGHT_WAVES_TRAINING_GROUNDS(new KnightWaves(), "Knight Waves Training Grounds", QuestVarbits.KNIGHT_WAVES_TRAINING_GROUNDS, 8,

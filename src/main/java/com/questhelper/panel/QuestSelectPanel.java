@@ -25,6 +25,7 @@
 package com.questhelper.panel;
 
 import com.questhelper.QuestHelperPlugin;
+import com.questhelper.questhelpers.QuestDetails;
 import com.questhelper.questhelpers.QuestHelper;
 import com.questhelper.tools.Icon;
 import lombok.Getter;
@@ -47,7 +48,7 @@ public class QuestSelectPanel extends JPanel
 
 	private static final ImageIcon START_ICON = Icon.START.getIcon();
 
-	public QuestSelectPanel(QuestHelperPlugin questHelperPlugin, QuestHelperPanel questHelperPanel, QuestHelper questHelper, QuestState questState)
+	public QuestSelectPanel(QuestHelperPlugin questHelperPlugin, QuestHelperPanel questHelperPanel, QuestHelper questHelper, QuestState questState, boolean showMiniquestPrefix)
 	{
 		this.questHelper = questHelper;
 
@@ -56,7 +57,14 @@ public class QuestSelectPanel extends JPanel
 		setLayout(new BorderLayout(3, 0));
 		setPreferredSize(new Dimension(PluginPanel.PANEL_WIDTH, 20));
 
-		JLabel nameLabel = JGenerator.makeJLabel(questHelper.getQuest().getName());
+		String questName = questHelper.getQuest().getName();
+		if (questHelper.getQuest().getQuestType() == QuestDetails.Type.MINIQUEST && showMiniquestPrefix)
+		{
+			questName = "MQ: " + questName;
+		}
+
+		JLabel nameLabel = JGenerator.makeJLabel(questName);
+
 		Color color = questState == QuestState.FINISHED ? questHelperPlugin.getConfig().passColour() : (questState == QuestState.IN_PROGRESS ?
 			new Color(240, 207, 123) : Color.WHITE);
 		nameLabel.setForeground(color);

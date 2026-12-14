@@ -86,7 +86,7 @@ public class MakingHistory extends BasicQuestHelper
 		steps.put(0, talkToJorral);
 
 		keySteps = new ConditionalStep(this, talkToSilverMerchant);
-		keySteps.addStep(chest, openChest);
+		keySteps.addStep(chest.alsoCheckBank(), openChest);
 		keySteps.addStep(gotKey, dig);
 		keySteps.setLockingCondition(finishedKey);
 
@@ -198,7 +198,7 @@ public class MakingHistory extends BasicQuestHelper
 		handedInEverything = new Conditions(handedInJournal, handedInScroll, talkedToDron);
 		finishedFrem = talkedToDron;
 		finishedGhost = new Conditions(LogicType.OR, handedInScroll, gotScroll);
-		finishedKey = new Conditions(LogicType.OR, handedInJournal, journal);
+		finishedKey = new Conditions(LogicType.OR, handedInJournal, journal.alsoCheckBank());
 	}
 
 	public void setupSteps()

@@ -176,6 +176,7 @@ public class TempleOfIkov extends BasicQuestHelper
 		pendantOfLucien.canBeObtainedDuringQuest();
 		pendantOfLucienEquipped = pendantOfLucien.equipped();
 		bootsOfLightness = new ItemRequirement("Boots of lightness", ItemID.IKOV_BOOTSOFLIGHTNESS).isNotConsumed();
+		bootsOfLightness.addAlternates(ItemID.IKOV_BOOTSOFLIGHTNESSWORN);
 		bootsOfLightnessEquipped = bootsOfLightness.equipped();
 		limpwurt20 = new ItemRequirement("Limpwurt (unnoted)", ItemID.LIMPWURT_ROOT, 20);
 		yewOrBetterBow = new ItemRequirement("Yew, magic, or dark bow", ItemID.YEW_SHORTBOW).isNotConsumed();

@@ -42,7 +42,8 @@ public enum KeyringCollection
 	MAZE_KEY(ItemID.MELZARKEY),
 	WEAPON_STORE_KEY(ItemID.PHOENIXKEY2),
 	BONE_KEY(ItemID.ZQBONEKEY),
-	ENCHANTED_KEY(ItemID.MAKINGHISTORY_KEY),
+	// The game calls the enchanted key just "key" in the key ring messages, the same as the Elid key
+	ENCHANTED_KEY(ItemID.MAKINGHISTORY_KEY, "key"),
 	NEW_KEY(ItemID.MOURNING_EXCAVATION_KEY);
 
 	private final String CONFIG_GROUP = QuestHelperConfig.QUEST_BACKGROUND_GROUP;
@@ -50,14 +51,26 @@ public enum KeyringCollection
 	@Getter
 	private final int itemID;
 
+	private final String chatName;
+
 	KeyringCollection(int itemID)
 	{
+		this(itemID, null);
+	}
+
+	KeyringCollection(int itemID, String chatName)
+	{
 		this.itemID = itemID;
+		this.chatName = chatName;
 	}
 
 	/// The name of this key as seen in the chat box.
 	public String chatboxText()
 	{
+		if (chatName != null)
+		{
+			return chatName;
+		}
 		return name().toLowerCase().replaceAll("_", " ");
 	}
 

@@ -153,7 +153,7 @@ public class MakingHistory extends BasicQuestHelper
 		enchantedKey = new KeyringRequirement("Enchanted key", KeyringCollection.ENCHANTED_KEY);
 		enchantedKey.setTooltip("You can get another from the silver merchant in East Ardougne's market");
 
-		enchantedKeyHighlighted = new ItemRequirement("Enchanted key", ItemID.MAKINGHISTORY_KEY);
+		enchantedKeyHighlighted = new KeyringRequirement("Enchanted key", KeyringCollection.ENCHANTED_KEY);
 		enchantedKeyHighlighted.setTooltip("You can get another from the silver merchant in East Ardougne's market");
 		enchantedKeyHighlighted.setHighlightInInventory(true);
 

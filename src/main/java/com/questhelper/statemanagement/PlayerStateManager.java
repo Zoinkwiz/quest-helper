@@ -33,11 +33,13 @@ import lombok.NonNull;
 import net.runelite.api.ChatMessageType;
 import net.runelite.api.Client;
 import net.runelite.api.Item;
+import net.runelite.api.ItemContainer;
 import net.runelite.api.Player;
 import net.runelite.api.coords.WorldPoint;
 import net.runelite.api.events.ChatMessage;
 import net.runelite.api.events.GameTick;
 import net.runelite.api.events.VarbitChanged;
+import net.runelite.api.gameval.InventoryID;
 import net.runelite.api.gameval.VarbitID;
 import net.runelite.client.config.ConfigManager;
 import net.runelite.client.config.RuneScapeProfileType;
@@ -47,11 +49,22 @@ import net.runelite.client.events.ServerNpcLoot;
 import javax.inject.Inject;
 import javax.inject.Singleton;
 import java.util.ArrayList;
+import java.util.List;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 @Singleton
 public class PlayerStateManager
 {
 	private final KeyringCollection[] keyringKeys = KeyringCollection.values();
+
+	private static final Pattern KEYRING_MESSAGE = Pattern.compile("You (add|remove) the (.+?) (?:to|from) your key ring\\.");
+
+	// Inventory as of the end of the last game tick, and a key ring message whose key name fits more than one key
+	private Item[] lastInventory = new Item[0];
+	private Item[] pendingKeyringInventory;
+	private List<KeyringCollection> pendingKeyringCandidates;
+	private boolean pendingKeyringAdd;
 
 	@Inject
 	Client client;
@@ -87,30 +100,29 @@ public class PlayerStateManager
 	public void onChatMessage(ChatMessage chatMessage)
 	{
 		if (chatMessage.getType() != ChatMessageType.GAMEMESSAGE) return;
-		if (chatMessage.getMessage().contains("to your key ring."))
+		Matcher keyringMessage = KEYRING_MESSAGE.matcher(chatMessage.getMessage());
+		if (keyringMessage.find())
 		{
+			boolean add = keyringMessage.group(1).equals("add");
+			String keyName = keyringMessage.group(2);
+			List<KeyringCollection> candidates = new ArrayList<>();
 			for (var keyringKey : keyringKeys)
 			{
-				if (chatMessage.getMessage().contains("You add the " + keyringKey.chatboxText()))
+				if (keyringKey.chatboxText().equalsIgnoreCase(keyName))
 				{
-					keyringKey.setHasKeyOnKeyRing(configManager, true);
-
-					QuestContainerManager.getKeyRingData().add(client.getTickCount(), keyringKey.getItemID(), 1);
-					break;
+					candidates.add(keyringKey);
 				}
 			}
-		}
-		else if (chatMessage.getMessage().contains("from your key ring."))
-		{
-			for (var keyringKey : keyringKeys)
+			if (candidates.size() == 1)
 			{
-				if (chatMessage.getMessage().contains("You remove the " + keyringKey.chatboxText()))
-				{
-					keyringKey.setHasKeyOnKeyRing(configManager, false);
-
-					QuestContainerManager.getKeyRingData().removeByItemID(client.getTickCount(), keyringKey.getItemID());
-					break;
-				}
+				setKeyOnKeyRing(candidates.get(0), add);
+			}
+			else if (candidates.size() > 1)
+			{
+				// Several keys share this name in chat: see which one leaves (or enters) the inventory on the next tick
+				pendingKeyringCandidates = candidates;
+				pendingKeyringAdd = add;
+				pendingKeyringInventory = lastInventory;
 			}
 		}
 		else if (chatMessage.getMessage().contains("Achievement Diary Stage Task - "))
@@ -119,9 +131,65 @@ public class PlayerStateManager
 		}
 	}
 
+	private void setKeyOnKeyRing(KeyringCollection keyringKey, boolean onKeyRing)
+	{
+		keyringKey.setHasKeyOnKeyRing(configManager, onKeyRing);
+		if (onKeyRing)
+		{
+			QuestContainerManager.getKeyRingData().add(client.getTickCount(), keyringKey.getItemID(), 1);
+		}
+		else
+		{
+			QuestContainerManager.getKeyRingData().removeByItemID(client.getTickCount(), keyringKey.getItemID());
+		}
+	}
+
+	private static int count(Item[] items, int itemId)
+	{
+		int n = 0;
+		for (Item item : items)
+		{
+			if (item.getId() == itemId)
+			{
+				n += item.getQuantity();
+			}
+		}
+		return n;
+	}
+
+	private void resolvePendingKeyringMessage(Item[] inventoryNow)
+	{
+		if (pendingKeyringCandidates == null)
+		{
+			return;
+		}
+		KeyringCollection match = null;
+		for (var candidate : pendingKeyringCandidates)
+		{
+			int before = count(pendingKeyringInventory, candidate.getItemID());
+			int now = count(inventoryNow, candidate.getItemID());
+			if (pendingKeyringAdd ? now < before : now > before)
+			{
+				match = candidate;
+				break;
+			}
+		}
+		if (match != null)
+		{
+			setKeyOnKeyRing(match, pendingKeyringAdd);
+		}
+		pendingKeyringCandidates = null;
+		pendingKeyringInventory = null;
+	}
+
 	@Subscribe
 	public void onGameTick(GameTick gameTick)
 	{
+		ItemContainer inventory = client.getItemContainer(InventoryID.INV);
+		Item[] inventoryNow = inventory == null ? new Item[0] : inventory.getItems();
+		resolvePendingKeyringMessage(inventoryNow);
+		lastInventory = inventoryNow;
+
 		Player player = client.getLocalPlayer();
 		if (player != null)
 		{

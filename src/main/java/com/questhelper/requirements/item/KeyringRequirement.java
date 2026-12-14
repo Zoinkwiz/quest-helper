@@ -25,11 +25,18 @@
 package com.questhelper.requirements.item;
 
 import com.questhelper.collections.KeyringCollection;
+import com.questhelper.managers.QuestContainerManager;
+import com.questhelper.requirements.Requirement;
+import java.util.Arrays;
 import lombok.Getter;
+import net.runelite.api.Client;
+import net.runelite.api.gameval.ItemID;
 
 /// A requirement of a key that can be found on a key ring.
 ///
 /// This requirement helps the bank tag service show the keyring if the key can be found in the player's key ring.
+/// It also counts as met when the key is on the key ring and the key ring is carried, since keys on the ring
+/// can be used without taking them off.
 public class KeyringRequirement extends ItemRequirement
 {
 	@Getter
@@ -39,6 +46,32 @@ public class KeyringRequirement extends ItemRequirement
 	{
 		super(name, key.getItemID());
 		this.keyringCollection = key;
+		setAdditionalOptions(new OnCarriedKeyRing(key.getItemID()));
+	}
+
+	private static class OnCarriedKeyRing implements Requirement
+	{
+		private final int keyItemId;
+		private final ItemRequirement keyRing = new ItemRequirement("Steel key ring", ItemID.FAVOUR_KEY_RING).isNotConsumed();
+
+		OnCarriedKeyRing(int keyItemId)
+		{
+			this.keyItemId = keyItemId;
+		}
+
+		@Override
+		public boolean check(Client client)
+		{
+			boolean onRing = Arrays.stream(QuestContainerManager.getKeyRingData().getItems())
+				.anyMatch(item -> item.getId() == keyItemId);
+			return onRing && keyRing.check(client);
+		}
+
+		@Override
+		public String getDisplayText()
+		{
+			return "On your key ring";
+		}
 	}
 
 	@Override

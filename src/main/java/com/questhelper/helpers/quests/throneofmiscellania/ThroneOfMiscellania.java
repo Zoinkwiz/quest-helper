@@ -31,8 +31,10 @@ import com.questhelper.questinfo.QuestHelperQuest;
 import com.questhelper.requirements.Requirement;
 import com.questhelper.requirements.conditional.Conditions;
 import com.questhelper.requirements.item.ItemRequirement;
+import com.questhelper.requirements.item.ItemRequirements;
 import com.questhelper.requirements.player.SkillRequirement;
 import com.questhelper.requirements.quest.QuestRequirement;
+import com.questhelper.requirements.util.LogicType;
 import com.questhelper.requirements.util.Operation;
 import com.questhelper.requirements.var.VarbitRequirement;
 import com.questhelper.requirements.var.VarplayerRequirement;
@@ -57,7 +59,7 @@ import java.util.*;
 public class ThroneOfMiscellania extends BasicQuestHelper
 {
 	//Items Required
-	ItemRequirement ironBar, logs, pickaxe, rake, axe, harpoon, lobsterPot, reputationItems, ring, flowers, cake, bow,
+	ItemRequirement ironBar, logs, pickaxe, rake, axe, harpoon, lobsterPot, reputationItems, ring, flowers, cake, bow, bowOrCake,
 		giantNib, giantPen, goodAnthem, awfulAnthem, treaty;
 
 	//Items Recommended
@@ -71,7 +73,7 @@ public class ThroneOfMiscellania extends BasicQuestHelper
 	DetailedQuestStep travelToMisc, talkToVargas, getFlowers, goUpToVargas, talkAstrid1, talkAstrid2, talkAstrid3,
 		talkBrand1, talkBrand2, talkBrand3, giveFlowersToAstrid, giveFlowersToBrand, giveBowToAstrid,
 		giveCakeToBrand, clapForBrand, danceForAstrid, goUpstairsToBrand, blowKissToAstrid, blowKissToBrand, useRingOnAstrid,
-		useRingOnBrand, goUpstairsToAstrid, goUpEtcDip1, talkToSigridDip1, goDownEtcDip1, goUpMiscDip1, talkToVargasDip1, goDownMiscDip1,
+		useRingOnBrand, goUpstairsToAstrid, goDownMiscAfterCourting, goUpEtcDip1, talkToSigridDip1, goDownEtcDip1, goUpMiscDip1, talkToVargasDip1, goDownMiscDip1,
 		goUpEtcDip2, talkToSigridDip2, goDownEtcDip2, goUpMiscDip2, talkToBrandDip, talkToGhrimDip, goDownMiscDip2, goUpEtcDip3,
 		talkToSigridDip3, goDownEtcDip3, goUpMiscDip3, talkToVargasDip2, goDownMiscDip3, talkToDerrik, makePen, goUpMiscDip4, giveVargasPen,
 		getAnotherAwfulAnthem, get75Support, goUpMiscForSupport, goDownMiscForSupport, finishQuest;
@@ -102,7 +104,7 @@ public class ThroneOfMiscellania extends BasicQuestHelper
 		courtAstrid.addStep(new Conditions(inMiscCastleFirstFloor, talked2P4), talkAstrid3);
 		courtAstrid.addStep(new Conditions(inMiscCastleFirstFloor, talked2P1, talked2P2, talked2P3), giveBowToAstrid);
 		courtAstrid.addStep(new Conditions(inMiscCastleFirstFloor, talked1P4), talkAstrid2);
-		courtAstrid.addStep(new Conditions(inMiscCastleFirstFloor, talked1P3, talked1P2, talked1P3, givenFlowers), danceForAstrid);
+		courtAstrid.addStep(new Conditions(inMiscCastleFirstFloor, talked1P1, talked1P2, talked1P3, givenFlowers), danceForAstrid);
 		courtAstrid.addStep(new Conditions(inMiscCastleFirstFloor, talked1P1, talked1P2, talked1P3), giveFlowersToAstrid);
 		courtAstrid.addStep(inMiscCastleFirstFloor, talkAstrid1);
 		courtAstrid.addStep(inIslands, goUpstairsToAstrid);
@@ -113,13 +115,14 @@ public class ThroneOfMiscellania extends BasicQuestHelper
 		courtBrand.addStep(new Conditions(inMiscCastleFirstFloor, talked2P4), talkBrand3);
 		courtBrand.addStep(new Conditions(inMiscCastleFirstFloor, talked2P1, talked2P2, talked2P3), giveCakeToBrand);
 		courtBrand.addStep(new Conditions(inMiscCastleFirstFloor, talked1P4), talkBrand2);
-		courtBrand.addStep(new Conditions(inMiscCastleFirstFloor, talked1P3, talked1P2, talked1P3, givenFlowers), clapForBrand);
+		courtBrand.addStep(new Conditions(inMiscCastleFirstFloor, talked1P1, talked1P2, talked1P3, givenFlowers), clapForBrand);
 		courtBrand.addStep(new Conditions(inMiscCastleFirstFloor,talked1P1, talked1P2, talked1P3), giveFlowersToBrand);
 		courtBrand.addStep(inMiscCastleFirstFloor, talkBrand1);
 		courtBrand.addStep(inIslands, goUpstairsToBrand);
 
 		ConditionalStep establishPeace1 = new ConditionalStep(this, goUpEtcDip1);
 		establishPeace1.addStep(inEtcCastleFirstFloor, talkToSigridDip1);
+		establishPeace1.addStep(inMiscCastleFirstFloor, goDownMiscAfterCourting);
 
 		ConditionalStep establishPeace2 = new ConditionalStep(this, goUpMiscDip1);
 		establishPeace2.addStep(inMiscCastleFirstFloor, talkToVargasDip1);
@@ -224,10 +227,11 @@ public class ThroneOfMiscellania extends BasicQuestHelper
 		flowers.setHighlightInInventory(true);
 		cake = new ItemRequirement("Cake (if courting Brand)", ItemID.CAKE);
 		cake.addAlternates(ItemID.CHOCOLATE_CAKE);
-		bow = new ItemRequirement("Any normal/oak/willow/maple/yew shortbow or longbow (if courting Astrid)", ItemID.SHORTBOW);
-		bow.addAlternates(ItemID.LONGBOW, ItemID.OAK_SHORTBOW, ItemID.OAK_LONGBOW, ItemID.WILLOW_SHORTBOW, ItemID.WILLOW_LONGBOW, ItemID.MAPLE_SHORTBOW, ItemID.MAPLE_LONGBOW, ItemID.YEW_SHORTBOW, ItemID.YEW_LONGBOW);
+		bow = new ItemRequirement("Shortbow or longbow (if courting Astrid)", ItemID.SHORTBOW);
+		bow.addAlternates(ItemID.LONGBOW, ItemID.OAK_SHORTBOW, ItemID.OAK_LONGBOW, ItemID.WILLOW_SHORTBOW, ItemID.WILLOW_LONGBOW, ItemID.MAPLE_SHORTBOW, ItemID.MAPLE_LONGBOW, ItemID.YEW_SHORTBOW, ItemID.YEW_LONGBOW, ItemID.MAGIC_SHORTBOW, ItemID.MAGIC_LONGBOW);
 		bow.setTooltip("You will lose this bow");
 		bow.setHighlightInInventory(true);
+		bowOrCake = new ItemRequirements(LogicType.OR, "Either a shortbow or longbow (if courting Astrid), or a cake (if courting Brand)", bow, cake);
 		runRestoreItems = new ItemRequirement("Potions/Items to restore run energy", ItemCollections.RUN_RESTORE_ITEMS);
 		dramenStaff = new ItemRequirement("Dramen staff if travelling via Fairy Ring CIP", ItemCollections.FAIRY_STAFF).isNotConsumed();
 		rellekkaTeleport = new ItemRequirement("Miscellania teleport (Fairy Ring (CIP), tablet, lyre)", ItemCollections.FAIRY_STAFF);
@@ -240,26 +244,10 @@ public class ThroneOfMiscellania extends BasicQuestHelper
 		goodAnthem = new ItemRequirement("Good anthem", ItemID.MISC_GOOD_ANTHEM);
 		treaty = new ItemRequirement("Treaty", ItemID.MISC_TREATY);
 
-		reputationItems = new ItemRequirement("One of: ", ItemID.LOBSTER_POT);
-		if (client.getRealSkillLevel(Skill.FARMING) >= 10)
-		{
-			reputationItems.setName(reputationItems.getName() + "a rake, ");
-			// Set ID so it's first recommended item
-			reputationItems.setId(ItemID.RAKE);
-		}
-		if (client.getRealSkillLevel(Skill.MINING) >= 30)
-		{
-			reputationItems.setName(reputationItems.getName() + "a pickaxe, ");
-			reputationItems.addAlternates(ItemCollections.PICKAXES);
-		}
-		if (client.getRealSkillLevel(Skill.WOODCUTTING) >= 45)
-		{
-			reputationItems.setName(reputationItems.getName() + "an axe, ");
-			reputationItems.addAlternates(ItemCollections.AXES);
-		}
-		// The player requires Heroes' Quest, thus can do this
-		reputationItems.setName(reputationItems.getName() + "a harpoon or lobster pot.");
-		reputationItems.addAlternates(ItemID.HARPOON, ItemID.LOBSTER_POT);
+		reputationItems = new ItemRequirement("One of: a harpoon or lobster pot, a rake (10 Farming), a pickaxe (30 Mining), or an axe (45 Woodcutting)", ItemCollections.HARPOONS);
+		reputationItems.addAlternates(ItemID.LOBSTER_POT, ItemID.RAKE);
+		reputationItems.addAlternates(ItemCollections.PICKAXES);
+		reputationItems.addAlternates(ItemCollections.AXES);
 	}
 
 	@Override
@@ -390,9 +378,11 @@ public class ThroneOfMiscellania extends BasicQuestHelper
 		goUpstairsToAstrid = new ObjectStep(this, ObjectID.SPIRALSTAIRS_WOODEN, new WorldPoint(2506, 3872, 0), "Go upstairs in the Miscellania castle.");
 		goUpstairsToAstrid.setShowInSidebar(false);
 
-		goUpEtcDip1 = new ObjectStep(this, ObjectID.SPIRALSTAIRS, new WorldPoint(2614, 3868, 0), "Go upstairs in Etceteria castle, east of Miscellania.");
+		goDownMiscAfterCourting = new ObjectStep(this, ObjectID.SPIRALSTAIRSMIDDLE_WOODEN, new WorldPoint(2506, 3849, 1), "Talk to Queen Sigrid in Etceteria castle, east of Miscellania.", true);
+		goDownMiscAfterCourting.addDialogStep("Climb down the stairs.");
+		goUpEtcDip1 = new ObjectStep(this, ObjectID.SPIRALSTAIRS, new WorldPoint(2614, 3868, 0), "Talk to Queen Sigrid in Etceteria castle, east of Miscellania.");
 		talkToSigridDip1 = new NpcStep(this, NpcID.MISC_QUEEN_SIGRID, new WorldPoint(2612, 3875, 1), "Talk to Queen Sigrid in Etceteria castle.");
-		talkToSigridDip1.addSubSteps(goUpEtcDip1);
+		talkToSigridDip1.addSubSteps(goDownMiscAfterCourting, goUpEtcDip1);
 
 		goDownEtcDip1 = new ObjectStep(this, ObjectID.SPIRALSTAIRSTOP, new WorldPoint(2614, 3867, 1), "Return to King Vargas.");
 		goUpMiscDip1 = new ObjectStep(this, ObjectID.SPIRALSTAIRS_WOODEN, new WorldPoint(2506, 3849, 0), "Return to King Vargas.");
@@ -475,9 +465,7 @@ public class ThroneOfMiscellania extends BasicQuestHelper
 		reqs.add(logs);
 		reqs.add(ring);
 		reqs.add(flowers);
-
-		reqs.add(bow);
-		reqs.add(cake);
+		reqs.add(bowOrCake);
 		reqs.add(reputationItems);
 		return reqs;
 	}
@@ -497,11 +485,17 @@ public class ThroneOfMiscellania extends BasicQuestHelper
 		ArrayList<Requirement> req = new ArrayList<>();
 		req.add(new QuestRequirement(QuestHelperQuest.HEROES_QUEST, QuestState.FINISHED));
 		req.add(new QuestRequirement(QuestHelperQuest.THE_FREMENNIK_TRIALS, QuestState.FINISHED));
-		req.add(new SkillRequirement(Skill.WOODCUTTING, 45, false, "45 Woodcutting (or any of the other skill requirements)"));
-		req.add(new SkillRequirement(Skill.FARMING, 10, false, "10 Farming (or any of the other skill requirements)"));
-		req.add(new SkillRequirement(Skill.MINING, 30, false, "30 Mining (or any of the other skill requirements)"));
-		req.add(new SkillRequirement(Skill.SMITHING, 35, false, "35 Smithing (or any of the other skill requirements)"));
 		return req;
+	}
+
+	@Override
+	public List<Requirement> getGeneralRecommended()
+	{
+		return List.of(
+			new SkillRequirement(Skill.WOODCUTTING, 45),
+			new SkillRequirement(Skill.FARMING, 10),
+			new SkillRequirement(Skill.MINING, 30)
+		);
 	}
 
 	@Override
@@ -526,6 +520,7 @@ public class ThroneOfMiscellania extends BasicQuestHelper
 	{
 		return Arrays.asList(
 				new UnlockReward("Ability to manage Miscellania."),
+				new UnlockReward("10,000 coins in the Miscellania coffers."),
 				new UnlockReward("Ability to teleport to Miscellania with the Ring of Wealth."));
 	}
 
@@ -535,15 +530,15 @@ public class ThroneOfMiscellania extends BasicQuestHelper
 		List<PanelDetails> allSteps = new ArrayList<>();
 
 		allSteps.add(new PanelDetails("Talk to King Vargas", Arrays.asList(travelToMisc, getFlowers,
-			talkToVargas), flowers, bow, cake, ring, ironBar, logs, reputationItems));
+			talkToVargas), flowers, bowOrCake, ring, ironBar, logs, reputationItems));
 
 		PanelDetails astridPanel = new PanelDetails("Win over Astrid",
 			Arrays.asList(goUpstairsToAstrid, talkAstrid1, giveFlowersToAstrid, danceForAstrid, talkAstrid2,
-				giveBowToAstrid, talkAstrid3, blowKissToAstrid, useRingOnAstrid));
+				giveBowToAstrid, talkAstrid3, blowKissToAstrid, useRingOnAstrid), flowers, bow, ring);
 
 		PanelDetails brandPanel = new PanelDetails("Win over Brand",
 			Arrays.asList(goUpstairsToBrand, talkBrand1, giveFlowersToBrand, clapForBrand, talkBrand2,
-				giveCakeToBrand, talkBrand3, blowKissToBrand, useRingOnBrand));
+				giveCakeToBrand, talkBrand3, blowKissToBrand, useRingOnBrand), flowers, cake, ring);
 
 
 		allSteps.add(astridPanel);
@@ -551,7 +546,7 @@ public class ThroneOfMiscellania extends BasicQuestHelper
 
 		allSteps.add(new PanelDetails("Establish peace",
 			Arrays.asList(talkToSigridDip1, talkToVargasDip1, talkToSigridDip2, talkToBrandDip, talkToGhrimDip, talkToSigridDip3, talkToVargasDip2,
-				talkToDerrik, makePen, giveVargasPen)));
+				talkToDerrik, makePen, giveVargasPen), ironBar, logs));
 
 		allSteps.add(new PanelDetails("Get support", Arrays.asList(get75Support, finishQuest), reputationItems));
 		return allSteps;

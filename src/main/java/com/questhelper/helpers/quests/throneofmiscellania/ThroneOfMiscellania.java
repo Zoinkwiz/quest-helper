@@ -215,8 +215,9 @@ public class ThroneOfMiscellania extends BasicQuestHelper
 		axe = new ItemRequirement("Any axe", ItemCollections.AXES).isNotConsumed();
 		harpoon = new ItemRequirement("Harpoon", ItemCollections.HARPOONS).isNotConsumed();
 		lobsterPot = new ItemRequirement("Lobster pot", ItemID.LOBSTER_POT).isNotConsumed();
-		ring = new ItemRequirement("Any non-silver ring you are willing to lose", ItemID.GOLD_RING);
+		ring = new ItemRequirement("Gold, sapphire, emerald, ruby or diamond ring", ItemID.GOLD_RING);
 		ring.addAlternates(ItemID.SAPPHIRE_RING, ItemID.EMERALD_RING, ItemID.RUBY_RING, ItemID.DIAMOND_RING);
+		ring.setTooltip("You will lose this ring");
 
 		flowers = new ItemRequirement("Flowers", ItemCollections.FLOWERS);
 		flowers.setTooltip("You can buy some from the Flower Girl on Miscellania for 15 coins");
@@ -316,13 +317,13 @@ public class ThroneOfMiscellania extends BasicQuestHelper
 
 	public void setupSteps()
 	{
-		String travelText = "Travel to Miscellania. You can take a boat from Rellekka. You can also use Fairy Rings to teleport there with the code CIP If you've unlocked them.";
+		String travelText = "Travel to Miscellania with the Fairy Ring code CIP or take a boat from Rellekka.";
 		travelToMisc = new NpcStep(this, NpcID.VIKING_SAILOR, new WorldPoint(2629, 3693, 0), travelText);
 		travelToMisc.addTeleport(rellekkaTeleport);
 		getFlowers = new NpcStep(this, NpcID.MISC_FLOWERGIRL, new WorldPoint(2511, 3865, 0), "Buy some flowers from the Flower Girl for 15gp.");
 		getFlowers.addDialogStep("Yes, please.");
 		goUpToVargas = new ObjectStep(this, ObjectID.SPIRALSTAIRS_WOODEN, new WorldPoint(2506, 3849, 0), "Go upstairs in the Miscellania castle.");
-		talkToVargas = new NpcStep(this, NpcID.MISC_KING_VARGAS, new WorldPoint(2501, 3860, 1), "Talk to King Vargas. You can choose whether to get Brand's or Astrid's approval");
+		talkToVargas = new NpcStep(this, NpcID.MISC_KING_VARGAS, new WorldPoint(2501, 3860, 1), "Talk to King Vargas. You can choose whether to get Brand's or Astrid's approval.");
 		talkToVargas.addDialogSteps("Yes.", "If I may be so bold...");
 		talkToVargas.addSubSteps(goUpToVargas);
 
@@ -349,8 +350,8 @@ public class ThroneOfMiscellania extends BasicQuestHelper
 			"Use any bow on Astrid.", bow.highlighted());
 		giveBowToAstrid.addIcon(ItemID.SHORTBOW);
 		giveBowToAstrid.addDialogStep("Yes");
-		danceForAstrid = new EmoteStep(this, QuestEmote.DANCE, "Dance in Princess Astrid's room.");
-		blowKissToAstrid = new EmoteStep(this, QuestEmote.BLOW_KISS, "Blow kiss emote next to Princess Astrid.");
+		danceForAstrid = new EmoteStep(this, QuestEmote.DANCE, "Use the Dance emote in Princess Astrid's room.");
+		blowKissToAstrid = new EmoteStep(this, QuestEmote.BLOW_KISS, "Use the Blow Kiss emote next to Princess Astrid.");
 		useRingOnAstrid = new NpcStep(this, NpcID.MISC_PRINCESS_ASTRID, new WorldPoint(2502, 3867, 1),
 			"Use a ring on Astrid.", ring.highlighted());
 		useRingOnAstrid.addIcon(ItemID.GOLD_RING);
@@ -377,8 +378,8 @@ public class ThroneOfMiscellania extends BasicQuestHelper
 		giveFlowersToBrand = new NpcStep(this, NpcID.MISC_PRINCE_BRAND, new WorldPoint(2502, 3852, 1), "Use flowers on Prince Brand.", flowers);
 		giveFlowersToBrand.addDialogStep("Yes");
 		giveFlowersToBrand.addIcon(ItemID.FLOWERS_WATERFALL_QUEST_MIXED);
-		blowKissToBrand = new EmoteStep(this, QuestEmote.BLOW_KISS, "Use the blow kiss emote next to Prince Brand");
-		clapForBrand = new EmoteStep(this, QuestEmote.CLAP, "Use the Clap emote next to Prince Brand");
+		blowKissToBrand = new EmoteStep(this, QuestEmote.BLOW_KISS, "Use the Blow Kiss emote next to Prince Brand.");
+		clapForBrand = new EmoteStep(this, QuestEmote.CLAP, "Use the Clap emote next to Prince Brand.");
 		useRingOnBrand = new NpcStep(this, NpcID.MISC_PRINCE_BRAND, new WorldPoint(2502, 3852, 1),
 			"Use a ring on Prince Brand.", ring.highlighted());
 		useRingOnBrand.addDialogStep("Yes");

@@ -74,6 +74,7 @@ public class PryingTimes extends BasicQuestHelper
 	FreePortTaskSlotsRequirement freeTaskSlotRequirement;
 	ShipInPortRequirement shipAtPortSarimDock;
 	TeleportItemRequirement thurgoTeleportRecommend;
+	ItemRequirement coins;
 	NpcRequirement spawnedTroll;
 	VarbitRequirement drankStout;
 	Requirement haveDeliveryTask;
@@ -132,6 +133,7 @@ public class PryingTimes extends BasicQuestHelper
 		steelBarRequirement = new ItemRequirement("Steel bar", ItemID.STEEL_BAR, 1);
 		redberryPieRequirement = new ItemRequirement("Redberry pie", ItemID.REDBERRY_PIE, 1);
 		captainsLogRequirement = new ItemRequirement("Captain's log", ItemID.SAILING_LOG, 1);
+		captainsLogRequirement.setTooltip("Can be obtained from your boat's cargo hold");
 		sailingSkillRequirement = new SkillRequirement(Skill.SAILING, 12);
 		smithingSkillRequirement = new SkillRequirement(Skill.SMITHING, 30);
 		pandemoniumQuestRequirement = new QuestRequirement(QuestHelperQuest.PANDEMONIUM, QuestState.FINISHED);
@@ -151,6 +153,8 @@ public class PryingTimes extends BasicQuestHelper
 		gotTheKey = new ItemRequirement("Crowbar", ItemID.SAILING_CHARTING_CROWBAR);
 		gotTheKey.setTooltip("You can get another from Thurgo. You'll need another redberry pie, steel bar, and hammer");
 
+		coins = new ItemRequirement("Coins", ItemCollections.COINS, 340);
+		coins.setTooltip("30 for each of the 3 boat trips between Port Sarim and the Pandemonium, and 250 to recover your boat from the shipwright instead of sailing it back");
 		crowbar = new ItemRequirement("Crowbar", ItemID.SAILING_CHARTING_CROWBAR);
 		crowbar.setTooltip("You can get another from the cargo hold of your boat");
 		gotStout = new ItemRequirement("Bottle of fish bladder stout", ItemID.SAILING_CHARTING_DRINK_CRATE_PRYING_TIMES);
@@ -200,6 +204,12 @@ public class PryingTimes extends BasicQuestHelper
 	public List<ItemRequirement> getItemRequirements()
 	{
 		return Arrays.asList(hammerRequirement, steelBarRequirement, redberryPieRequirement, captainsLogRequirement);
+	}
+
+	@Override
+	public List<ItemRequirement> getItemRecommended()
+	{
+		return Arrays.asList(coins);
 	}
 
 	@Override

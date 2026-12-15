@@ -155,7 +155,7 @@ public class RFDPiratePete extends BasicQuestHelper
 		knifeHighlighted = new ItemRequirement("Knife", ItemID.KNIFE).isNotConsumed();
 		knifeHighlighted.setHighlightInInventory(true);
 		breadHighlighted = new ItemRequirement("Bread (more if you burn cake)", ItemID.BREAD);
-		breadHighlighted.setTooltip("You can make this by using a knife on bread");
+		breadHighlighted.setTooltip("Use a knife on it to make breadcrumbs");
 		breadHighlighted.setHighlightInInventory(true);
 		divingAparatus = new ItemRequirement("Diving apparatus", ItemID.HUNDRED_PIRATE_DIVING_BACKPACK, 1, true).isNotConsumed();
 		divingHelmet = new ItemRequirement("Fishbowl helmet", ItemID.HUNDRED_PIRATE_DIVING_HELMET, 1, true).isNotConsumed();
@@ -257,13 +257,14 @@ public class RFDPiratePete extends BasicQuestHelper
 		goDiving.addDialogSteps("Talk about Recipe for Disaster.", "Yes, Let's go diving.");
 		pickUpRocksAgain = new DetailedQuestStep(this, new WorldPoint(2950, 9511, 1), "Pick up 5 rocks so you can kill the crabs.", rocks5);
 		killCrab = new NpcStep(this, NpcID.HUNDRED_PIRATE_GIANT_CRAB_2, new WorldPoint(2977, 9518, 1), "Kill the crabs for some crab meat. Get 2-3 to be safe.", true, crabMeat);
+		((NpcStep) killCrab).addAlternateNpcs(NpcID.HUNDRED_PIRATE_GIANT_CRAB);
 		killCrab.addSubSteps(pickUpRocksAgain);
 		grindKelp = new DetailedQuestStep(this, "Use a pestle and mortar on the kelp.", pestleHighlighted, kelpHighlighted);
 		grindCrab = new DetailedQuestStep(this, "Use a pestle and mortar on the crab.", pestleHighlighted, crabMeatHighlighted);
 		climbAnchor = new ObjectStep(this, ObjectID.ANCHOR_MIDDLE, new WorldPoint(2963, 9477, 1), "Climb the anchor to the south to return to the surface.");
 		talkToCookAgain = new NpcStep(this, NpcID.COOK, new WorldPoint(3209, 3215, 0),
 			"Talk to the Lumbridge Cook about Pirate Pete again.", groundCod, groundCrabMeatHighlighted, groundKelpHighlighted, breadcrumbs);
-		talkToCookAgain.addDialogStep("Protecting the Pirate");
+		talkToCookAgain.addDialogSteps("Can we talk about what happened in the dining room?", "Protecting the Pirate");
 		useCrabOnKelp = new DetailedQuestStep(this, "Use the ingredients together to make the cake.", groundCrabMeatHighlighted, groundKelpHighlighted, groundCod, breadcrumbs);
 		cookCake = new DetailedQuestStep(this, "Cook the fishcake. It's possible to burn it.", rawFishCake);
 		enterDiningRoomAgain = new ObjectStep(this, ObjectID.HUNDRED_LUMBRIDGE_DOOR, new WorldPoint(3207, 3217, 0), "Go give the fishcake to Pirate Pete to finish the quest.", fishCake);

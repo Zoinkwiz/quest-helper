@@ -26,8 +26,11 @@
  */
 package com.questhelper.requirements.item;
 
+import com.questhelper.QuestHelperConfig;
 import com.questhelper.collections.ItemCollections;
+import java.awt.Color;
 import net.runelite.api.Client;
+import net.runelite.api.NPC;
 
 import java.util.List;
 import java.util.Objects;
@@ -67,10 +70,7 @@ public class FollowerItemRequirement extends ItemRequirement
 	@Override
 	public boolean check(Client client)
 	{
-		boolean match = client.getTopLevelWorldView().npcs().stream()
-			.filter(npc -> npc.getInteracting() != null) // we need this check because Client#getLocalPlayer is Nullable
-			.filter(npc -> npc.getInteracting() == client.getLocalPlayer())
-			.anyMatch(npc -> followerIDs.contains(npc.getId()));
+		boolean match = hasFollower(client);
 
 		if (match)
 		{
@@ -78,5 +78,34 @@ public class FollowerItemRequirement extends ItemRequirement
 		}
 
 		return super.check(client);
+	}
+
+	@Override
+	public Color getColor(Client client, QuestHelperConfig config)
+	{
+		// A matching follower counts the same as having the item on you
+		boolean match = hasFollower(client);
+
+		if (match)
+		{
+			return config.passColour();
+		}
+
+		return super.getColor(client, config);
+	}
+
+	private boolean hasFollower(Client client)
+	{
+		// The follower stays the player's follower while it's busy (e.g. a cat chasing a rat), unlike its interacting target
+		NPC follower = client.getFollower();
+		if (follower != null && followerIDs.contains(follower.getId()))
+		{
+			return true;
+		}
+
+		return client.getTopLevelWorldView().npcs().stream()
+			.filter(npc -> npc.getInteracting() != null) // we need this check because Client#getLocalPlayer is Nullable
+			.filter(npc -> npc.getInteracting() == client.getLocalPlayer())
+			.anyMatch(npc -> followerIDs.contains(npc.getId()));
 	}
 }

@@ -34,7 +34,6 @@ import com.questhelper.steps.*;
 import com.questhelper.steps.widget.WidgetDetails;
 import lombok.extern.slf4j.Slf4j;
 import net.runelite.api.Client;
-import net.runelite.api.annotations.Interface;
 import net.runelite.api.coords.WorldPoint;
 import net.runelite.api.events.GameTick;
 import net.runelite.api.gameval.InterfaceID;
@@ -97,29 +96,7 @@ public class MetalDoorSolver extends DetailedOwnerStep
 		},
 	};
 
-	private static final @Interface int PUZZLE_GROUP_ID = 903;
-	private static final int PUZZLE_BTN_UP_CHILD_ID = 21;
-	private static final int PUZZLE_BTN_DOWN_CHILD_ID = 22;
-
-	private static final int PUZZLE_NUMBER_0_MODEL_ID = 50567;
-	private static final int PUZZLE_NUMBER_1_MODEL_ID = 50542;
-	private static final int PUZZLE_NUMBER_2_MODEL_ID = 50540;
-	private static final int PUZZLE_NUMBER_3_MODEL_ID = 50557;
-	private static final int PUZZLE_NUMBER_4_MODEL_ID = 50562;
-	private static final int PUZZLE_NUMBER_5_MODEL_ID = 50555;
-	private static final int PUZZLE_NUMBER_6_MODEL_ID = 50568;
-	private static final int PUZZLE_NUMBER_7_MODEL_ID = 50566;
-	private static final int PUZZLE_NUMBER_8_MODEL_ID = 50575;
-	private static final int PUZZLE_NUMBER_9_MODEL_ID = 50553;
-	private static final int[] PUZZLE_NUMBERS = new int[]{PUZZLE_NUMBER_0_MODEL_ID, PUZZLE_NUMBER_1_MODEL_ID, PUZZLE_NUMBER_2_MODEL_ID, PUZZLE_NUMBER_3_MODEL_ID, PUZZLE_NUMBER_4_MODEL_ID, PUZZLE_NUMBER_5_MODEL_ID, PUZZLE_NUMBER_6_MODEL_ID, PUZZLE_NUMBER_7_MODEL_ID, PUZZLE_NUMBER_8_MODEL_ID, PUZZLE_NUMBER_9_MODEL_ID};
-
-	private static final int PUZZLE_ENTER_CHILD_ID = 23;
-	private static final int PUZZLE_BACK_CHILD_ID = 24;
-	private static final int PUZZLE_PASSWORD_CURRENT_CHILD_ID = 25;
-	private static final int PUZZLE_PASSWORD_1_CHILD_ID = 26;
-	private static final int PUZZLE_PASSWORD_2_CHILD_ID = 27;
-	private static final int PUZZLE_PASSWORD_3_CHILD_ID = 28;
-	private static final int PUZZLE_PASSWORD_4_CHILD_ID = 29;
+	private static final int[] DIGIT_MODEL_IDS = {50567, 50542, 50540, 50557, 50562, 50555, 50568, 50566, 50575, 50553};
 
 	private static final Pattern CODE_PATTERN = Pattern.compile("It reads ([A-I]{4}).");
 
@@ -272,19 +249,19 @@ public class MetalDoorSolver extends DetailedOwnerStep
 	{
 		if (this.code != null)
 		{
-			var currentNumberWidget = client.getWidget(PUZZLE_GROUP_ID, PUZZLE_PASSWORD_CURRENT_CHILD_ID);
+			var currentNumberWidget = client.getWidget(InterfaceID.CoaDecoderPanel.NUMBER_DIAL);
 			if (currentNumberWidget != null)
 			{
 				var currentNumberModel = currentNumberWidget.getModelId();
-				var currentNumber = IntStream.range(0, PUZZLE_NUMBERS.length)
-					.filter(i -> PUZZLE_NUMBERS[i] == currentNumberModel)
+				var currentNumber = IntStream.range(0, DIGIT_MODEL_IDS.length)
+					.filter(i -> DIGIT_MODEL_IDS[i] == currentNumberModel)
 					.findFirst()
 					.orElse(-1);
 
-				var input1 = client.getWidget(PUZZLE_GROUP_ID, PUZZLE_PASSWORD_1_CHILD_ID);
-				var input2 = client.getWidget(PUZZLE_GROUP_ID, PUZZLE_PASSWORD_2_CHILD_ID);
-				var input3 = client.getWidget(PUZZLE_GROUP_ID, PUZZLE_PASSWORD_3_CHILD_ID);
-				var input4 = client.getWidget(PUZZLE_GROUP_ID, PUZZLE_PASSWORD_4_CHILD_ID);
+				var input1 = client.getWidget(InterfaceID.CoaDecoderPanel.OUTPUT_1);
+				var input2 = client.getWidget(InterfaceID.CoaDecoderPanel.OUTPUT_2);
+				var input3 = client.getWidget(InterfaceID.CoaDecoderPanel.OUTPUT_3);
+				var input4 = client.getWidget(InterfaceID.CoaDecoderPanel.OUTPUT_4);
 
 				if (input1 == null || input2 == null || input3 == null || input4 == null)
 				{
@@ -349,13 +326,13 @@ public class MetalDoorSolver extends DetailedOwnerStep
 			if (this.doorPassword != null)
 			{
 				firstNumberCorrect.setText(String.valueOf(this.doorPassword[0]));
-				inputFirstCorrect.setId(PUZZLE_NUMBERS[this.doorPassword[0]]);
+				inputFirstCorrect.setId(DIGIT_MODEL_IDS[this.doorPassword[0]]);
 				secondNumberCorrect.setText(String.valueOf(this.doorPassword[1]));
-				inputSecondCorrect.setId(PUZZLE_NUMBERS[this.doorPassword[1]]);
+				inputSecondCorrect.setId(DIGIT_MODEL_IDS[this.doorPassword[1]]);
 				thirdNumberCorrect.setText(String.valueOf(this.doorPassword[2]));
-				inputThirdCorrect.setId(PUZZLE_NUMBERS[this.doorPassword[2]]);
+				inputThirdCorrect.setId(DIGIT_MODEL_IDS[this.doorPassword[2]]);
 				fourthNumberCorrect.setText(String.valueOf(this.doorPassword[3]));
-				inputFourthCorrect.setId(PUZZLE_NUMBERS[this.doorPassword[3]]);
+				inputFourthCorrect.setId(DIGIT_MODEL_IDS[this.doorPassword[3]]);
 			}
 			updateSteps();
 		}
@@ -377,30 +354,30 @@ public class MetalDoorSolver extends DetailedOwnerStep
 
 		clickMetalDoors = new ObjectStep(getQuestHelper(), ObjectID.MAH3_BASE_DOOR, new WorldPoint(3612, 4582, 0), "Open the metal doors and solve the puzzle.", codeKey);
 
-		var puzzleWidgetOpen = new WidgetPresenceRequirement(PUZZLE_GROUP_ID, PUZZLE_BTN_UP_CHILD_ID);
+		var puzzleWidgetOpen = new WidgetPresenceRequirement(InterfaceID.CoaDecoderPanel.SELECT_UP_BUTTON);
 
 		solvePuzzleFallback = new DetailedQuestStep(getQuestHelper(), "solve the puzzle somehow");
 
-		var firstNumberEmpty = new WidgetTextRequirement(PUZZLE_GROUP_ID, PUZZLE_PASSWORD_1_CHILD_ID, "-");
-		var secondNumberEmpty = new WidgetTextRequirement(PUZZLE_GROUP_ID, PUZZLE_PASSWORD_2_CHILD_ID, "-");
-		var thirdNumberEmpty = new WidgetTextRequirement(PUZZLE_GROUP_ID, PUZZLE_PASSWORD_3_CHILD_ID, "-");
-		var fourthNumberEmpty = new WidgetTextRequirement(PUZZLE_GROUP_ID, PUZZLE_PASSWORD_4_CHILD_ID, "-");
-		firstNumberCorrect = new WidgetTextRequirement(PUZZLE_GROUP_ID, PUZZLE_PASSWORD_1_CHILD_ID, "X");
-		secondNumberCorrect = new WidgetTextRequirement(PUZZLE_GROUP_ID, PUZZLE_PASSWORD_2_CHILD_ID, "X");
-		thirdNumberCorrect = new WidgetTextRequirement(PUZZLE_GROUP_ID, PUZZLE_PASSWORD_3_CHILD_ID, "X");
-		fourthNumberCorrect = new WidgetTextRequirement(PUZZLE_GROUP_ID, PUZZLE_PASSWORD_4_CHILD_ID, "X");
+		var firstNumberEmpty = new WidgetTextRequirement(InterfaceID.CoaDecoderPanel.OUTPUT_1, "-");
+		var secondNumberEmpty = new WidgetTextRequirement(InterfaceID.CoaDecoderPanel.OUTPUT_2, "-");
+		var thirdNumberEmpty = new WidgetTextRequirement(InterfaceID.CoaDecoderPanel.OUTPUT_3, "-");
+		var fourthNumberEmpty = new WidgetTextRequirement(InterfaceID.CoaDecoderPanel.OUTPUT_4, "-");
+		firstNumberCorrect = new WidgetTextRequirement(InterfaceID.CoaDecoderPanel.OUTPUT_1, "X");
+		secondNumberCorrect = new WidgetTextRequirement(InterfaceID.CoaDecoderPanel.OUTPUT_2, "X");
+		thirdNumberCorrect = new WidgetTextRequirement(InterfaceID.CoaDecoderPanel.OUTPUT_3, "X");
+		fourthNumberCorrect = new WidgetTextRequirement(InterfaceID.CoaDecoderPanel.OUTPUT_4, "X");
 
-		inputFirstCorrect = new WidgetModelRequirement(PUZZLE_GROUP_ID, PUZZLE_PASSWORD_CURRENT_CHILD_ID, -1);
-		inputSecondCorrect = new WidgetModelRequirement(PUZZLE_GROUP_ID, PUZZLE_PASSWORD_CURRENT_CHILD_ID, -1);
-		inputThirdCorrect = new WidgetModelRequirement(PUZZLE_GROUP_ID, PUZZLE_PASSWORD_CURRENT_CHILD_ID, -1);
-		inputFourthCorrect = new WidgetModelRequirement(PUZZLE_GROUP_ID, PUZZLE_PASSWORD_CURRENT_CHILD_ID, -1);
+		inputFirstCorrect = new WidgetModelRequirement(InterfaceID.CoaDecoderPanel.NUMBER_DIAL, -1);
+		inputSecondCorrect = new WidgetModelRequirement(InterfaceID.CoaDecoderPanel.NUMBER_DIAL, -1);
+		inputThirdCorrect = new WidgetModelRequirement(InterfaceID.CoaDecoderPanel.NUMBER_DIAL, -1);
+		inputFourthCorrect = new WidgetModelRequirement(InterfaceID.CoaDecoderPanel.NUMBER_DIAL, -1);
 
-		var clickUp = new WidgetStep(getQuestHelper(), "Click the Up button.", new WidgetDetails(PUZZLE_GROUP_ID, PUZZLE_BTN_UP_CHILD_ID));
+		var clickUp = new WidgetStep(getQuestHelper(), "Click the Up button.", new WidgetDetails(InterfaceID.CoaDecoderPanel.SELECT_UP_BUTTON));
 		clickUp.addExtraWidgetOverlayHintFunction(this::drawDistanceUp);
-		var clickDown = new WidgetStep(getQuestHelper(), "Click the Down button.", new WidgetDetails(PUZZLE_GROUP_ID, PUZZLE_BTN_DOWN_CHILD_ID));
+		var clickDown = new WidgetStep(getQuestHelper(), "Click the Down button.", new WidgetDetails(InterfaceID.CoaDecoderPanel.SELECT_DOWN_BUTTON));
 		clickDown.addExtraWidgetOverlayHintFunction(this::drawDistanceDown);
-		var submitNumber = new WidgetStep(getQuestHelper(), "Click the Enter button.", new WidgetDetails(PUZZLE_GROUP_ID, PUZZLE_ENTER_CHILD_ID));
-		var pressBack = new WidgetStep(getQuestHelper(), "Click the Back button.", new WidgetDetails(PUZZLE_GROUP_ID, PUZZLE_BACK_CHILD_ID));
+		var submitNumber = new WidgetStep(getQuestHelper(), "Click the Enter button.", new WidgetDetails(InterfaceID.CoaDecoderPanel.SELECT_BUTTON));
+		var pressBack = new WidgetStep(getQuestHelper(), "Click the Back button.", new WidgetDetails(InterfaceID.CoaDecoderPanel.DELETE_BUTTON));
 
 		var clickUpOrDown = new ConditionalStep(getQuestHelper(), clickUp);
 		clickUpOrDown.addStep(shouldClickDownInteadOfUp, clickDown);
@@ -420,7 +397,7 @@ public class MetalDoorSolver extends DetailedOwnerStep
 
 	public void drawDistanceUp(Graphics2D graphics, QuestHelperPlugin plugin)
 	{
-		var arrow = client.getWidget(PUZZLE_GROUP_ID, PUZZLE_BTN_DOWN_CHILD_ID);
+		var arrow = client.getWidget(InterfaceID.CoaDecoderPanel.SELECT_DOWN_BUTTON);
 		if (arrow == null)
 		{
 			return;
@@ -435,7 +412,7 @@ public class MetalDoorSolver extends DetailedOwnerStep
 
 	public void drawDistanceDown(Graphics2D graphics, QuestHelperPlugin plugin)
 	{
-		var arrow = client.getWidget(PUZZLE_GROUP_ID, PUZZLE_BTN_DOWN_CHILD_ID);
+		var arrow = client.getWidget(InterfaceID.CoaDecoderPanel.SELECT_DOWN_BUTTON);
 		if (arrow == null)
 		{
 			return;

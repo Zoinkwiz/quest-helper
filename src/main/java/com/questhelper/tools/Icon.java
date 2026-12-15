@@ -58,6 +58,7 @@ public enum Icon
 	START("/start.png"),
 	MAX_HITSPLAT("/maxHitsplat.png"),
 	BLUE_HITSPLAT("/blueHitsplat.png"),
+	HCW_RESET("/hcw-reset.png"),
 	;
 
 	private final String file;

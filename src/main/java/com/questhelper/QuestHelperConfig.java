@@ -258,6 +258,26 @@ public interface QuestHelperConfig extends Config
 	}
 
 	@ConfigItem(
+		keyName = "reopenQuestOnLogin",
+		name = "Reopen helper on login",
+		description = "Reopens the helper you had active when you logged out, if you log back into the same account"
+	)
+	default boolean reopenQuestOnLogin()
+	{
+		return false;
+	}
+
+	@ConfigItem(
+		keyName = "hideRecommendedItems",
+		name = "Hide recommended items",
+		description = "Hides recommended items in the sidebar, the quest bank tab and the overlay"
+	)
+	default boolean hideRecommendedItems()
+	{
+		return false;
+	}
+
+	@ConfigItem(
 		keyName = "showOverlayPanel",
 		name = "Display overlay on screen",
 		description = "Chose whether the overlay should be displayed on screen"

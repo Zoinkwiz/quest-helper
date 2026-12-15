@@ -62,6 +62,9 @@ import java.util.stream.Collectors;
  */
 public class ItemRequirement extends AbstractRequirement
 {
+	public static int UNDEFINED_QUANTITY = -1;
+	public static int SOME_QUANTITY = -2;
+
 	/**
 	 * The primary item id for this requirement.
 	 */
@@ -97,6 +100,19 @@ public class ItemRequirement extends AbstractRequirement
 
 	public boolean mustBeEquipped() {
 		return this.mustBeEquipped;
+	}
+
+	@Setter
+	protected Integer equippedQuantity;
+
+	public int getRequiredEquippedQuantity()
+	{
+		return equippedQuantity == null ? quantity : Math.min(equippedQuantity, quantity);
+	}
+
+	private boolean hasPartialEquipRequirement()
+	{
+		return mustBeEquipped && equippedQuantity != null && equippedQuantity < quantity;
 	}
 
 	/// Indicates whether the item must be unequipped.
@@ -355,14 +371,29 @@ public class ItemRequirement extends AbstractRequirement
 		this.alternateItems.addAll(Arrays.asList(alternates));
 	}
 
+	public String getQuantityText()
+	{
+		if (quantity == UNDEFINED_QUANTITY)
+		{
+			return "";
+		}
+
+		if (quantity == SOME_QUANTITY)
+		{
+			return "Some ";
+		}
+
+		return quantity + " x ";
+	}
+
 	/**
 	 * Determines whether the quantity should be displayed.
 	 *
-	 * @return {@code true} if the quantity is not -1, {@code false} otherwise
+	 * @return {@code true} if the quantity is not UNDEFINED_QUANTITY, {@code false} otherwise
 	 */
 	public boolean showQuantity()
 	{
-		return quantity != -1;
+		return quantity != UNDEFINED_QUANTITY;
 	}
 
 	/**
@@ -412,6 +443,13 @@ public class ItemRequirement extends AbstractRequirement
 	{
 		ItemRequirement newItem = copy();
 		newItem.setMustBeEquipped(true);
+		return newItem;
+	}
+
+	public ItemRequirement equipped(int amountEquipped)
+	{
+		ItemRequirement newItem = equipped();
+		newItem.setEquippedQuantity(amountEquipped);
 		return newItem;
 	}
 
@@ -509,6 +547,7 @@ public class ItemRequirement extends AbstractRequirement
 		newItem.setMustBeEquipped(mustBeEquipped);
 		newItem.setMustBeUnequipped(mustBeUnequipped);
 		newItem.setQuantity(quantity);
+		newItem.setEquippedQuantity(equippedQuantity);
 		newItem.addAlternates(alternateItems);
 		newItem.setDisplayItemId(displayItemId);
 		newItem.setHighlightInInventory(highlightInInventory);
@@ -533,7 +572,7 @@ public class ItemRequirement extends AbstractRequirement
 	 */
 	public boolean isActualItem()
 	{
-		return id != -1 && quantity != -1;
+		return id != -1 && quantity >= 0;
 	}
 
 	/**
@@ -587,9 +626,9 @@ public class ItemRequirement extends AbstractRequirement
 		}
 
 		StringBuilder text = new StringBuilder();
-		if (this.showQuantity())
+		if (showQuantity())
 		{
-			text.append(this.getQuantity()).append(" x ");
+			text.append(getQuantityText());
 		}
 
 		int itemID = findItemID();
@@ -624,7 +663,7 @@ public class ItemRequirement extends AbstractRequirement
 
 		if (showQuantity())
 		{
-			text.append(getQuantity()).append(" x ");
+			text.append(getQuantityText());
 		}
 
 		text.append(getName());
@@ -915,8 +954,8 @@ public class ItemRequirement extends AbstractRequirement
 
 		if (this.mustBeEquipped())
 		{
-			String equipText = "(equipped)";
-			if (!checkContainers(QuestContainerManager.getEquippedData()))
+			String equipText = hasPartialEquipRequirement() ? "(" + getRequiredEquippedQuantity() + " equipped)" : "(equipped)";
+			if (checkTotalMatchesInContainers(QuestContainerManager.getEquippedData()) < getRequiredEquippedQuantity())
 			{
 				equipColor = config.failColour();
 			}
@@ -965,13 +1004,19 @@ public class ItemRequirement extends AbstractRequirement
 			return true;
 		}
 
+		boolean partialEquip = hasPartialEquipRequirement();
+		if (partialEquip && checkTotalMatchesInContainers(QuestContainerManager.getEquippedData()) < getRequiredEquippedQuantity())
+		{
+			return false;
+		}
+
 		List<ItemAndLastUpdated> containers = new ArrayList<>();
 		if (!mustBeUnequipped)
 		{
 			containers.add(QuestContainerManager.getEquippedData());
 		}
 
-		if (!mustBeEquipped)
+		if (!mustBeEquipped || partialEquip)
 		{
 			containers.add(QuestContainerManager.getInventoryData());
 		}

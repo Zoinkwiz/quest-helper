@@ -76,6 +76,7 @@ public class ReleaseDate
 		QuestHelperQuest.PLAGUE_CITY,
 		QuestHelperQuest.SEA_SLUG,
 		QuestHelperQuest.WATERFALL_QUEST,
+		//QuestHelperQuest.LEARNING_THE_ROPES, - Quest we are unlikely to add a helper for.
 		QuestHelperQuest.BIOHAZARD,
 		QuestHelperQuest.JUNGLE_POTION,
 		QuestHelperQuest.THE_GRAND_TREE,
@@ -193,6 +194,7 @@ public class ReleaseDate
 		QuestHelperQuest.SONG_OF_THE_ELVES,
 		QuestHelperQuest.THE_FREMENNIK_EXILES,
 		QuestHelperQuest.SINS_OF_THE_FATHER,
+		QuestHelperQuest.DADDYS_HOME,
 		QuestHelperQuest.A_PORCINE_OF_INTEREST,
 		QuestHelperQuest.GETTING_AHEAD,
 		QuestHelperQuest.BELOW_ICE_MOUNTAIN,
@@ -221,7 +223,6 @@ public class ReleaseDate
 		QuestHelperQuest.THE_FINAL_DAWN,
 		QuestHelperQuest.SHADOWS_OF_CUSTODIA,
 		QuestHelperQuest.SCRAMBLED,
-		//QuestHelperQuest.LEARNING_THE_ROPES, - Quest we are unlikely to add a helper for.
 		QuestHelperQuest.PANDEMONIUM,
 		QuestHelperQuest.PRYING_TIMES,
 		QuestHelperQuest.CURRENT_AFFAIRS,
@@ -231,9 +232,14 @@ public class ReleaseDate
 		QuestHelperQuest.THE_BLOOD_MOON_RISES,
 		QuestHelperQuest.FALLEN_FROM_GRACE,
 		QuestHelperQuest.A_RUFF_SITUATION,
-    QuestHelperQuest.CRAB_QUEST,
-    QuestHelperQuest.THE_WRITINGS_ON_THE_WALL,
+		QuestHelperQuest.CRAB_QUEST,
+		QuestHelperQuest.MUDFOOTS_BIG_ADVENTURE,
+		QuestHelperQuest.THE_WRITINGS_ON_THE_WALL,
 		QuestHelperQuest.THE_BIRDS_AND_THE_WASPS,
+		QuestHelperQuest.A_SHELL_OF_A_FRIEND,
+		QuestHelperQuest.A_NEW_LEAF,
+		QuestHelperQuest.RAG_AND_BONE_MAN_III,
+		QuestHelperQuest.THE_GRAVEYARD,
 		// Miniquests
 		QuestHelperQuest.ALFRED_GRIMHANDS_BARCRAWL,
 		QuestHelperQuest.THE_MAGE_ARENA,
@@ -248,7 +254,6 @@ public class ReleaseDate
 		QuestHelperQuest.FAMILY_PEST,
 		QuestHelperQuest.THE_MAGE_ARENA_II,
 		QuestHelperQuest.IN_SEARCH_OF_KNOWLEDGE,
-		QuestHelperQuest.DADDYS_HOME,
 		//QuestHelperQuest.THE_FROZEN_DOOR, - Placeholder for future addition.
 		QuestHelperQuest.HOPESPEARS_WILL,
 		//QuestHelperQuest.INTO_THE_TOMBS, - Placeholder for future addition.

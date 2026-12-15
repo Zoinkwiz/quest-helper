@@ -340,13 +340,17 @@ public class QuestHelperTest extends MockedTest
 			QuestHelperQuest.WATERFALL_QUEST,
 			QuestHelperQuest.THE_DIG_SITE,
 			QuestHelperQuest.ROMEO__JULIET,
+			QuestHelperQuest.RAG_AND_BONE_MAN_I,
 			QuestHelperQuest.ALFRED_GRIMHANDS_BARCRAWL,
 			QuestHelperQuest.SHEEP_SHEARER,
 			QuestHelperQuest.BLACK_KNIGHTS_FORTRESS,
+			// We don't opt in Rag and Bone Man III because we utilise a bunch of sidebar steps that are conditionally hidden
+			// QuestHelperQuest.RAG_AND_BONE_MAN_III,
 			QuestHelperQuest.LOST_CITY,
 			QuestHelperQuest.BIOHAZARD,
 			QuestHelperQuest.THE_GOLEM,
 			QuestHelperQuest.DRUIDIC_RITUAL,
+			QuestHelperQuest.FAIRYTALE_I__GROWING_PAINS,
 			QuestHelperQuest.MURDER_MYSTERY,
 			QuestHelperQuest.PLAGUE_CITY,
 			QuestHelperQuest.CLOCK_TOWER,
@@ -358,6 +362,7 @@ public class QuestHelperTest extends MockedTest
 			QuestHelperQuest.FIGHT_ARENA,
 			QuestHelperQuest.DEATH_ON_THE_ISLE,
 			QuestHelperQuest.TREE_GNOME_VILLAGE,
+			QuestHelperQuest.THE_GRAVEYARD,
 			QuestHelperQuest.SHILO_VILLAGE,
 			QuestHelperQuest.GERTRUDES_CAT,
 			QuestHelperQuest.MONKS_FRIEND,
@@ -394,11 +399,14 @@ public class QuestHelperTest extends MockedTest
 			QuestHelperQuest.THE_BLOOD_MOON_RISES,
 			QuestHelperQuest.MUDFOOTS_BIG_ADVENTURE,
 			QuestHelperQuest.VAMPYRE_SLAYER,
+			QuestHelperQuest.A_NEW_LEAF,
 			QuestHelperQuest.HERB_RUN,
 			QuestHelperQuest.THE_WRITINGS_ON_THE_WALL,
 			QuestHelperQuest.THE_IDES_OF_MILK,
 			QuestHelperQuest.CRAB_QUEST,
-			QuestHelperQuest.A_RUFF_SITUATION
+			QuestHelperQuest.A_RUFF_SITUATION,
+			QuestHelperQuest.A_SHELL_OF_A_FRIEND,
+			QuestHelperQuest.DARKNESS_OF_HALLOWVALE
 		);
 
 		// If you add a quest to this list, then this unit test will *only* test this quest

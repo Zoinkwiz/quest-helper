@@ -26,6 +26,7 @@ package com.questhelper.helpers.quests.twilightspromise;
 
 import com.questhelper.bank.banktab.BankSlotIcons;
 import com.questhelper.collections.ItemCollections;
+import com.questhelper.domain.QuetzalDestination;
 import com.questhelper.panel.PanelDetails;
 import com.questhelper.questhelpers.BasicQuestHelper;
 import com.questhelper.questinfo.QuestHelperQuest;
@@ -43,6 +44,7 @@ import com.questhelper.rewards.ExperienceReward;
 import com.questhelper.rewards.QuestPointReward;
 import com.questhelper.rewards.UnlockReward;
 import com.questhelper.steps.*;
+import com.questhelper.steps.widget.WidgetHighlight;
 import net.runelite.api.QuestState;
 import net.runelite.api.Skill;
 import net.runelite.api.coords.WorldPoint;
@@ -337,7 +339,7 @@ public class TwilightsPromise extends BasicQuestHelper
 
 		travelToTeomat = new NpcStep(this, NpcID.QUETZAL_CHILD_GREEN, new WorldPoint(1697, 3142, 0), "Travel with Renu to Teomat.");
 		((NpcStep) travelToTeomat).addAlternateNpcs(NpcID.QUETZAL_CHILD_BLUE, NpcID.QUETZAL_CHILD_CYAN, NpcID.QUETZAL_CHILD_GREEN_ORANGE);
-		travelToTeomat.addWidgetHighlight(874, 15, 1);
+		travelToTeomat.addWidgetHighlight(WidgetHighlight.createQuetzalHighlight(QuetzalDestination.THE_TEOMAT));
 
 		talkToPrinceInTemple = new NpcStep(this, NpcID.VMQ2_ITZLA_VIS, new WorldPoint(1454, 3173, 0), "" +
 			"Talk to Prince Itzla Arkan in the temple, near the altar.");

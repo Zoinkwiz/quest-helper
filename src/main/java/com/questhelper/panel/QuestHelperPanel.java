@@ -26,6 +26,8 @@ package com.questhelper.panel;
 
 import com.questhelper.QuestHelperConfig;
 import com.questhelper.QuestHelperPlugin;
+import com.questhelper.config.RewardFiltering;
+import com.questhelper.config.SkillFiltering;
 import com.questhelper.managers.QuestManager;
 import com.questhelper.panel.regionfiltering.RegionFilterPanel;
 import com.questhelper.panel.skillfiltering.SkillFilterPanel;
@@ -366,7 +368,7 @@ public class QuestHelperPanel extends PluginPanel
 
 		JPanel skillExpandBar = new JPanel();
 		skillExpandBar.setLayout(new BorderLayout());
-		skillExpandBar.setToolTipText("Choose skills to hide quests which would require them or reward experience in them");
+		skillExpandBar.setToolTipText("Choose skills to hide quests which would require them or reward experience in them, or to only show quests which reward experience in them");
 		skillExpandBar.add(filterName, BorderLayout.CENTER);
 		skillExpandBar.add(skillExpandButton, BorderLayout.EAST);
 
@@ -708,7 +710,7 @@ public class QuestHelperPanel extends PluginPanel
 				for (QuestHelper questHelper : filterList)
 				{
 					QuestState questState = completedQuests.getOrDefault(questHelper.getQuest(), QuestState.NOT_STARTED);
-					questSelectPanels.add(new QuestSelectPanel(questHelperPlugin, this, questHelper, questState));
+					questSelectPanels.add(new QuestSelectPanel(questHelperPlugin, this, questHelper, questState, questFilter != QuestHelperConfig.QuestFilter.MINIQUEST));
 				}
 			}
 		}
@@ -717,7 +719,7 @@ public class QuestHelperPanel extends PluginPanel
 			for (QuestHelper questHelper : questHelpers)
 			{
 				QuestState questState = completedQuests.getOrDefault(questHelper.getQuest(), QuestState.NOT_STARTED);
-				questSelectPanels.add(new QuestSelectPanel(questHelperPlugin, this, questHelper, questState));
+				questSelectPanels.add(new QuestSelectPanel(questHelperPlugin, this, questHelper, questState, true));
 			}
 		}
 
@@ -944,7 +946,8 @@ public class QuestHelperPanel extends PluginPanel
 		var numFilteredSkills = 0;
 		for (var skill : Skill.values())
 		{
-			var isFiltered = "true".equals(configManager.getConfiguration(QuestHelperConfig.QUEST_BACKGROUND_GROUP, "skillfilter" + skill.getName()));
+			var isFiltered = "true".equals(configManager.getConfiguration(QuestHelperConfig.QUEST_BACKGROUND_GROUP, SkillFiltering.CONFIG_KEY_PREFIX + skill.getName()))
+				|| "true".equals(configManager.getConfiguration(QuestHelperConfig.QUEST_BACKGROUND_GROUP, RewardFiltering.CONFIG_KEY_PREFIX + skill.getName()));
 			if (isFiltered)
 			{
 				numFilteredSkills += 1;
@@ -986,5 +989,10 @@ public class QuestHelperPanel extends PluginPanel
 		{
 			regionFilterPanel.clearSelection();
 		}
+	}
+
+	public void updateHardcoreWorldState(boolean onHardcoreWorld)
+	{
+		questOverviewPanel.updateHardcoreWorldState(onHardcoreWorld);
 	}
 }

@@ -109,9 +109,23 @@ public class DirectionArrow
 			return;
 		}
 
-		WorldPoint playerRealLocation = QuestPerspective.getWorldPointConsideringWorldView(client, player.getLocalLocation());
-		WorldPoint goalRealLocation = QuestPerspective.getWorldPointConsideringWorldView(client, localPoint);
+		LocalPoint playerLocal = player.getLocalLocation();
+		WorldPoint playerRealLocation = QuestPerspective.getWorldPointConsideringWorldView(client, playerLocal);
 		if (playerRealLocation == null) return;
+		WorldPoint goalRealLocation;
+		if (playerLocal != null && playerLocal.getWorldView() == localPoint.getWorldView())
+		{
+			// Same scene: go by where the goal actually is relative to you. Some instances are stitched together from
+			// far-apart parts of the map, and comparing their map coordinates then gives the wrong direction.
+			int dx = (localPoint.getX() - playerLocal.getX()) / Perspective.LOCAL_TILE_SIZE;
+			int dy = (localPoint.getY() - playerLocal.getY()) / Perspective.LOCAL_TILE_SIZE;
+			goalRealLocation = playerRealLocation.dx(dx).dy(dy);
+		}
+		else
+		{
+			goalRealLocation = QuestPerspective.getWorldPointConsideringWorldView(client, localPoint);
+		}
+		if (goalRealLocation == null) return;
 
 		if (goalRealLocation.distanceTo(playerRealLocation) >= maxMinimapDrawDistance)
 		{

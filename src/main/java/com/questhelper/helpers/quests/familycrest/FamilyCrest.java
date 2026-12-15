@@ -32,6 +32,7 @@ import com.questhelper.requirements.conditional.Conditions;
 import com.questhelper.requirements.conditional.ObjectCondition;
 import com.questhelper.requirements.item.ItemOnTileRequirement;
 import com.questhelper.requirements.item.ItemRequirement;
+import com.questhelper.requirements.player.CombatLevelRequirement;
 import com.questhelper.requirements.player.SkillRequirement;
 import com.questhelper.requirements.zone.Zone;
 import com.questhelper.requirements.zone.ZoneRequirement;
@@ -219,7 +220,7 @@ public class FamilyCrest extends BasicQuestHelper
 		talkToDimintheis = new NpcStep(this, NpcID.DIMINTHEIS, new WorldPoint(3280, 3402, 0), "Talk to Dimintheis in south east Varrock.");
 		talkToDimintheis.addDialogStep("Why would a nobleman live in a dump like this?");
 		talkToDimintheis.addDialogStep("So where is this crest?");
-		talkToDimintheis.addDialogStep("Ok, I will help you.");
+		talkToDimintheis.addDialogStep("Yes.");
 
 		talkToCaleb = new NpcStep(this, NpcID.CALEB_FITZHARMON_1OP, new WorldPoint(2819, 3452, 0), "Talk to Caleb in Catherby.");
 		talkToCaleb.addDialogStep("Are you Caleb Fitzharmon?");
@@ -231,7 +232,7 @@ public class FamilyCrest extends BasicQuestHelper
 
 		talkToCalebOnceMore = new NpcStep(this, NpcID.CALEB_FITZHARMON_1OP, new WorldPoint(2819, 3452, 0), "Talk to Caleb in " +
 			"Catherby once more.");
-		talkToCalebOnceMore.addDialogStep("Uh.. what happened to the rest of the crest?");
+		talkToCalebOnceMore.addDialogStep("Uh... what happened to the rest of it?");
 
 		talkToGemTrader = new NpcStep(this, NpcID.GEM_TRADER, new WorldPoint(3286, 3211, 0), "Talk to the Gem Trader in Al Kharid.");
 		talkToGemTrader.addDialogStep("I'm in search of a man named Avan Fitzharmon.");
@@ -393,5 +394,13 @@ public class FamilyCrest extends BasicQuestHelper
 		req.add(new SkillRequirement(Skill.MAGIC, 59, true));
 		req.add(new SkillRequirement(Skill.CRAFTING, 40, true));
 		return req;
+	}
+
+	@Override
+	public List<Requirement> getGeneralRecommended()
+	{
+		return List.of(
+			new CombatLevelRequirement(55)
+		);
 	}
 }

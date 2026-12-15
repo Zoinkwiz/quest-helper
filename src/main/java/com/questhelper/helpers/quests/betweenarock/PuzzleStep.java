@@ -8,22 +8,28 @@ import net.runelite.api.events.GameTick;
 import net.runelite.api.gameval.InterfaceID;
 import net.runelite.api.widgets.Widget;
 import net.runelite.client.eventbus.Subscribe;
+import net.runelite.client.ui.FontManager;
 
 import java.awt.*;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Set;
 
 public class PuzzleStep extends DetailedQuestStep
 {
-	private final int DOWN_BUTTON = 34;
-	private final int LEFT_BUTTON = 33;
-	private final int RIGHT_BUTTON = 32;
-	private final int UP_BUTTON = 31;
-	private final int ROTATE_BUTTON = 30;
+	private final int DOWN_BUTTON = InterfaceID.DwarfRockSchematicsControl.DR_MOVE_DOWN;
+	private final int LEFT_BUTTON = InterfaceID.DwarfRockSchematicsControl.DR_MOVE_LEFT;
+	private final int RIGHT_BUTTON = InterfaceID.DwarfRockSchematicsControl.DR_MOVE_RIGHT;
+	private final int UP_BUTTON = InterfaceID.DwarfRockSchematicsControl.DR_MOVE_UP;
+	private final int ROTATE_BUTTON = InterfaceID.DwarfRockSchematicsControl.DR_ROTATE_BUTTON;
+	private final Set<Integer> COUNTED_BUTTONS = Set.of(DOWN_BUTTON, LEFT_BUTTON, RIGHT_BUTTON, UP_BUTTON, ROTATE_BUTTON);
+
+	// Each move click shifts the piece by 5 px, and a piece counts as placed within 4 px
+	private static final int PIXELS_PER_CLICK = 5;
+	private static final int TOLERANCE = 4;
 
 	private final int HORIZONTAL = 0;
 	private final int VERTICAL = 1;
-	private final int FLIP = 2;
 	private final int ROTATE = 3;
 	private final int SELECTED = 4;
 	private final int SELECT_BUTTON = 5;
@@ -42,7 +48,7 @@ public class PuzzleStep extends DetailedQuestStep
 		pieces[0] = new HashMap<>();
 		pieces[0].put(PIECE_ID, 11);
 		pieces[0].put(SELECTED, 261);
-		pieces[0].put(SELECT_BUTTON, 24);
+		pieces[0].put(SELECT_BUTTON, InterfaceID.DwarfRockSchematicsControl.DR_SELECT1);
 
 		solvedPieces[0] = new HashMap<>();
 		solvedPieces[0].put(HORIZONTAL, 240);
@@ -52,7 +58,7 @@ public class PuzzleStep extends DetailedQuestStep
 		pieces[1] = new HashMap<>();
 		pieces[1].put(PIECE_ID, 6);
 		pieces[1].put(SELECTED, 262);
-		pieces[1].put(SELECT_BUTTON, 25);
+		pieces[1].put(SELECT_BUTTON, InterfaceID.DwarfRockSchematicsControl.DR_SELECT2);
 
 		solvedPieces[1] = new HashMap<>();
 		solvedPieces[1].put(HORIZONTAL, 235);
@@ -62,24 +68,12 @@ public class PuzzleStep extends DetailedQuestStep
 		pieces[2] = new HashMap<>();
 		pieces[2].put(PIECE_ID, 8);
 		pieces[2].put(SELECTED, 263);
-		pieces[2].put(SELECT_BUTTON, 26);
+		pieces[2].put(SELECT_BUTTON, InterfaceID.DwarfRockSchematicsControl.DR_SELECT3);
 
 		solvedPieces[2] = new HashMap<>();
 		solvedPieces[2].put(HORIZONTAL, 235);
 		solvedPieces[2].put(VERTICAL, 175);
 		solvedPieces[2].put(ROTATE, 1864);
-
-		highlightButtons.put(DOWN_BUTTON, 0);
-		highlightButtons.put(LEFT_BUTTON, 0);
-		highlightButtons.put(RIGHT_BUTTON, 0);
-		highlightButtons.put(UP_BUTTON, 0);
-		highlightButtons.put(ROTATE_BUTTON, 0);
-		int SELECT_1_BUTTON = 23;
-		highlightButtons.put(SELECT_1_BUTTON, 0);
-		int SELECT_2_BUTTON = 25;
-		highlightButtons.put(SELECT_2_BUTTON, 0);
-		int SELECT_3_BUTTON = 26;
-		highlightButtons.put(SELECT_3_BUTTON, 0);
 	}
 
 	@Override
@@ -96,58 +90,27 @@ public class PuzzleStep extends DetailedQuestStep
 
 	private void updateSolvedPositionState()
 	{
-		int currentPiece;
-
 		HashMap<Integer, Integer>[] piecesCurrentState = new HashMap[3];
-
 		HashMap<Integer, Integer> highlightButtonsTmp = new HashMap<>();
 
-		Widget widget0 = client.getWidget(InterfaceID.DWARF_ROCK_SCHEMATICS, pieces[0].get(PIECE_ID));
-		Widget widget1 = client.getWidget(InterfaceID.DWARF_ROCK_SCHEMATICS, pieces[1].get(PIECE_ID));
-		Widget widget2 = client.getWidget(InterfaceID.DWARF_ROCK_SCHEMATICS, pieces[2].get(PIECE_ID));
+		for (int i = 0; i < pieces.length; i++)
+		{
+			Widget widget = client.getWidget(InterfaceID.DWARF_ROCK_SCHEMATICS, pieces[i].get(PIECE_ID));
+			if (widget == null)
+			{
+				return;
+			}
+			piecesCurrentState[i] = new HashMap<>();
+			piecesCurrentState[i].put(HORIZONTAL, widget.getOriginalX());
+			piecesCurrentState[i].put(VERTICAL, widget.getOriginalY());
+			piecesCurrentState[i].put(ROTATE, widget.getAnimationId());
+		}
 
-		piecesCurrentState[0] = new HashMap<>();
-		if (widget0 == null)
+		// Work on the first piece that isn't placed yet; the last piece is always the fallback
+		int currentPiece = 0;
+		while (currentPiece < pieces.length - 1 && isPlaced(piecesCurrentState[currentPiece], solvedPieces[currentPiece]))
 		{
-			return;
-		}
-		piecesCurrentState[0].put(HORIZONTAL, widget0.getOriginalX());
-		piecesCurrentState[0].put(VERTICAL, widget0.getOriginalY());
-		piecesCurrentState[0].put(ROTATE, widget0.getAnimationId());
-
-		if (widget1 == null)
-		{
-			return;
-		}
-		piecesCurrentState[1] = new HashMap<>();
-		piecesCurrentState[1].put(HORIZONTAL, widget1.getOriginalX());
-		piecesCurrentState[1].put(VERTICAL, widget1.getOriginalY());
-		piecesCurrentState[1].put(ROTATE, widget1.getAnimationId());
-
-		if (widget2 == null)
-		{
-			return;
-		}
-		piecesCurrentState[2] = new HashMap<>();
-		piecesCurrentState[2].put(HORIZONTAL, widget2.getOriginalX());
-		piecesCurrentState[2].put(VERTICAL, widget2.getOriginalY());
-		piecesCurrentState[2].put(ROTATE, widget2.getAnimationId());
-
-		if (Math.abs(piecesCurrentState[0].get(HORIZONTAL) - solvedPieces[0].get(HORIZONTAL)) > 4 ||
-			Math.abs(piecesCurrentState[0].get(VERTICAL) - solvedPieces[0].get(VERTICAL)) > 4 ||
-			!piecesCurrentState[0].get(ROTATE).equals(solvedPieces[0].get(ROTATE)))
-		{
-			currentPiece = 0;
-		}
-		else if (Math.abs(piecesCurrentState[1].get(HORIZONTAL) - solvedPieces[1].get(HORIZONTAL)) > 4 ||
-			Math.abs(piecesCurrentState[1].get(VERTICAL) - solvedPieces[1].get(VERTICAL)) > 4 ||
-			!piecesCurrentState[1].get(ROTATE).equals(solvedPieces[1].get(ROTATE)))
-		{
-			currentPiece = 1;
-		}
-		else
-		{
-			currentPiece = 2;
+			currentPiece++;
 		}
 
 		boolean onlyCurrentSelected = true;
@@ -172,29 +135,38 @@ public class PuzzleStep extends DetailedQuestStep
 
 		if (onlyCurrentSelected)
 		{
-			if (!piecesCurrentState[currentPiece].get(ROTATE).equals(solvedPieces[currentPiece].get(ROTATE)))
+			HashMap<Integer, Integer> current = piecesCurrentState[currentPiece];
+			HashMap<Integer, Integer> solved = solvedPieces[currentPiece];
+			int horizontal = solved.get(HORIZONTAL) - current.get(HORIZONTAL);
+			int vertical = solved.get(VERTICAL) - current.get(VERTICAL);
+			if (!current.get(ROTATE).equals(solved.get(ROTATE)))
 			{
-				highlightButtonsTmp.put(ROTATE_BUTTON, 1);
+				// Each rotate click steps the animation by one within a block of 4, e.g. 1856 -> 1857 -> 1858 -> 1859 -> 1856
+				highlightButtonsTmp.put(ROTATE_BUTTON, Math.floorMod(solved.get(ROTATE) - current.get(ROTATE), 4));
 			}
-			else if (piecesCurrentState[currentPiece].get(HORIZONTAL) < solvedPieces[currentPiece].get(HORIZONTAL) - 4)
+			else if (Math.abs(horizontal) > TOLERANCE)
 			{
-				highlightButtonsTmp.put(RIGHT_BUTTON, 1);
+				highlightButtonsTmp.put(horizontal > 0 ? RIGHT_BUTTON : LEFT_BUTTON, clicksToGoal(horizontal));
 			}
-			else if (piecesCurrentState[currentPiece].get(HORIZONTAL) > solvedPieces[currentPiece].get(HORIZONTAL) + 4)
+			else if (Math.abs(vertical) > TOLERANCE)
 			{
-				highlightButtonsTmp.put(LEFT_BUTTON, 1);
-			}
-			else if (piecesCurrentState[currentPiece].get(VERTICAL) > solvedPieces[currentPiece].get(VERTICAL) + 4)
-			{
-				highlightButtonsTmp.put(UP_BUTTON, 1);
-			}
-			else if (piecesCurrentState[currentPiece].get(VERTICAL) < solvedPieces[currentPiece].get(VERTICAL) - 4)
-			{
-				highlightButtonsTmp.put(DOWN_BUTTON, 1);
+				highlightButtonsTmp.put(vertical > 0 ? DOWN_BUTTON : UP_BUTTON, clicksToGoal(vertical));
 			}
 		}
 
 		highlightButtons = highlightButtonsTmp;
+	}
+
+	private boolean isPlaced(Map<Integer, Integer> current, Map<Integer, Integer> solved)
+	{
+		return Math.abs(current.get(HORIZONTAL) - solved.get(HORIZONTAL)) <= TOLERANCE
+			&& Math.abs(current.get(VERTICAL) - solved.get(VERTICAL)) <= TOLERANCE
+			&& current.get(ROTATE).equals(solved.get(ROTATE));
+	}
+
+	private int clicksToGoal(int distance)
+	{
+		return (int) Math.ceil((Math.abs(distance) - TOLERANCE) / (double) PIXELS_PER_CLICK);
 	}
 
 	@Override
@@ -208,7 +180,7 @@ public class PuzzleStep extends DetailedQuestStep
 				continue;
 			}
 
-			Widget widget = client.getWidget(InterfaceID.DWARF_ROCK_SCHEMATICS_CONTROL, entry.getKey());
+			Widget widget = client.getWidget(entry.getKey());
 			if (widget != null)
 			{
 				if (widget.getId() == InterfaceID.DwarfRockSchematicsControl.DR_SELECT3)
@@ -223,6 +195,16 @@ public class PuzzleStep extends DetailedQuestStep
 				graphics.fill(widget.getBounds());
 				graphics.setColor(questHelper.getConfig().targetOverlayColor());
 				graphics.draw(widget.getBounds());
+
+				if (COUNTED_BUTTONS.contains(entry.getKey()))
+				{
+					String clicks = Integer.toString(entry.getValue());
+					Rectangle bounds = widget.getBounds();
+					graphics.setFont(FontManager.getRunescapeBoldFont());
+					FontMetrics metrics = graphics.getFontMetrics();
+					graphics.drawString(clicks, bounds.x + (bounds.width - metrics.stringWidth(clicks)) / 2,
+						bounds.y + (bounds.height + metrics.getAscent() - metrics.getDescent()) / 2);
+				}
 			}
 		}
 	}

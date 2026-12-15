@@ -301,7 +301,7 @@ public class MakingHistory extends BasicQuestHelper
 		PanelDetails ghostPanel = new PanelDetails("Find the scroll", Arrays.asList(talkToDroalak, talkToMelina, returnToDroalak), saphAmulet, ghostSpeakAmulet, portPhasmatysEntry);
 		ghostPanel.setLockingStep(ghostSteps);
 
-		PanelDetails finishingPanel = new PanelDetails("Finishing off", Arrays.asList(returnToJorral, talkToLathas, finishQuest));
+		PanelDetails finishingPanel = new PanelDetails("Finishing off", Arrays.asList(returnToJorral, talkToLathas, finishQuest), scroll, journal);
 
 		allSteps.add(chestPanel);
 		allSteps.add(fremPanel);

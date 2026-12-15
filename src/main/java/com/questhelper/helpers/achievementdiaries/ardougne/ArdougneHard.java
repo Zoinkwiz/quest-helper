@@ -58,10 +58,10 @@ import java.util.List;
 public class ArdougneHard extends ComplexStateQuestHelper
 {
 	// Items required
-	ItemRequirement rechargableJewelry, earthRune, lawRune, rope, smallFishingNet, palmSap, spade,
-		rake, seedDib, poisonIvySeed, mithBar, hammer, coins, shieldLeft, shieldRight, highEss, deathAccess, greeGree,
-		crystalTrink, newKey, mournerBoots, mournerGloves, mournerCloak, mournerTop, mournerTrousers, mournersOutfit,
-		gasMask, compost, papaya;
+	ItemRequirement rechargableJewelry, earthRune, lawRune, rope, smallFishingNet, huntsmansKit, redSallyEquipment,
+		palmSap, spade, rake, seedDib, poisonIvySeed, mithBar, hammer, coins, shieldLeft, shieldRight, highEss,
+		deathAccess, greeGree, crystalTrink, newKey, mournerBoots, mournerGloves, mournerCloak, mournerTop,
+		mournerTrousers, mournersOutfit, gasMask, compost, papaya;
 
 	// Items recommended
 	ItemRequirement papayaOrCompost, lockpick;
@@ -167,10 +167,15 @@ public class ArdougneHard extends ComplexStateQuestHelper
 		coins = new ItemRequirement("Coins", ItemCollections.COINS)
 			.showConditioned(new Conditions(notYanHouse, notYanPOH));
 		mithBar = new ItemRequirement("Mithril bars", ItemID.MITHRIL_BAR).showConditioned(notMithPlate);
-		hammer = new ItemRequirement("Hammer", ItemID.HAMMER)
+		hammer = new ItemRequirement("Hammer", ItemCollections.HAMMER)
 			.showConditioned(new Conditions(LogicType.OR, notMithPlate, notDragSquare)).isNotConsumed();
 		rope = new ItemRequirement("Rope", ItemID.ROPE).showConditioned(notRedSally).isNotConsumed();
 		smallFishingNet = new ItemRequirement("Small fishing net", ItemID.NET).showConditioned(notRedSally).isNotConsumed();
+		huntsmansKit = new ItemRequirement("Huntsman's kit", ItemID.HUNTSMANS_KIT).showConditioned(notRedSally)
+			.isNotConsumed();
+		huntsmansKit.setTooltip("Must contain a rope and small fishing net.");
+		redSallyEquipment = new ItemRequirements(LogicType.OR, "Rope and small fishing net, or Huntsman's kit",
+			new ItemRequirements(rope, smallFishingNet), huntsmansKit).showConditioned(notRedSally);
 		rechargableJewelry = new ItemRequirement("Skills necklace or Combat bracelet under 4 charges",
 			ItemCollections.RECHARGEABLE_NECK_BRACELET).showConditioned(notRecharge);
 		greeGree = new ItemRequirement("Karamja monkey greegree", ItemID.MM_MONKEY_GREEGREE_FOR_NORMAL_MONKEY)
@@ -178,6 +183,7 @@ public class ArdougneHard extends ComplexStateQuestHelper
 		lockpick = new ItemRequirement("Lockpick", ItemID.LOCKPICK).showConditioned(notStealChest).isNotConsumed();
 		shieldLeft = new ItemRequirement("Shield left half", ItemID.DRAGONSHIELD_A).showConditioned(notDragSquare);
 		shieldRight = new ItemRequirement("Shield right half", ItemID.DRAGONSHIELD_B).showConditioned(notDragSquare);
+		shieldRight.setTooltip("Can be bought from the Legends' Guild or Myths' Guild for 750,000 coins.");
 		deathAccess = new ItemRequirement("Access to the Death Altar",
 			ItemCollections.DEATH_ALTAR).showConditioned(notDeathRune).isNotConsumed();
 		deathAccess.setTooltip("Death Talisman/Tiara, Catalytic Talisman/Tiara, RC-skill cape or via Abyss");
@@ -203,7 +209,8 @@ public class ArdougneHard extends ComplexStateQuestHelper
 			.showConditioned(new Conditions(LogicType.OR, notPalmTree, notPoisonIvy)).isNotConsumed();
 		seedDib = new ItemRequirement("Seed dibber", ItemID.DIBBER)
 			.showConditioned(new Conditions(LogicType.OR, notPalmTree, notPoisonIvy)).isNotConsumed();
-		spade = new ItemRequirement("Spade", ItemID.SPADE).showConditioned(notPalmTree).isNotConsumed();
+		spade = new ItemRequirement("Spade", ItemID.SPADE)
+			.showConditioned(new Conditions(LogicType.OR, notPalmTree, notPoisonIvy)).isNotConsumed();
 		poisonIvySeed = new ItemRequirement("Poison ivy seed", ItemID.POISONIVY_BUSH_SEED).showConditioned(notPoisonIvy);
 		palmSap = new ItemRequirement("Palm tree sapling", ItemID.PLANTPOT_PALM_SAPLING).showConditioned(notPalmTree);
 		papaya = new ItemRequirement("Papaya fruit", ItemID.PAPAYA).showConditioned(notPalmTree);
@@ -259,7 +266,7 @@ public class ArdougneHard extends ComplexStateQuestHelper
 			"Smith a Mithril platebody in Yanille.", mithBar.quantity(5), hammer);
 
 		redSally = new ObjectStep(this, ObjectID.HUNTING_SAPLING_UP_RED, new WorldPoint(2474, 3239, 0),
-			"Catch a Red Salamander.", true, rope, smallFishingNet);
+			"Catch a Red Salamander.", true, redSallyEquipment);
 
 		recharge = new ObjectStep(this, ObjectID.LG_TOTEM_POLE_LEGENDS, new WorldPoint(2729, 3378, 0),
 			"Recharge some jewellery at the Totem pole in the Legends' Guild.", rechargableJewelry);
@@ -301,7 +308,7 @@ public class ArdougneHard extends ComplexStateQuestHelper
 		poisonIvy = new ObjectStep(this, ObjectID.FARMING_BUSH_PATCH_4, new WorldPoint(2618, 3226, 0),
 			"Plant and harvest poison ivy in the Ardougne Monastery bush patch. " +
 				"If you're waiting for it to grow and want to complete further tasks, use the tick box on panel.",
-			rake, seedDib, poisonIvySeed);
+			rake, spade, seedDib, poisonIvySeed);
 
 		palmTree = new ObjectStep(this, ObjectID.FARMING_FRUIT_TREE_PATCH_2, new WorldPoint(2490, 3180, 0),
 			"Check the health of a palm tree near Tree Gnome Village. " +
@@ -317,7 +324,7 @@ public class ArdougneHard extends ComplexStateQuestHelper
 	public List<ItemRequirement> getItemRequirements()
 	{
 		return Arrays.asList(coins.quantity(25000), earthRune.quantity(2), lawRune.quantity(2),
-			mithBar.quantity(5), hammer, rope, smallFishingNet, rechargableJewelry, greeGree, lockpick, shieldLeft,
+			mithBar.quantity(5), hammer, redSallyEquipment, rechargableJewelry, greeGree, lockpick, shieldLeft,
 			shieldRight, newKey, crystalTrink, mournersOutfit, highEss, deathAccess, spade, rake, palmSap, seedDib,
 			poisonIvySeed);
 	}
@@ -380,7 +387,7 @@ public class ArdougneHard extends ComplexStateQuestHelper
 		allSteps.add(palmSteps);
 
 		PanelDetails ivySteps = new PanelDetails("Monastery Poison Ivy", Collections.singletonList(poisonIvy),
-			new SkillRequirement(Skill.FARMING, 70, true), seedDib, rake, poisonIvySeed);
+			new SkillRequirement(Skill.FARMING, 70, true), seedDib, rake, spade, poisonIvySeed);
 		ivySteps.setDisplayCondition(notPoisonIvy);
 		ivySteps.setLockingStep(poisonIvyTask);
 		allSteps.add(ivySteps);
@@ -416,7 +423,7 @@ public class ArdougneHard extends ComplexStateQuestHelper
 		allSteps.add(plateSteps);
 
 		PanelDetails sallySteps = new PanelDetails("Red Salamander", Collections.singletonList(redSally),
-			new SkillRequirement(Skill.HUNTER, 59, true), rope, smallFishingNet);
+			new SkillRequirement(Skill.HUNTER, 59, true), redSallyEquipment);
 		sallySteps.setDisplayCondition(notRedSally);
 		sallySteps.setLockingStep(redSallyTask);
 		allSteps.add(sallySteps);

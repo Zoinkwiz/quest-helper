@@ -136,6 +136,7 @@ public class PortTaskStep extends ConditionalStep
 			super.addStep(and(noCargoYet, not(fromPortReq), onShip), sailBack);
 			super.addStep(and(noCargoYet, not(fromPortReq), onPandemonium), travelBack);
 			super.addStep(and(noCargoYet, not(fromPortReq), inPortSarim), recoverBoat);
+			this.stepsList.add(sailBack);
 			this.stepsList.add(travelBack);
 			this.stepsList.add(recoverBoat);
 		}

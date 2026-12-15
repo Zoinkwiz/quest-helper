@@ -478,7 +478,7 @@ public class ElementalWorkshopII extends BasicQuestHelper
 
 		climbStairs = new ObjectStep(this, ObjectID.ELEM_GANTRY_STAIRS, new WorldPoint(1949, 5149, 2),
 			"Climb up to the catwalk.");
-		climbDownStairs = new ObjectStep(this, ObjectID.ELEM_GANTRY_STAIRS_TOP, new WorldPoint(1949, 5149, 2),
+		climbDownStairs = new ObjectStep(this, ObjectID.ELEM_GANTRY_STAIRS_TOP,
 			"Climb down from the catwalk.");
 
 		openJunctionBox = new ObjectStep(this, ObjectID.ELEM2_PRESS_JUNCTION_BOX, new WorldPoint(1943, 5154, 3),

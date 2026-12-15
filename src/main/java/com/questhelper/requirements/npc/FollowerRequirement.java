@@ -29,6 +29,7 @@ package com.questhelper.requirements.npc;
 import com.questhelper.requirements.AbstractRequirement;
 import com.questhelper.util.Utils;
 import net.runelite.api.Client;
+import net.runelite.api.NPC;
 
 import javax.annotation.Nonnull;
 import java.util.ArrayList;
@@ -59,6 +60,13 @@ public class FollowerRequirement extends AbstractRequirement
 	@Override
 	public boolean check(Client client)
 	{
+		// The follower stays the player's follower while it's busy (e.g. a cat chasing a rat), unlike its interacting target
+		NPC follower = client.getFollower();
+		if (follower != null && followers.contains(follower.getId()))
+		{
+			return true;
+		}
+
 		return client.getTopLevelWorldView().npcs()
 			.stream()
 			.filter(npc -> npc.getInteracting() != null) // we need this check because Client#getLocalPlayer is Nullable

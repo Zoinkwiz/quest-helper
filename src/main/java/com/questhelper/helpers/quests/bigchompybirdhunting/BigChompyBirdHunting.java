@@ -210,8 +210,8 @@ public class BigChompyBirdHunting extends BasicQuestHelper
 		chompyNearby = new NpcHintArrowRequirement(NpcID.CHOMPYBIRD);
 		deadChompyNearby = new NpcCondition(NpcID.CHOMPYBIRD_DEAD);
 
-		rantzWantsOnion = new Conditions(true, new DialogRequirement("wants Onion wiv mine"));
-		rantzWantsPotato = new Conditions(true, new DialogRequirement("wants Potato wiv mine"));
+		rantzWantsOnion = new Conditions(true, new DialogRequirement("wants Onion"));
+		rantzWantsPotato = new Conditions(true, new DialogRequirement("wants Potato"));
 		knowWhatRantzWants = new Conditions(LogicType.OR, rantzWantsOnion, rantzWantsPotato);
 
 		bugsWantsCabbage = new Conditions(true, new DialogRequirement("has to have cabbage wiv mine"));

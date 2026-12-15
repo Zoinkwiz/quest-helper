@@ -75,6 +75,7 @@ public class MakeEvilStew extends DetailedOwnerStep
 		if (!inEvilDaveRoom.check(client))
 		{
 			startUpStep(enterBasement);
+			return;
 		}
 
 		catchRats.setRequirements(Collections.singletonList(cat));

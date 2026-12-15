@@ -26,7 +26,9 @@
  */
 package com.questhelper.requirements.item;
 
+import com.questhelper.QuestHelperConfig;
 import com.questhelper.collections.ItemCollections;
+import java.awt.Color;
 import net.runelite.api.Client;
 
 import java.util.List;
@@ -78,5 +80,22 @@ public class FollowerItemRequirement extends ItemRequirement
 		}
 
 		return super.check(client);
+	}
+
+	@Override
+	public Color getColor(Client client, QuestHelperConfig config)
+	{
+		// A matching follower counts the same as having the item on you
+		boolean match = client.getTopLevelWorldView().npcs().stream()
+			.filter(npc -> npc.getInteracting() != null)
+			.filter(npc -> npc.getInteracting() == client.getLocalPlayer())
+			.anyMatch(npc -> followerIDs.contains(npc.getId()));
+
+		if (match)
+		{
+			return config.passColour();
+		}
+
+		return super.getColor(client, config);
 	}
 }

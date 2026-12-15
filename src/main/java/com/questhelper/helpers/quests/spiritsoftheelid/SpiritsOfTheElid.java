@@ -86,8 +86,8 @@ public class SpiritsOfTheElid extends BasicQuestHelper
 		steps.put(0, speakToAwusah);
 		steps.put(10, speakToGhaslor);
 		ConditionalStep getRobesAndKey = new ConditionalStep(this, openCupboard);
-		getRobesAndKey.addStep(new Conditions(robeOfElidinisTop, robeOfElidinisBottom, ancestralKey), enterCave);
-		getRobesAndKey.addStep(new Conditions(robeOfElidinisTop, robeOfElidinisBottom), telegrabKey);
+		getRobesAndKey.addStep(new Conditions(robeOfElidinisTop.alsoCheckBank(), robeOfElidinisBottom.alsoCheckBank(), ancestralKey.alsoCheckBank()), enterCave);
+		getRobesAndKey.addStep(new Conditions(robeOfElidinisTop.alsoCheckBank(), robeOfElidinisBottom.alsoCheckBank()), telegrabKey);
 		getRobesAndKey.addStep(new Conditions(hasTornRobeTop, robeOfElidinisBottom), useNeedleTornRobesTop);
 		getRobesAndKey.addStep(new Conditions(tornRobeBottom, hasTornRobeTop), useNeedleTornRobes);
 		steps.put(20, getRobesAndKey);

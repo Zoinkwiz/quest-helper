@@ -232,6 +232,7 @@ public class ThroneOfMiscellania extends BasicQuestHelper
 		bow.setTooltip("You will lose this bow");
 		bow.setHighlightInInventory(true);
 		bowOrCake = new ItemRequirements(LogicType.OR, "Either a shortbow or longbow (if courting Astrid), or a cake (if courting Brand)", bow, cake);
+		bowOrCake.setTooltip("You will lose this item");
 		runRestoreItems = new ItemRequirement("Potions/Items to restore run energy", ItemCollections.RUN_RESTORE_ITEMS);
 		dramenStaff = new ItemRequirement("Dramen staff if travelling via Fairy Ring CIP", ItemCollections.FAIRY_STAFF).isNotConsumed();
 		rellekkaTeleport = new ItemRequirement("Miscellania teleport (Fairy Ring (CIP), tablet, lyre)", ItemCollections.FAIRY_STAFF);

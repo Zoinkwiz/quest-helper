@@ -55,6 +55,7 @@ public class AskAboutFishCake extends NpcStep
 		boolean askedAboutCod = client.getVarbitValue(VarbitID.HUNDRED_PIRATE_COD_INTRO) == 1;
 
 		choices = new DialogChoiceSteps();
+		addDialogStep("Can we talk about what happened in the dining room?");
 		addDialogStep("Protecting the Pirate");
 		if (!askedAboutCod)
 		{

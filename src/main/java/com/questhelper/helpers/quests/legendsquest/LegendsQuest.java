@@ -41,6 +41,7 @@ import com.questhelper.requirements.item.ItemRequirement;
 import com.questhelper.requirements.item.ItemRequirements;
 import com.questhelper.requirements.npc.DialogRequirement;
 import com.questhelper.requirements.npc.NpcInteractingRequirement;
+import com.questhelper.requirements.player.CombatLevelRequirement;
 import com.questhelper.requirements.player.SkillRequirement;
 import com.questhelper.requirements.player.SpellbookRequirement;
 import com.questhelper.requirements.quest.QuestPointRequirement;
@@ -466,7 +467,7 @@ public class LegendsQuest extends BasicQuestHelper
 		sketch.setTooltip("You can get another by summoning Gujuo with the Bullroarer again");
 
 		bullroarer = new ItemRequirement("Bullroarer", ItemID.BULLROARER);
-		bullroarer.setTooltip("You can get another by using a complete Radimus notes on a Jungle Forester");
+		bullroarer.setTooltip("You can get another by using the complete Radimus notes on a Jungle Forester");
 		bullroarerHighlight = bullroarer.highlighted();
 
 		lockpick = new ItemRequirement("Lockpick (multiple in case they break)", ItemID.LOCKPICK).isNotConsumed();
@@ -912,20 +913,20 @@ public class LegendsQuest extends BasicQuestHelper
 		doSketchWest = new DetailedQuestStep(this, new WorldPoint(2791, 2917, 0),
 			"", anyNotesHighlighted, papyrus, charcoal);
 		doSketchWest.addDialogStep("Start Mapping Kharazi Jungle.");
-		sketchWest = new ConditionalStep(this, moveToWest, "Stand in the west of the Kharazi Jungle and right-click complete the Radimus note.");
+		sketchWest = new ConditionalStep(this, moveToWest, "Stand in the west of the Kharazi Jungle and right-click complete the Radimus notes.");
 		((ConditionalStep) sketchWest).addStep(inWest, doSketchWest);
 
 		// TODO: Validate that these coordinates we use for "move to middle" are sane
 		moveToMiddle = new TileStep(this, new WorldPoint(2852, 2915, 0), "", anyNotes, papyrus, charcoal);
 		doSketchMiddle = new DetailedQuestStep(this, new WorldPoint(2852, 2915, 0), "", anyNotesHighlighted, papyrus, charcoal);
 		doSketchMiddle.addDialogStep("Start Mapping Kharazi Jungle.");
-		sketchMiddle = new ConditionalStep(this, moveToMiddle, "Stand in the middle of the Kharazi Jungle and right-click complete the Radimus note.");
+		sketchMiddle = new ConditionalStep(this, moveToMiddle, "Stand in the middle of the Kharazi Jungle and right-click complete the Radimus notes.");
 		((ConditionalStep) sketchMiddle).addStep(inMiddle, doSketchMiddle);
 
 		moveToEast = new TileStep(this, new WorldPoint(2910, 2916, 0), "", anyNotes, papyrus, charcoal);
 		doSketchEast = new DetailedQuestStep(this, new WorldPoint(2910, 2916, 0), "", anyNotesHighlighted, papyrus, charcoal);
 		doSketchEast.addDialogStep("Start Mapping Kharazi Jungle.");
-		sketchEast = new ConditionalStep(this, moveToEast, "Stand in the east of the Kharazi Jungle and right-click complete the Radimus note.");
+		sketchEast = new ConditionalStep(this, moveToEast, "Stand in the east of the Kharazi Jungle and right-click complete the Radimus notes.");
 		((ConditionalStep) sketchEast).addStep(inEast, doSketchEast);
 
 		useNotes = new NpcStep(this, NpcID.JUNGLEFORESTER_M, new WorldPoint(2867, 2942, 0),
@@ -987,7 +988,7 @@ public class LegendsQuest extends BasicQuestHelper
 		useSoul.addIcon(ItemID.SOULRUNE);
 		useMind = new ObjectStep(this, ObjectID.LGANCIENTWALLDOOR, new WorldPoint(2779, 9305, 0), "Use a Mind Rune on the marked wall.", mindRuneHighlight);
 		useMind.addIcon(ItemID.MINDRUNE);
-		useEarth = new ObjectStep(this, ObjectID.LGANCIENTWALLDOOR, new WorldPoint(2779, 9305, 0), "Use a Earth Rune on the marked wall.", earthRuneHighlight);
+		useEarth = new ObjectStep(this, ObjectID.LGANCIENTWALLDOOR, new WorldPoint(2779, 9305, 0), "Use an Earth Rune on the marked wall.", earthRuneHighlight);
 		useEarth.addIcon(ItemID.EARTHRUNE);
 		useLaw = new ObjectStep(this, ObjectID.LGANCIENTWALLDOOR, new WorldPoint(2779, 9305, 0), "Use a Law Rune on the marked wall.", lawRuneHighlight);
 		useLaw.addIcon(ItemID.LAWRUNE);
@@ -996,7 +997,7 @@ public class LegendsQuest extends BasicQuestHelper
 
 		useSapphire = new ObjectStep(this, ObjectID.LG_GEMPLACEROCK, new WorldPoint(2781, 9291, 0), "Use a sapphire on the south-east carved rock. If you have already, search it instead.", sapphireHighlighted);
 		useSapphire.addIcon(ItemID.SAPPHIRE);
-		useEmerald = new ObjectStep(this, ObjectID.LG_GEMPLACEROCK, new WorldPoint(2757, 9297, 0), "Use a emerald on the west carved rock. If you have already, search it instead.", emeraldHighlighted);
+		useEmerald = new ObjectStep(this, ObjectID.LG_GEMPLACEROCK, new WorldPoint(2757, 9297, 0), "Use an emerald on the west carved rock. If you have already, search it instead.", emeraldHighlighted);
 		useEmerald.addIcon(ItemID.EMERALD);
 		useRuby = new ObjectStep(this, ObjectID.LG_GEMPLACEROCK, new WorldPoint(2767, 9289, 0), "Use a ruby on the south-west carved rock. If you have already, search it instead.", rubyHighlighted);
 		useRuby.addIcon(ItemID.RUBY);
@@ -1010,7 +1011,7 @@ public class LegendsQuest extends BasicQuestHelper
 		useTopaz.addIcon(ItemID.RED_TOPAZ);
 
 		waitForBook = new DetailedQuestStep(this, "Wait for the binding book to appear.");
-		pickUpBook = new ItemStep(this, "Pick up the binding book", bindingBook);
+		pickUpBook = new ItemStep(this, "Pick up the binding book.", bindingBook);
 		pickUpBook.addSubSteps(waitForBook);
 
 		makeBowl = new DetailedQuestStep(this, "Travel to an anvil and make a gold bowl.", goldBar2, sketch, hammer);
@@ -1028,7 +1029,7 @@ public class LegendsQuest extends BasicQuestHelper
 		talkToGujuoWithBowl = new NpcStep(this, NpcID.GUJUO, "Talk to Gujuo to bless the gold bowl.", prayer42, prayerPotions);
 		talkToGujuoWithBowl.addDialogSteps("Yes, I'd like you to bless my gold bowl.", "Yes please!");
 
-		useMacheteOnReeds = new ObjectStep(this, ObjectID.TALL_REEDS, new WorldPoint(2836, 2916, 0), "Use a machete on the tall reeds next the Kharazi's water pool.", macheteHighlighted);
+		useMacheteOnReeds = new ObjectStep(this, ObjectID.TALL_REEDS, new WorldPoint(2836, 2916, 0), "Use a machete on the tall reeds next to the Kharazi's water pool.", macheteHighlighted);
 		useMacheteOnReeds.addIcon(ItemID.MACHETTE);
 		useReedOnPool = new ObjectStep(this, ObjectID.SACRED_WATER, new WorldPoint(2838, 2916, 0), "Use the reed on the water pool.", reed, goldBowlBlessed);
 		useReedOnPool.addIcon(ItemID.REED_HOLLOW);
@@ -1062,7 +1063,7 @@ public class LegendsQuest extends BasicQuestHelper
 		plantSeed = new ObjectStep(this, ObjectID.FERTILESOIL, new WorldPoint(2779, 2917, 0), "Plant the seeds in fertile soil.", germinatedSeedsHighlighted);
 		plantSeed.addIcon(ItemID.YOMMISEEDS_GERM);
 
-		useMacheteOnReedsAgain = new ObjectStep(this, ObjectID.TALL_REEDS, new WorldPoint(2836, 2916, 0), "Use a machete on the tall reeds next the Kharazi's water pool.", macheteHighlighted);
+		useMacheteOnReedsAgain = new ObjectStep(this, ObjectID.TALL_REEDS, new WorldPoint(2836, 2916, 0), "Use a machete on the tall reeds next to the Kharazi's water pool.", macheteHighlighted);
 		useMacheteOnReedsAgain.addIcon(ItemID.MACHETTE);
 		useReedOnPoolAgain = new ObjectStep(this, ObjectID.SACRED_WATER, new WorldPoint(2838, 2916, 0), "Use the reed on the water pool.", reed, goldBowlBlessed);
 		useReedOnPoolAgain.addIcon(ItemID.REED_HOLLOW);
@@ -1083,7 +1084,7 @@ public class LegendsQuest extends BasicQuestHelper
 			combatGear, normalSpellbook);
 
 		addArdrigal = new DetailedQuestStep(this, "Add ardrigal and snake weed to a vial of water to make a bravery potion.", ardrigal, vialOfWater);
-		addSnake = new DetailedQuestStep(this, "Add snake weed to the ardigal mixture.", ardrigalMixture, snakeWeed);
+		addSnake = new DetailedQuestStep(this, "Add snake weed to the ardrigal mixture.", ardrigalMixture, snakeWeed);
 		addArdrigalToSnake = new DetailedQuestStep(this, "Add ardrigal to the snakeweed mixture.", snakeMixture, ardrigal);
 		addArdrigal.addSubSteps(addSnake, addArdrigalToSnake);
 
@@ -1220,7 +1221,7 @@ public class LegendsQuest extends BasicQuestHelper
 
 		useWaterOnTree = new ObjectStep(this, ObjectID.YOMMITREE_SAPLING, "Use the golden bowl on the sapling.", goldBowlFullHighlighted);
 		useWaterOnTree.addIcon(ItemID.GOLDBOWLBLESS_PURE);
-		useMacheteOnReedsEnd = new ObjectStep(this, ObjectID.TALL_REEDS, new WorldPoint(2836, 2916, 0), "Use a machete on the tall reeds next the Kharazi's water pool.", macheteHighlighted, goldBowlBlessed);
+		useMacheteOnReedsEnd = new ObjectStep(this, ObjectID.TALL_REEDS, new WorldPoint(2836, 2916, 0), "Use a machete on the tall reeds next to the Kharazi's water pool.", macheteHighlighted, goldBowlBlessed);
 		useMacheteOnReedsEnd.addIcon(ItemID.MACHETTE);
 		useReedOnPoolEnd = new ObjectStep(this, ObjectID.SACRED_WATER, new WorldPoint(2838, 2916, 0), "Use the reed on the water pool.", reed, goldBowlBlessed);
 		useReedOnPoolEnd.addIcon(ItemID.REED_HOLLOW);
@@ -1245,9 +1246,9 @@ public class LegendsQuest extends BasicQuestHelper
 			yommiTotemHighlighted, combatGear);
 		useTotemOnTotem.addAlternateObjects(ObjectID.LG_ORD_TOTEM_POLE);
 		useTotemOnTotem.addIcon(ItemID.THTOTEMPOLE);
-		killRanalph = new NpcStep(this, NpcID.RANALPH_DEVERE, "Kill Ranalph.");
-		killIrvig = new NpcStep(this, NpcID.IRVIG_SENAY, "Kill Irvig.");
-		killSan = new NpcStep(this, NpcID.SAN_TOJALON, "Kill San.");
+		killRanalph = new NpcStep(this, NpcID.RANALPH_DEVERE, "Kill Ranalph Devere.");
+		killIrvig = new NpcStep(this, NpcID.IRVIG_SENAY, "Kill Irvig Senay.");
+		killSan = new NpcStep(this, NpcID.SAN_TOJALON, "Kill San Tojalon.");
 		defeatDemon = new NpcStep(this, NpcID.NEZIKCHENED, "Defeat Nezikchened.");
 
 		useTotemOnTotemAgain = new ObjectStep(this, ObjectID.LG_TOTEM_POLE_EVIL, new WorldPoint(2852, 2917, 0), "Use the new totem on one of the corrupted totems.", yommiTotemHighlighted);
@@ -1276,7 +1277,7 @@ public class LegendsQuest extends BasicQuestHelper
 	@Override
 	public List<String> getCombatRequirements()
 	{
-		return Arrays.asList("Nezikchened (level 187) 3 times", "Ranalph Devere (level 92)", "Irvig Senay (level 100)", "San Tojalon (level 106)");
+		return Arrays.asList("Nezikchened (level 187) 3 times", "Ranalph Devere (level 92) 2 times", "Irvig Senay (level 100) 2 times", "San Tojalon (level 106) 2 times");
 	}
 
 	@Override
@@ -1288,7 +1289,7 @@ public class LegendsQuest extends BasicQuestHelper
 	@Override
 	public List<ItemReward> getItemRewards()
 	{
-		return Collections.singletonList(new ItemReward("30,000 experience in four skills of your choice (limited to Attack, Defence, Strength, Hitpoints, Prayer, Magic, Woodcutting, Crafting, Smithing, Herblore, Agility or Thieving", -1, 4)); //4447 Is placeholder for filtering.
+		return Collections.singletonList(new ItemReward("30,000 experience in four skills of your choice (limited to Attack, Defence, Strength, Hitpoints, Prayer, Magic, Woodcutting, Crafting, Smithing, Herblore, Agility or Thieving)", -1, 4)); //4447 Is placeholder for filtering.
 	}
 
 	@Override
@@ -1400,5 +1401,13 @@ public class LegendsQuest extends BasicQuestHelper
 		req.add(new SkillRequirement(Skill.THIEVING, 50, true));
 		req.add(new SkillRequirement(Skill.WOODCUTTING, 50, true));
 		return req;
+	}
+
+	@Override
+	public List<Requirement> getGeneralRecommended()
+	{
+		return List.of(
+			new CombatLevelRequirement(65)
+		);
 	}
 }

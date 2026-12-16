@@ -1165,7 +1165,7 @@ public class LegendsQuest extends BasicQuestHelper
 
 
 		useSpellOnDoor = new ObjectStep(this, ObjectID.LGMAGICTRIALGATECLOSED, new WorldPoint(2763, 9314, 0), "Cast a charge orb spell on the ancient gate.", chargeOrbRunes, unpoweredOrb, normalSpellbook);
-		useSpellOnDoor.addWidgetHighlight(218, 41);		useSpellOnDoor.addSpellHighlight(NormalSpells.CHARGE_WATER_ORB);
+		useSpellOnDoor.addSpellHighlight(NormalSpells.CHARGE_WATER_ORB);
 		useSpellOnDoor.addSpellHighlight(NormalSpells.CHARGE_AIR_ORB);
 		useSpellOnDoor.addSpellHighlight(NormalSpells.CHARGE_EARTH_ORB);
 		useSpellOnDoor.addSpellHighlight(NormalSpells.CHARGE_FIRE_ORB);

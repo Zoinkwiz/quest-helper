@@ -424,7 +424,7 @@ public class LegendsQuest extends BasicQuestHelper
 		caveRoom5P1 = new Zone(new WorldPoint(2753, 9281, 0), new WorldPoint(2785, 9299, 0));
 		caveRoom5P2 = new Zone(new WorldPoint(2754, 9300, 0), new WorldPoint(2778, 9307, 0));
 		caveRoom5P3 = new Zone(new WorldPoint(2754, 9308, 0), new WorldPoint(2771, 9313, 0));
-		caveRoom6P1 = new Zone(new WorldPoint(2754, 9316, 0), new WorldPoint(2771, 9340, 0));
+		caveRoom6P1 = new Zone(new WorldPoint(2754, 9314, 0), new WorldPoint(2771, 9340, 0));
 		caveRoom6P2 = new Zone(new WorldPoint(2772, 9316, 0), new WorldPoint(2779, 9330, 0));
 		caves = new Zone(new WorldPoint(2749, 9275, 0), new WorldPoint(2817, 9345, 0));
 		fire1 = new Zone(new WorldPoint(2789, 9325, 0), new WorldPoint(2796, 9332, 0));
@@ -934,6 +934,7 @@ public class LegendsQuest extends BasicQuestHelper
 				"consider grabbing a Vanilla Pod from a Vanilla plant in the south west of the Kharazi.",
 			true, completeNotesHighlighted);
 		useNotes.addAlternateNpcs(NpcID.JUNGLEFORESTER_F);
+		useNotes.setMaxRoamRange(100);
 		useNotes.addIcon(ItemID.THKARAMJAMAP);
 		useNotes.addDialogStep("Go ahead, make a copy!");
 		enterJungleWithRoarer = new DetailedQuestStep(this, "Re-enter the Kharazi Jungle. You'll need to cut through some trees and bushes to enter.", completeNotes, bullroarer, axe, machete, lockpick, pickaxe, soulRune, mindRune, earthRune, lawRune2, opal, jade, topaz, sapphire, emerald, ruby, diamond);
@@ -966,13 +967,15 @@ public class LegendsQuest extends BasicQuestHelper
 			"Search the bookcase and slide past it.");
 		enterBookcase.addDialogStep("Yes please, I love crevices!");
 
-		enterGate1 = new ObjectStep(this, ObjectID.LGLOCKPICKGATEBOTTOML, new WorldPoint(2810, 9332, 0), "Right-click search the gate.", lockpick);
+		enterGate1 = new ObjectStep(this, ObjectID.LGLOCKPICKGATEBOTTOML, new WorldPoint(2810, 9332, 0), "Right-click search the gate.", true, lockpick)
+			.addAlternateObjects(ObjectID.LGLOCKPICKGATEBOTTOMR);
 
 		// Stone boulder objects:
 		// First one: 2919
 		// Second one: 2920 (highlight when in 2809, 9325 and 2810, 9326)
 		// Third one: 2921	(highlight when in 2809, 9321 and 2810, 9322)
-		enterGate2Door = new ObjectStep(this, ObjectID.LGSTRENGTHTRIALGATEL, new WorldPoint(2810, 9314, 0), "", pickaxe);
+		enterGate2Door = new ObjectStep(this, ObjectID.LGSTRENGTHTRIALGATEL, new WorldPoint(2810, 9314, 0), "", true, pickaxe)
+			.addAlternateObjects(ObjectID.LGSTRENGTHTRIALGATER);
 		enterGate2Door.addDialogStep("Yes, I'm very strong, I'll force them open.");
 		enterGate2Boulder1 = new ObjectStep(this, ObjectID.MINE_TEST_BOULDER1, new WorldPoint(2810, 9328, 0), "", pickaxe);
 		enterGate2Boulder2 = new ObjectStep(this, ObjectID.MINE_TEST_BOULDER2, new WorldPoint(2810, 9324, 0), "", pickaxe);

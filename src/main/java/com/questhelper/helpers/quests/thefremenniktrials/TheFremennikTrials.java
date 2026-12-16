@@ -175,19 +175,33 @@ public class TheFremennikTrials extends BasicQuestHelper
 		sigmundTask.addStep(legendaryCocktail, bringCocktailToManni);
 		sigmundTask.addStep(promissoryNote, bringNoteToThora);
 
-		sigmundTask.addStep(new Conditions(talkedToThoraForSigmund, noRockAskeladdenNearby), talkToAskeladdenForSigmund2);
-		sigmundTask.addStep(talkedToThoraForSigmund, talkToAskeladdenForSigmund);
-		sigmundTask.addStep(talkedToManniForSigmund, talkToThoraForSigmund);
-		sigmundTask.addStep(talkedToThorvaldForSigmund, talkToManniForSigmund);
-		sigmundTask.addStep(talkedToPeerForSigmund, talkToThorvaldForSigmund);
-		sigmundTask.addStep(talkedToSwensenForSigmund, talkToPeerForSigmund);
-		sigmundTask.addStep(talkedToFishermanForSigmund, talkToSwenesenForSigmund);
-		sigmundTask.addStep(talkedToSkulgrimenForSigmund, talkToFishermanForSigmund);
-		sigmundTask.addStep(talkedToSigliForSigmund, talkToSkulgrimenForSigmund);
-		sigmundTask.addStep(talkedToBrundtForSigmund, talkToSigliForSigmund);
-		sigmundTask.addStep(talkedToYsra, talkToBrundtForSigmund);
-		sigmundTask.addStep(talkedToOlafForSigmund, talkToYsra);
-		sigmundTask.addStep(talkedToSailor, talkToOlafForSigmund);
+		// The merchant's trial is a chain: a saved step only counts once every step before it is done too, so a
+		// generic line (e.g. "Sounds good to me." in another quest) can't make the helper skip ahead.
+		Requirement chainSailor = new Conditions(getFlower, talkedToSailor);
+		Requirement chainOlaf = new Conditions(chainSailor, talkedToOlafForSigmund);
+		Requirement chainYsra = new Conditions(chainOlaf, talkedToYsra);
+		Requirement chainBrundt = new Conditions(chainYsra, talkedToBrundtForSigmund);
+		Requirement chainSigli = new Conditions(chainBrundt, talkedToSigliForSigmund);
+		Requirement chainSkulgrimen = new Conditions(chainSigli, talkedToSkulgrimenForSigmund);
+		Requirement chainFisherman = new Conditions(chainSkulgrimen, talkedToFishermanForSigmund);
+		Requirement chainSwensen = new Conditions(chainFisherman, talkedToSwensenForSigmund);
+		Requirement chainPeer = new Conditions(chainSwensen, talkedToPeerForSigmund);
+		Requirement chainThorvald = new Conditions(chainPeer, talkedToThorvaldForSigmund);
+		Requirement chainManni = new Conditions(chainThorvald, talkedToManniForSigmund);
+		Requirement chainThora = new Conditions(chainManni, talkedToThoraForSigmund);
+		sigmundTask.addStep(new Conditions(chainThora, noRockAskeladdenNearby), talkToAskeladdenForSigmund2);
+		sigmundTask.addStep(chainThora, talkToAskeladdenForSigmund);
+		sigmundTask.addStep(chainManni, talkToThoraForSigmund);
+		sigmundTask.addStep(chainThorvald, talkToManniForSigmund);
+		sigmundTask.addStep(chainPeer, talkToThorvaldForSigmund);
+		sigmundTask.addStep(chainSwensen, talkToPeerForSigmund);
+		sigmundTask.addStep(chainFisherman, talkToSwenesenForSigmund);
+		sigmundTask.addStep(chainSkulgrimen, talkToFishermanForSigmund);
+		sigmundTask.addStep(chainSigli, talkToSkulgrimenForSigmund);
+		sigmundTask.addStep(chainBrundt, talkToSigliForSigmund);
+		sigmundTask.addStep(chainYsra, talkToBrundtForSigmund);
+		sigmundTask.addStep(chainOlaf, talkToYsra);
+		sigmundTask.addStep(chainSailor, talkToOlafForSigmund);
 		sigmundTask.addStep(getFlower, talkToSailor);
 		sigmundTask.setLockingCondition(finishedSigmundTask);
 
@@ -474,7 +488,9 @@ public class TheFremennikTrials extends BasicQuestHelper
 		finishedSigliTask = new RuneliteRequirement(configManager, "fremmytrialsfinishedsigli",
 			new Conditions(true, LogicType.OR,
 				new ChatMessageRequirement("Congratulations! You have completed the Hunter's Trial!"),
-				new WidgetTextRequirement(InterfaceID.Questjournal.TEXTLAYER, true, "I now have the Hunter's vote")
+				new WidgetTextRequirement(InterfaceID.Questjournal.TEXTLAYER, true, "I now have the Hunter's vote"),
+				new DialogRequirement("I would be honoured to speak out for you to our council of elders"),
+				new DialogRequirement("Anyone brave enough to hunt and defeat the Draugen will be a great addition to our clan")
 			)
 		);
 
@@ -523,15 +539,17 @@ public class TheFremennikTrials extends BasicQuestHelper
 			new WidgetTextRequirement(InterfaceID.Questjournal.TEXTLAYER, true, "<col=000080>The hunter<col=000080> is looking for a <col=800000>custom bow string<col=000080>...")
 			));
 
-		talkedToSkulgrimenForSigmund = new RuneliteRequirement(configManager, "fremmytrialssigmundskulgrimen",
+		// "Sounds good to me." and "I'll see what I can do." are common lines, so they only count while that
+		// conversation is open and the step before is done (new keys: the old ones could be set by other quests)
+		talkedToSkulgrimenForSigmund = new RuneliteRequirement(configManager, "fremmytrialssigmundskulgrimen2",
 			new Conditions(true, LogicType.OR,
-			new DialogRequirement("Sounds good to me."),
+			new Conditions(talkedToSigliForSigmund, new DialogRequirement(null, true, "Sounds good to me.")),
 			new WidgetTextRequirement(InterfaceID.Questjournal.TEXTLAYER, true, "<col=000080>The <col=800000>armourer<col=000080> is looking for a <col=800000>rare inedible fish<col=000080>...")
 			));
 
-		talkedToFishermanForSigmund = new RuneliteRequirement(configManager, "fremmytrialssigmundfisherman",
+		talkedToFishermanForSigmund = new RuneliteRequirement(configManager, "fremmytrialssigmundfisherman2",
 			new Conditions(true, LogicType.OR,
-			new DialogRequirement("I'll see what I can do."),
+			new Conditions(talkedToSkulgrimenForSigmund, new DialogRequirement(null, true, "I'll see what I can do.")),
 			new WidgetTextRequirement(InterfaceID.Questjournal.TEXTLAYER, true, "<col=000080>The <col=800000>fisherman<col=000080> is looking for a <col=800000>map of fishing spots<col=000080>..."))
 		);
 
@@ -573,6 +591,7 @@ public class TheFremennikTrials extends BasicQuestHelper
 		finishedSigmundTask = new RuneliteRequirement(configManager, "fremmytrialssigmundfinished",
 			new Conditions(true, LogicType.OR,
 			new ChatMessageRequirement("Congratulations! You have completed the Merchant's Trial!"),
+			new DialogRequirement("I have no choice but to recommend you to the council of elders"),
 			new WidgetTextRequirement(InterfaceID.Questjournal.TEXTLAYER, true, "I now have the Merchant's vote")));
 
 		syncedSigmund = new Conditions(LogicType.OR, getFlower, talkedToSailor, talkedToOlafForSigmund, talkedToYsra, talkedToBrundtForSigmund, talkedToSigliForSigmund, talkedToSkulgrimenForSigmund,
@@ -598,6 +617,9 @@ public class TheFremennikTrials extends BasicQuestHelper
 			new Conditions(true, LogicType.OR,
 			new ChatMessageRequirement("Congratulations! You have completed the warrior's trial!"),
 				new ChatMessageRequirement("Congratulations! You have completed the warriors trial!"),
+				new ChatMessageRequirement("Congratulations! You have passed the warrior's trial!"),
+				new DialogRequirement("I would be honoured to represent you to the council as worthy of being a Fremennik"),
+				new DialogRequirement("Absolutely! I watched the entire battle, and was extremely impressed with your bravery"),
 			new WidgetTextRequirement(InterfaceID.Questjournal.TEXTLAYER, true, "I now have the Warrior's vote"))
 		);
 
@@ -632,12 +654,12 @@ public class TheFremennikTrials extends BasicQuestHelper
 			new DialogRequirement("So I can bring nothing with me when I enter your house?"),
 			new WidgetTextRequirement(InterfaceID.Questjournal.TEXTLAYER, true, "Seer<col=000080> will vote for me if")));
 
-		isMind = new Conditions(true, new WidgetTextRequirement(229, 1, "My first is in mage"));
-		isTree = new Conditions(true, new WidgetTextRequirement(229, 1, "My first is in tar"));
-		isLife = new Conditions(true, new WidgetTextRequirement(229, 1, "My first is in well"));
-		isFire = new Conditions(true, new WidgetTextRequirement(229, 1, "My first is in fish"));
-		isTime = new Conditions(true, new WidgetTextRequirement(229, 1, "My first is in water"));
-		isWind = new Conditions(true, new WidgetTextRequirement(229, 1, "My first is in wizard"));
+		isMind = new Conditions(true, new WidgetTextRequirement(InterfaceID.Messagebox.TEXT, "My first is in mage"));
+		isTree = new Conditions(true, new WidgetTextRequirement(InterfaceID.Messagebox.TEXT, "My first is in tar"));
+		isLife = new Conditions(true, new WidgetTextRequirement(InterfaceID.Messagebox.TEXT, "My first is in well"));
+		isFire = new Conditions(true, new WidgetTextRequirement(InterfaceID.Messagebox.TEXT, "My first is in fish"));
+		isTime = new Conditions(true, new WidgetTextRequirement(InterfaceID.Messagebox.TEXT, "My first is in water"));
+		isWind = new Conditions(true, new WidgetTextRequirement(InterfaceID.Messagebox.TEXT, "My first is in wizard"));
 
 		inPeerEntrance = new ZoneRequirement(peerEntrance);
 		inPeerUpstairs = new ZoneRequirement(peerUpstairs);

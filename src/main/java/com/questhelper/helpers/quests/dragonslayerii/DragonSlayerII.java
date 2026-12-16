@@ -1258,7 +1258,8 @@ public class DragonSlayerII extends BasicQuestHelper
 		req.add(new SkillRequirement(Skill.THIEVING, 60));
 		req.add(new SkillRequirement(Skill.CONSTRUCTION, 50));
 		req.add(new SkillRequirement(Skill.HITPOINTS, 50));
-		req.add(new ItemRequirement("Unlocked the Ancient Caverns during Barbarian Training", -1, -1));
+		req.add(new VarbitRequirement(VarbitID.BRUT_CRAFT_SHIP, Operation.GREATER_EQUAL, 1,
+			"Started the pyre ship portion of the Barbarian Training miniquest"));
 		return req;
 	}
 }

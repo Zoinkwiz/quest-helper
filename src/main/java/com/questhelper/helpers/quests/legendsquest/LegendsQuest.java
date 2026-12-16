@@ -72,6 +72,7 @@ import java.util.*;
 
 import static com.questhelper.requirements.util.LogicHelper.and;
 import static com.questhelper.requirements.util.LogicHelper.nand;
+import static com.questhelper.requirements.util.LogicHelper.nor;
 
 public class LegendsQuest extends BasicQuestHelper
 {
@@ -83,7 +84,8 @@ public class LegendsQuest extends BasicQuestHelper
 		goldBowlHighlighted, combatGear, goldBowlBlessed, goldBowlFull, goldBowlFullHighlighted, reed, macheteHighlighted, yommiSeeds, germinatedSeeds,
 		germinatedSeedsHighlighted, runeOrDragonAxe, ardrigal, snakeWeed, vialOfWater, unpoweredOrb, ardrigalMixture, braveryPotion, braveryPotionHighlighted,
 		snakeMixture, rope, elemental30, cosmic3, ropeHighlighted, lumpCrystal, chunkCrystal, hunkCrystal, heartCrystal, heartCrystal2, darkDagger, glowingDagger,
-		force, forceHighlighted, yommiTotem, yommiTotemHighlighted, gildedTotem, completeNotes, anyNotes, anyNotesHighlighted, coins30, blueHat;
+		force, forceHighlighted, yommiTotem, yommiTotemHighlighted, gildedTotem, completeNotes, anyNotes, anyNotesHighlighted, coins30,
+		grimyArdrigal, grimySnakeWeed, blueHat;
 
 
 	ItemRequirement prayerPotions;
@@ -103,13 +105,13 @@ public class LegendsQuest extends BasicQuestHelper
 		opalPlaced, jadePlaced, topazPlaced, emeraldPlaced, rubyPlaced, diamondPlaced, bookAppearing, bookNearby, inFire, nezNearby,
 		inCaveRoom6, addedRope, inChallengeCave, echnedNearby, viyeldiNearby, sacredWaterNearby, saplingNearby, adultNearby, felledNearby,
 		trimmedNearby, totemNearby, ranalphNearby, irvigNearby, sanNearby, lostNotesOrBullroarer,
-		hadChunkCrystal, hadHunkCrystal, hadLumpCrystal;
+		needsArdrigal, needsSnakeWeed, hadChunkCrystal, hadHunkCrystal, hadLumpCrystal;
 
 	QuestStep talkToGuard, talkToRadimus, enterJungle, moveToWest, doSketchWest, sketchWest, moveToMiddle, doSketchMiddle,
 		sketchMiddle, moveToEast, doSketchEast, sketchEast, enterJungleWithRoarer, spinBull,
 		talkToGujuo, enterMossyRock, investigateFireWall, leaveCave, spinBullAgain, talkToGujuoAgain, enterMossyRockAgain;
 	ObjectStep enterBookcase, enterGate1;
-	QuestStep getChunkCrystal, getHunkCrystal, getLumpCrystal;
+	QuestStep getArdrigal, cleanArdrigal, getSnakeWeed, cleanSnakeWeed, getChunkCrystal, getHunkCrystal, getLumpCrystal;
 	ConditionalStep enterGate2;
 	QuestStep enterGate2Door, enterGate2Boulder1, enterGate2Boulder2, enterGate2Boulder3;
 	ObjectStep searchMarkedWall;
@@ -276,6 +278,10 @@ public class LegendsQuest extends BasicQuestHelper
 		reachingTheDeeperCaves.addStep(new Conditions(inCaveRoom1, braveryPotion), enterBookcaseToSource);
 		reachingTheDeeperCaves.addStep(new Conditions(inKharazi, braveryPotion), enterMossyRockToSource);
 		reachingTheDeeperCaves.addStep(braveryPotion.alsoCheckBank(), enterJungleToGoToSource);
+		reachingTheDeeperCaves.addStep(and(needsArdrigal, grimyArdrigal.alsoCheckBank()), cleanArdrigal);
+		reachingTheDeeperCaves.addStep(needsArdrigal, getArdrigal);
+		reachingTheDeeperCaves.addStep(and(needsSnakeWeed, grimySnakeWeed.alsoCheckBank()), cleanSnakeWeed);
+		reachingTheDeeperCaves.addStep(needsSnakeWeed, getSnakeWeed);
 		reachingTheDeeperCaves.addStep(snakeMixture, addArdrigalToSnake);
 		reachingTheDeeperCaves.addStep(ardrigalMixture, addSnake);
 
@@ -571,6 +577,10 @@ public class LegendsQuest extends BasicQuestHelper
 		snakeWeed = new ItemRequirement("Snake weed", ItemID.SNAKE_WEED);
 		snakeWeed.setTooltip("You can find some in the marshy jungle vines south west of Tai Bwo Wannai");
 		snakeWeed.setHighlightInInventory(true);
+		grimyArdrigal = new ItemRequirement("Grimy ardrigal", ItemID.UNIDENTIFIED_ARDRIGAL);
+		grimyArdrigal.setHighlightInInventory(true);
+		grimySnakeWeed = new ItemRequirement("Grimy snake weed", ItemID.UNIDENTIFIED_SNAKE_WEED);
+		grimySnakeWeed.setHighlightInInventory(true);
 		vialOfWater = new ItemRequirement("Vial of water", ItemID.VIAL_WATER);
 		vialOfWater.setHighlightInInventory(true);
 
@@ -701,6 +711,9 @@ public class LegendsQuest extends BasicQuestHelper
 			"You have finished mapping the Kharazi");
 
 		lostNotesOrBullroarer = nand(completeNotes.alsoCheckBank(), bullroarer.alsoCheckBank());
+
+		needsArdrigal = nor(ardrigal.alsoCheckBank(), ardrigalMixture.alsoCheckBank());
+		needsSnakeWeed = nor(snakeWeed.alsoCheckBank(), snakeMixture.alsoCheckBank());
 
 		gujuoNearby = new NpcCondition(NpcID.GUJUO);
 
@@ -854,6 +867,8 @@ public class LegendsQuest extends BasicQuestHelper
 			anyNotes,
 			anyNotesHighlighted,
 			coins30,
+			grimyArdrigal,
+			grimySnakeWeed,
 			blueHat,
 			prayerPotions,
 			prayer42,
@@ -915,6 +930,8 @@ public class LegendsQuest extends BasicQuestHelper
 			irvigNearby,
 			sanNearby,
 			lostNotesOrBullroarer,
+			needsArdrigal,
+			needsSnakeWeed,
 			hadChunkCrystal,
 			hadHunkCrystal,
 			hadLumpCrystal
@@ -1121,6 +1138,15 @@ public class LegendsQuest extends BasicQuestHelper
 		enterJungleToGoToSource = new DetailedQuestStep(this, "Return to the Kharazi Jungle and be prepared for some fights.",
 			completeNotes, runeOrDragonAxe, machete, pickaxe, lockpick, braveryPotion, chargeOrbRunes, unpoweredOrb, rope, goldBowlBlessed,
 			combatGear, normalSpellbook);
+
+		getArdrigal = new ObjectStep(this, ObjectID.ARDRIGAL_PALM_FULL, new WorldPoint(2871, 3116, 0),
+			"Search the palm trees north east of Tai Bwo Wannai for ardrigal.", true);
+		cleanArdrigal = new DetailedQuestStep(this, "Clean the grimy ardrigal.", grimyArdrigal);
+		getArdrigal.addSubSteps(cleanArdrigal);
+		getSnakeWeed = new ObjectStep(this, ObjectID.SNAKE_VINE_FULL, new WorldPoint(2763, 3044, 0),
+			"Search the marshy jungle vines south west of Tai Bwo Wannai for snake weed.", true);
+		cleanSnakeWeed = new DetailedQuestStep(this, "Clean the grimy snake weed.", grimySnakeWeed);
+		getSnakeWeed.addSubSteps(cleanSnakeWeed);
 
 		addArdrigal = new DetailedQuestStep(this, "Add ardrigal and snake weed to a vial of water to make a bravery potion.", ardrigal, vialOfWater);
 		addSnake = new DetailedQuestStep(this, "Add snake weed to the ardrigal mixture.", ardrigalMixture, snakeWeed);
@@ -1384,7 +1410,7 @@ public class LegendsQuest extends BasicQuestHelper
 			talkToGujuoAfterSeeds), completeNotes, machete, axe, goldBowlFull, yommiSeeds, bullroarer));
 
 		allSteps.add(new PanelDetails("To the source", Arrays.asList(
-			addArdrigal, enterJungleToGoToSource, enterMossyRockToSource, enterBookcaseToSource, enterGate1ToSource,
+			getArdrigal, getSnakeWeed, addArdrigal, enterJungleToGoToSource, enterMossyRockToSource, enterBookcaseToSource, enterGate1ToSource,
 			enterGate2ToSource, searchMarkedWallToSource, useSpellOnDoor, useRopeOnWinch, drinkBraveryPotionAndClimbDown),
 			completeNotes, ardrigal, snakeWeed, vialOfWater, machete, runeOrDragonAxe, lockpick, pickaxe, chargeOrbRunes, unpoweredOrb, rope, goldBowlBlessed, germinatedSeeds, combatGear));
 

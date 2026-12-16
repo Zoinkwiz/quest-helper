@@ -71,6 +71,7 @@ import net.runelite.api.gameval.ObjectID;
 import java.util.*;
 
 import static com.questhelper.requirements.util.LogicHelper.and;
+import static com.questhelper.requirements.util.LogicHelper.nand;
 
 public class LegendsQuest extends BasicQuestHelper
 {
@@ -82,7 +83,7 @@ public class LegendsQuest extends BasicQuestHelper
 		goldBowlHighlighted, combatGear, goldBowlBlessed, goldBowlFull, goldBowlFullHighlighted, reed, macheteHighlighted, yommiSeeds, germinatedSeeds,
 		germinatedSeedsHighlighted, runeOrDragonAxe, ardrigal, snakeWeed, vialOfWater, unpoweredOrb, ardrigalMixture, braveryPotion, braveryPotionHighlighted,
 		snakeMixture, rope, elemental30, cosmic3, ropeHighlighted, lumpCrystal, chunkCrystal, hunkCrystal, heartCrystal, heartCrystal2, darkDagger, glowingDagger,
-		force, forceHighlighted, yommiTotem, yommiTotemHighlighted, gildedTotem, completeNotes, anyNotes, anyNotesHighlighted, blueHat;
+		force, forceHighlighted, yommiTotem, yommiTotemHighlighted, gildedTotem, completeNotes, anyNotes, anyNotesHighlighted, coins30, blueHat;
 
 
 	ItemRequirement prayerPotions;
@@ -101,7 +102,7 @@ public class LegendsQuest extends BasicQuestHelper
 		addedSoulRune, addedMindRune, addedEarthRune, addedLawRune, addedLawRune2, searchedMarkedWall, inCaveRoom5, sapphirePlaced,
 		opalPlaced, jadePlaced, topazPlaced, emeraldPlaced, rubyPlaced, diamondPlaced, bookAppearing, bookNearby, inFire, nezNearby,
 		inCaveRoom6, addedRope, inChallengeCave, echnedNearby, viyeldiNearby, sacredWaterNearby, saplingNearby, adultNearby, felledNearby,
-		trimmedNearby, totemNearby, ranalphNearby, irvigNearby, sanNearby;
+		trimmedNearby, totemNearby, ranalphNearby, irvigNearby, sanNearby, lostNotesOrBullroarer;
 
 	QuestStep talkToGuard, talkToRadimus, enterJungle, moveToWest, doSketchWest, sketchWest, moveToMiddle, doSketchMiddle,
 		sketchMiddle, moveToEast, doSketchEast, sketchEast, enterJungleWithRoarer, spinBull,
@@ -135,7 +136,7 @@ public class LegendsQuest extends BasicQuestHelper
 
 	ConditionalStep runePuzzle, gemPuzzle, blessBowl;
 
-	NpcStep useNotes, useBindingBookOnUngadulu, returnToRadimus, talkToRadimusInGuild, talkToRadimusInGuildAgain;
+	NpcStep getNewNotes, useNotes, useBindingBookOnUngadulu, returnToRadimus, talkToRadimusInGuild, talkToRadimusInGuildAgain;
 
 	ObjectStep useReedOnPoolAgain, climbDownWinch, drinkBraveryPotionAndClimbDown, useTotemOnTotem, useTotemOnTotemAgain;
 
@@ -167,8 +168,13 @@ public class LegendsQuest extends BasicQuestHelper
 
 		steps.put(2, useNotes);
 
+		ConditionalStep replaceLostItems = new ConditionalStep(this, getNewNotes);
+		replaceLostItems.addStep(completeNotes.alsoCheckBank(), useNotes);
+		replaceLostItems.addStep(anyNotes.alsoCheckBank(), sketchJungle);
+
 		ConditionalStep talkWithGujuo = new ConditionalStep(this, enterJungleWithRoarer);
 		talkWithGujuo.addStep(gujuoNearby, talkToGujuo);
+		talkWithGujuo.addStep(lostNotesOrBullroarer, replaceLostItems);
 		talkWithGujuo.addStep(inKharazi, spinBull);
 
 		steps.put(3, talkWithGujuo);
@@ -176,9 +182,10 @@ public class LegendsQuest extends BasicQuestHelper
 
 		ConditionalStep investigatingTheCave = new ConditionalStep(this, enterJungleWithRoarer);
 		investigatingTheCave.addStep(new Conditions(inKharazi, talkedToUngadulu, gujuoNearby), talkToGujuoAgain);
-		investigatingTheCave.addStep(new Conditions(inKharazi, talkedToUngadulu), spinBullAgain);
 		investigatingTheCave.addStep(new Conditions(inCaves, talkedToUngadulu), leaveCave);
 		investigatingTheCave.addStep(inCaves, investigateFireWall);
+		investigatingTheCave.addStep(lostNotesOrBullroarer, replaceLostItems);
+		investigatingTheCave.addStep(new Conditions(inKharazi, talkedToUngadulu), spinBullAgain);
 		investigatingTheCave.addStep(inKharazi, enterMossyRock);
 
 		steps.put(5, investigatingTheCave);
@@ -455,6 +462,8 @@ public class LegendsQuest extends BasicQuestHelper
 		completeNotesHighlighted = completeNotes.copy();
 		completeNotesHighlighted.setHighlightInInventory(true);
 
+		coins30 = new ItemRequirement("Coins", ItemCollections.COINS, 30);
+
 		papyrus = new ItemRequirement("Papyrus", ItemID.PAPYRUS);
 		charcoal = new ItemRequirement("Charcoal", ItemID.CHARCOAL);
 
@@ -686,6 +695,8 @@ public class LegendsQuest extends BasicQuestHelper
 		finishedMap = new MesBoxRequirement(
 			"You have finished mapping the Kharazi");
 
+		lostNotesOrBullroarer = nand(completeNotes.alsoCheckBank(), bullroarer.alsoCheckBank());
+
 		gujuoNearby = new NpcCondition(NpcID.GUJUO);
 
 		talkedToUngadulu = new RuneliteRequirement(configManager, "legendsquestinvestigatedfirewall",
@@ -833,6 +844,7 @@ public class LegendsQuest extends BasicQuestHelper
 			completeNotes,
 			anyNotes,
 			anyNotesHighlighted,
+			coins30,
 			blueHat,
 			prayerPotions,
 			prayer42,
@@ -892,7 +904,8 @@ public class LegendsQuest extends BasicQuestHelper
 			totemNearby,
 			ranalphNearby,
 			irvigNearby,
-			sanNearby
+			sanNearby,
+			lostNotesOrBullroarer
 		);
 	}
 
@@ -912,6 +925,12 @@ public class LegendsQuest extends BasicQuestHelper
 			"You'll need to cut through some trees and bushes to enter. " +
 			"Bring everything from the section's item requirements.", anyNotes, axe, machete, papyrus3, charcoal3);
 		((DetailedQuestStep) enterJungle).addTeleport(teleToJungleHint);
+
+		getNewNotes = new NpcStep(this, NpcID.RADIMUS_ERKLE, new WorldPoint(2725, 3368, 0),
+			"Talk to Radimus Erkle inside the Legends' Guild's grounds to replace your lost notes.", coins30);
+		getNewNotes.addTeleport(teleToLegendsGuildHint);
+		getNewNotes.addDialogSteps("Terrible, I lost my map of the Kharazi jungle.", "Yes, I'll pay for it.");
+		enterJungle.addSubSteps(getNewNotes);
 
 		// TODO: Validate that these coordinates we use for "move to west" are sane
 		moveToWest = new TileStep(this, new WorldPoint(2791, 2917, 0), "", anyNotes, papyrus, charcoal);

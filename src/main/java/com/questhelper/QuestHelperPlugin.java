@@ -88,7 +88,7 @@ import java.util.stream.Collectors;
 @Slf4j
 public class QuestHelperPlugin extends Plugin
 {
-	private static final Pattern NEW_QUEST_REGEX = Pattern.compile("You've started a new quest(?: speedrun)?: (?<questName>.*)");
+	private static final Pattern NEW_QUEST_REGEX = Pattern.compile("You've started (?:a new quest(?: speedrun)?|the [A-Za-z ]+ event): (?<questName>.*)");
 
 	@Getter
 	@Inject

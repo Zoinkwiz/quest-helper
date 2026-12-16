@@ -92,6 +92,7 @@ import com.questhelper.helpers.mischelpers.knightswaves.KnightWaves;
 import com.questhelper.helpers.mischelpers.strongholdofsecurity.StrongholdOfSecurity;
 import com.questhelper.helpers.mischelpers.farmruns.HerbRun;
 import com.questhelper.helpers.mischelpers.farmruns.TreeRun;
+import com.questhelper.helpers.quests.achangeofclaus.AChangeOfClaus;
 import com.questhelper.helpers.quests.akingdomdivided.AKingdomDivided;
 import com.questhelper.helpers.quests.anewleaf.ANewLeaf;
 import com.questhelper.helpers.quests.anightatthetheatre.ANightAtTheTheatre;
@@ -479,6 +480,7 @@ public enum QuestHelperQuest
 	A_KINGDOM_DIVIDED(new AKingdomDivided(), Quest.A_KINGDOM_DIVIDED, QuestVarbits.QUEST_A_KINGDOM_DIVIDED, QuestDetails.Type.P2P, QuestDetails.Difficulty.EXPERIENCED),
 	A_NIGHT_AT_THE_THEATRE(new ANightAtTheTheatre(), Quest.A_NIGHT_AT_THE_THEATRE, QuestVarbits.QUEST_A_NIGHT_AT_THE_THEATRE, QuestDetails.Type.P2P, QuestDetails.Difficulty.MASTER),
 	A_RUFF_SITUATION(new ARuffSituation(), "A Ruff Situation", QuestVarbits.QUEST_A_RUFF_SITUATION, 120, QuestDetails.Type.P2P, QuestDetails.Difficulty.NOVICE),
+	A_CHANGE_OF_CLAUS(new AChangeOfClaus(), "A Change of Claus", QuestVarbits.CHRISTMAS_2026_A_CHANGE_OF_CLAUS, 40, QuestDetails.Type.F2P, QuestDetails.Difficulty.NOVICE),
 	A_SHELL_OF_A_FRIEND(new AShellOfAFriend(), Quest.A_SHELL_OF_A_FRIEND, QuestVarbits.QUEST_A_SHELL_OF_A_FRIEND, QuestDetails.Type.P2P, QuestDetails.Difficulty.INTERMEDIATE),
 	THE_GARDEN_OF_DEATH(new TheGardenOfDeath(), Quest.THE_GARDEN_OF_DEATH, QuestVarbits.QUEST_THE_GARDEN_OF_DEATH, QuestDetails.Type.P2P, QuestDetails.Difficulty.INTERMEDIATE),
 	SECRETS_OF_THE_NORTH(new SecretsOfTheNorth(), Quest.SECRETS_OF_THE_NORTH, QuestVarbits.QUEST_SECRETS_OF_THE_NORTH, QuestDetails.Type.P2P, QuestDetails.Difficulty.MASTER),

@@ -42,6 +42,7 @@ import com.questhelper.requirements.item.ItemRequirements;
 import com.questhelper.requirements.npc.DialogRequirement;
 import com.questhelper.requirements.npc.NpcInteractingRequirement;
 import com.questhelper.requirements.player.CombatLevelRequirement;
+import com.questhelper.requirements.player.PrayerPointRequirement;
 import com.questhelper.requirements.player.SkillRequirement;
 import com.questhelper.requirements.player.SpellbookRequirement;
 import com.questhelper.requirements.quest.QuestPointRequirement;
@@ -81,7 +82,7 @@ public class LegendsQuest extends BasicQuestHelper
 		goldBowlHighlighted, combatGear, goldBowlBlessed, goldBowlFull, goldBowlFullHighlighted, reed, macheteHighlighted, yommiSeeds, germinatedSeeds,
 		germinatedSeedsHighlighted, runeOrDragonAxe, ardrigal, snakeWeed, vialOfWater, unpoweredOrb, ardrigalMixture, braveryPotion, braveryPotionHighlighted,
 		snakeMixture, rope, elemental30, cosmic3, ropeHighlighted, lumpCrystal, chunkCrystal, hunkCrystal, heartCrystal, heartCrystal2, darkDagger, glowingDagger,
-		force, forceHighlighted, yommiTotem, yommiTotemHighlighted, gildedTotem, completeNotes, anyNotes, anyNotesHighlighted;
+		force, forceHighlighted, yommiTotem, yommiTotemHighlighted, gildedTotem, completeNotes, anyNotes, anyNotesHighlighted, blueHat;
 
 
 	ItemRequirement prayerPotions;
@@ -517,7 +518,7 @@ public class LegendsQuest extends BasicQuestHelper
 
 		hammer = new ItemRequirement("Hammer", ItemCollections.HAMMER).isNotConsumed();
 
-		prayer42 = new SkillRequirement(Skill.PRAYER, 42);
+		prayer42 = new PrayerPointRequirement(42);
 		prayerPotions = new ItemRequirement("Prayer potions for blessing the gold bowl", ItemCollections.PRAYER_POTIONS);
 
 		goldBowl = new ItemRequirement("Gold bowl", ItemID.GOLDBOWL_EMPTY);
@@ -592,6 +593,7 @@ public class LegendsQuest extends BasicQuestHelper
 		);
 
 		unpoweredOrb = new ItemRequirement("Unpowered orb", ItemID.STAFFORB);
+		unpoweredOrb.setTooltip("Bring a second one if you don't want to kill Viyeldi");
 
 		ardrigalMixture = new ItemRequirement("Ardrigal mixture", ItemID.ARDRIGAL_SOL);
 		ardrigalMixture.setHighlightInInventory(true);
@@ -626,6 +628,8 @@ public class LegendsQuest extends BasicQuestHelper
 		darkDagger = new ItemRequirement("Dark dagger", ItemID.DEATHDAGGER);
 		darkDagger.setHighlightInInventory(true);
 		darkDagger.setTooltip("You can get another from Echned at the source");
+
+		blueHat = new ItemRequirement("Blue hat", ItemID.VIYELDIHAT);
 
 		glowingDagger = new ItemRequirement("Glowing dagger", ItemID.DEATHDAGGERDONE);
 		glowingDagger.setHighlightInInventory(true);
@@ -829,6 +833,7 @@ public class LegendsQuest extends BasicQuestHelper
 			completeNotes,
 			anyNotes,
 			anyNotesHighlighted,
+			blueHat,
 			prayerPotions,
 			prayer42,
 			chargeOrbRunes,
@@ -1159,8 +1164,8 @@ public class LegendsQuest extends BasicQuestHelper
 
 		pickUpHat = new DetailedQuestStep(this, new WorldPoint(2379, 4712, 0),
 			"If you wish to keep Viyeldi alive, teleport out now, and you'll be guided to get the holy force. " +
-				"Otherwise, attempt to pick up the wizard hat near the rope down and kill Viyeldi with the dark dagger. " +
-				"If he doesn't appear, you'll need to talk to Ungadulu for a holy force spell.", darkDagger);
+				"Otherwise, attempt to pick up the blue hat near the rope down and kill Viyeldi with the dark dagger. " +
+				"If he doesn't appear, you'll need to talk to Ungadulu for a holy force spell.", darkDagger.equipped(), blueHat);
 		pickUpHat.addDialogSteps("Ok, I'll do it.");
 
 		talkToUngaduluForForce = new NpcStep(this, NpcID.UNGADULU_GOOD, new WorldPoint(2792, 9328, 0)
@@ -1200,7 +1205,7 @@ public class LegendsQuest extends BasicQuestHelper
 			true, force, combatGear);
 		pushBoulderWithForce.addDialogSteps("Yes, I can think of nothing more exciting!", "Yes, I want to climb over the rocks.");
 
-		killViyeldi = new NpcStep(this, NpcID.VIYELDI, new WorldPoint(2379, 4712, 0), "Kill Viyeldi.", darkDagger);
+		killViyeldi = new NpcStep(this, NpcID.VIYELDI, new WorldPoint(2379, 4712, 0), "Kill Viyeldi.", darkDagger.equipped());
 		killViyeldi.addIcon(ItemID.DEATHDAGGER);
 		pickUpHat.addSubSteps(killViyeldi);
 

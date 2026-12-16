@@ -1015,7 +1015,7 @@ public class LegendsQuest extends BasicQuestHelper
 		pickUpBook.addSubSteps(waitForBook);
 
 		makeBowl = new DetailedQuestStep(this, "Travel to an anvil and make a gold bowl.", goldBar2, sketch, hammer);
-		makeBowl.addDialogStep("Yes.");
+		makeBowl.addDialogSteps("Yes.", "Golden bowl.");
 
 		enterJungleWithBowl = new DetailedQuestStep(this, new WorldPoint(2791, 2917, 0),
 			"Return to the Kharazi Jungle with your gold bowl, and be prepared for a fight.",
@@ -1027,7 +1027,7 @@ public class LegendsQuest extends BasicQuestHelper
 			bullroarerHighlight, goldBowl, prayer42);
 
 		talkToGujuoWithBowl = new NpcStep(this, NpcID.GUJUO, "Talk to Gujuo to bless the gold bowl.", prayer42, prayerPotions);
-		talkToGujuoWithBowl.addDialogSteps("Yes, I'd like you to bless my gold bowl.", "Yes please!");
+		talkToGujuoWithBowl.addDialogSteps("Yes, I'd like you to bless my gold bowl.", "Yes please!", "Yes, I'd like to bless my golden bowl.");
 
 		useMacheteOnReeds = new ObjectStep(this, ObjectID.TALL_REEDS, new WorldPoint(2836, 2916, 0), "Use a machete on the tall reeds next to the Kharazi's water pool.", macheteHighlighted);
 		useMacheteOnReeds.addIcon(ItemID.MACHETTE);
@@ -1092,6 +1092,7 @@ public class LegendsQuest extends BasicQuestHelper
 		enterMossyRockToSource.addDialogStep("Yes, I'll crawl through. I'm very athletic.");
 
 		enterBookcaseToSource = enterBookcase.copy();
+		enterBookcaseToSource.addDialogStep("Yes please, I love crevices!");
 		enterGate1ToSource = enterGate1.copy();
 		enterGate2ToSource = enterGate2.copy();
 
@@ -1176,6 +1177,7 @@ public class LegendsQuest extends BasicQuestHelper
 		enterMossyRockHolyForce.addDialogStep("Yes, I'll crawl through. I'm very athletic.");
 
 		enterBookcaseHolyForce = enterBookcase.copy();
+		enterBookcaseHolyForce.addDialogStep("Yes please, I love crevices!");
 		enterGate1HolyForce = enterGate1.copy();
 		enterGate2HolyForce = enterGate2.copy();
 		searchMarkedWallHolyForce = searchMarkedWallToSource.copy();
@@ -1201,6 +1203,7 @@ public class LegendsQuest extends BasicQuestHelper
 
 		pushBoulderAgain = new NpcStep(this, NpcID.BOULDER_LEGENDS, new WorldPoint(2393, 4679, 0),
 			"Return to Echned in the south room with the dagger. Be prepared for a fight with Nezikchened again.", true, glowingDagger);
+		pushBoulderAgain.addDialogSteps("Yes, I can think of nothing more exciting!", "Yes, I want to climb over the rocks.");
 
 		giveDaggerToEchned = new NpcStep(this, NpcID.ECHNED_ZEKIN, new WorldPoint(2385, 4681, 0),
 			"Use the glowing dagger on Echned Zekin.");

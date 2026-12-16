@@ -102,12 +102,14 @@ public class LegendsQuest extends BasicQuestHelper
 		addedSoulRune, addedMindRune, addedEarthRune, addedLawRune, addedLawRune2, searchedMarkedWall, inCaveRoom5, sapphirePlaced,
 		opalPlaced, jadePlaced, topazPlaced, emeraldPlaced, rubyPlaced, diamondPlaced, bookAppearing, bookNearby, inFire, nezNearby,
 		inCaveRoom6, addedRope, inChallengeCave, echnedNearby, viyeldiNearby, sacredWaterNearby, saplingNearby, adultNearby, felledNearby,
-		trimmedNearby, totemNearby, ranalphNearby, irvigNearby, sanNearby, lostNotesOrBullroarer;
+		trimmedNearby, totemNearby, ranalphNearby, irvigNearby, sanNearby, lostNotesOrBullroarer,
+		hadChunkCrystal, hadHunkCrystal, hadLumpCrystal;
 
 	QuestStep talkToGuard, talkToRadimus, enterJungle, moveToWest, doSketchWest, sketchWest, moveToMiddle, doSketchMiddle,
 		sketchMiddle, moveToEast, doSketchEast, sketchEast, enterJungleWithRoarer, spinBull,
 		talkToGujuo, enterMossyRock, investigateFireWall, leaveCave, spinBullAgain, talkToGujuoAgain, enterMossyRockAgain;
 	ObjectStep enterBookcase, enterGate1;
+	QuestStep getChunkCrystal, getHunkCrystal, getLumpCrystal;
 	ConditionalStep enterGate2;
 	QuestStep enterGate2Door, enterGate2Boulder1, enterGate2Boulder2, enterGate2Boulder3;
 	ObjectStep searchMarkedWall;
@@ -280,7 +282,10 @@ public class LegendsQuest extends BasicQuestHelper
 		steps.put(15, reachingTheDeeperCaves);
 
 		ConditionalStep solvingViyeldiCaves = new ConditionalStep(this, enterMossyRockForViyeldi);
-		solvingViyeldiCaves.addStep(inChallengeCave, useCrystalsOnFurnace);
+		solvingViyeldiCaves.addStep(and(inChallengeCave, hadChunkCrystal, hadHunkCrystal, hadLumpCrystal), useCrystalsOnFurnace);
+		solvingViyeldiCaves.addStep(and(inChallengeCave, hadChunkCrystal, hadHunkCrystal), getLumpCrystal);
+		solvingViyeldiCaves.addStep(and(inChallengeCave, hadChunkCrystal), getHunkCrystal);
+		solvingViyeldiCaves.addStep(inChallengeCave, getChunkCrystal);
 		solvingViyeldiCaves.addStep(inCaveRoom6, climbDownWinch);
 		solvingViyeldiCaves.addStep(inCaveRoom5, useSpellOnDoor);
 		solvingViyeldiCaves.addStep(inCaveRoom4, searchMarkedWallToSource);
@@ -707,6 +712,10 @@ public class LegendsQuest extends BasicQuestHelper
 
 		hadSketch = new Conditions(true, LogicType.OR, sketch);
 
+		hadChunkCrystal = new Conditions(true, LogicType.OR, chunkCrystal);
+		hadHunkCrystal = new Conditions(true, LogicType.OR, hunkCrystal);
+		hadLumpCrystal = new Conditions(true, LogicType.OR, lumpCrystal);
+
 		searchedMarkedWall = new ChatMessageRequirement("You search the wall.");
 
 		addedSoulRune = new RuneliteRequirement(configManager, "legendsquestaddedsoulrune",
@@ -905,7 +914,10 @@ public class LegendsQuest extends BasicQuestHelper
 			ranalphNearby,
 			irvigNearby,
 			sanNearby,
-			lostNotesOrBullroarer
+			lostNotesOrBullroarer,
+			hadChunkCrystal,
+			hadHunkCrystal,
+			hadLumpCrystal
 		);
 	}
 
@@ -1144,14 +1156,17 @@ public class LegendsQuest extends BasicQuestHelper
 			runeOrDragonAxe, machete, pickaxe, lockpick, chargeOrbRunes, unpoweredOrb, goldBowlBlessed, combatGear, normalSpellbook);
 		enterMossyRockForViyeldi.addDialogStep("Yes, I'll crawl through. I'm very athletic.");
 
-		// TODO: Mark the NPCs if you don't have the relevant crystal
-		// Right now, none of the NPCs are marked and you have to look around for the skeletons yourself.
-		// Some of the skeletons have a tendency of hiding, so marking the skeletons you don't have the crystal from
-		// would help make that search a bit easier.
+		getChunkCrystal = new NpcStep(this, NpcID.SAN_TOJALON, new WorldPoint(2392, 4718, 0),
+			"Follow the path down and kill San Tojalon for a chunk of crystal.", true);
+		getChunkCrystal.addDialogSteps("Yes, I can think of nothing more exciting!", "Yes, I want to climb over the rocks.");
+		getHunkCrystal = new NpcStep(this, NpcID.IRVIG_SENAY, new WorldPoint(2408, 4718, 0),
+			"Kill Irvig Senay for a hunk of crystal.", true);
+		getLumpCrystal = new NpcStep(this, NpcID.RANALPH_DEVERE, new WorldPoint(2419, 4699, 0),
+			"Kill Ranalph Devere for a lump of crystal.", true);
+
 		useCrystalsOnFurnace = new ObjectStep(this, ObjectID.FURNACE_LEGENDSQUEST, new WorldPoint(2427, 4727, 0),
-			"Follow the path down, and kill each of the 3 skeletons (Irvig, San, and Ranalph) for crystal pieces. Use them on the furnace in the north east of the area.",
+			"Use the three crystal pieces on the furnace in the north east of the area.",
 			lumpCrystal, chunkCrystal, hunkCrystal);
-		useCrystalsOnFurnace.addDialogSteps("Yes, I can think of nothing more exciting!", "Yes, I want to climb over the rocks.");
 
 		// Hunk from Irvig
 		// A hunk of crystal forms mid-air and falls to the floor. You place the crystal hunk into your inventory.
@@ -1374,7 +1389,7 @@ public class LegendsQuest extends BasicQuestHelper
 			completeNotes, ardrigal, snakeWeed, vialOfWater, machete, runeOrDragonAxe, lockpick, pickaxe, chargeOrbRunes, unpoweredOrb, rope, goldBowlBlessed, germinatedSeeds, combatGear));
 
 		allSteps.add(new PanelDetails("Unlocking the source", Arrays.asList(
-			useCrystalsOnFurnace, useHeartOnRock, useHeartOnRecess, pushBoulder, talkToEchned, pickUpHat),
+			getChunkCrystal, getHunkCrystal, getLumpCrystal, useCrystalsOnFurnace, useHeartOnRock, useHeartOnRecess, pushBoulder, talkToEchned, pickUpHat),
 			completeNotes, machete, runeOrDragonAxe, lockpick, pickaxe, chargeOrbRunes, unpoweredOrb, goldBowlBlessed, germinatedSeeds, combatGear));
 
 		allSteps.add(new PanelDetails("Option 1: Kill",

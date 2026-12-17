@@ -108,6 +108,7 @@ public class ShiloVillage extends BasicQuestHelper
 	Zone cavern2;
 	Zone cavern3;
 	Zone cavern4;
+	Zone cairnIsle;
 
 	// Miscellaneous requirements
 	FreeInventorySlotRequirement freeInvSlot1;
@@ -117,6 +118,7 @@ public class ShiloVillage extends BasicQuestHelper
 	ZoneRequirement inCavern2;
 	ZoneRequirement inCavern3;
 	ZoneRequirement inCavern4;
+	ZoneRequirement inCairnIsle;
 	Conditions shownCorpse;
 	Conditions hasReadTattered;
 	Conditions hasReadCrumpled;
@@ -142,6 +144,7 @@ public class ShiloVillage extends BasicQuestHelper
 	DetailedQuestStep readTattered;
 	DetailedQuestStep readCrumpled;
 	DetailedQuestStep buryCorpse;
+	ObjectStep climbCairnRocks;
 	ObjectStep searchRocksOnCairn;
 	ObjectStep searchDolmen;
 	DetailedQuestStep useChiselOnPommel;
@@ -165,6 +168,7 @@ public class ShiloVillage extends BasicQuestHelper
 		cavern2 = new Zone(new WorldPoint(2878, 9282, 0), new WorldPoint(2942, 9333, 0));
 		cavern3 = new Zone(new WorldPoint(2751, 9353, 0), new WorldPoint(2770, 9397, 0));
 		cavern4 = new Zone(new WorldPoint(2833, 9463, 0), new WorldPoint(2943, 9533, 0));
+		cairnIsle = new Zone(new WorldPoint(2750, 2955, 0), new WorldPoint(2792, 3005, 0));
 	}
 
 	@Override
@@ -212,6 +216,7 @@ public class ShiloVillage extends BasicQuestHelper
 		inCavern2 = new ZoneRequirement(cavern2);
 		inCavern3 = new ZoneRequirement(cavern3);
 		inCavern4 = new ZoneRequirement(cavern4);
+		inCairnIsle = new ZoneRequirement(cairnIsle);
 
 		shownCorpse = new Conditions(true, LogicType.OR,
 			new DialogRequirement("The ground in the centre of the village"),
@@ -286,6 +291,7 @@ public class ShiloVillage extends BasicQuestHelper
 		buryCorpse = new DetailedQuestStep(this, new WorldPoint(2795, 3089, 0), "Bury Zadimus's corpse in the middle of Tai Bwo Wannai.", zadimusCorpse.highlighted());
 		buryCorpse.addIcon(ItemID.ZQZADIMUSBONES);
 
+		climbCairnRocks = new ObjectStep(this, ObjectID.ZQCLIMBINGROCKS, new WorldPoint(2793, 2979, 0), "Climb the rockslide east of Cairn Isle.");
 		searchRocksOnCairn = new ObjectStep(this, ObjectID.ZQROCKS, new WorldPoint(2762, 2990, 0), "Right-click search the rocks on Cairn Isle.");
 		searchRocksOnCairn.addDialogSteps("Yes please, I can think of nothing nicer!");
 		searchDolmen = new ObjectStep(this, ObjectID.ZQDOLMEN, new WorldPoint(2767, 9365, 0), "Right-click search the tomb dolmen to the south.");
@@ -347,7 +353,9 @@ public class ShiloVillage extends BasicQuestHelper
 		goGetItems.addStep(beads, useWireOnBeads);
 		goGetItems.addStep(pommel, useChiselOnPommel);
 		goGetItems.addStep(inCavern3, searchDolmen);
-		goGetItems.addStep(and(hasReadTattered, hasReadCrumpled, boneShard), searchRocksOnCairn);
+		var goSearchRocks = new ConditionalStep(this, climbCairnRocks);
+		goSearchRocks.addStep(inCairnIsle, searchRocksOnCairn);
+		goGetItems.addStep(and(hasReadTattered, hasReadCrumpled, boneShard), goSearchRocks);
 		goGetItems.addStep(and(hasReadTattered, crumpledScroll, boneShard), readCrumpled);
 		goGetItems.addStep(and(tatteredScroll, crumpledScroll, boneShard), readTattered);
 		goGetItems.addStep(and(tatteredScroll, crumpledScroll, zadimusCorpse), buryCorpse);
@@ -368,7 +376,9 @@ public class ShiloVillage extends BasicQuestHelper
 
 		var goDoFight = new ConditionalStep(this, enterDoor);
 		goDoFight.addStep(and(rashCorpse, inCavern3), useCorpseOnDolmen);
-		goDoFight.addStep(rashCorpse, enterCairnAgain);
+		var goEnterCairn = new ConditionalStep(this, climbCairnRocks);
+		goEnterCairn.addStep(inCairnIsle, enterCairnAgain);
+		goDoFight.addStep(rashCorpse, goEnterCairn);
 		goDoFight.addStep(corpseNearby, pickupCorpse);
 		goDoFight.addStep(nazNearby, killNazastarool);
 		goDoFight.addStep(inCavern4, searchDolmenForFight);
@@ -478,6 +488,7 @@ public class ShiloVillage extends BasicQuestHelper
 		)));
 
 		sections.add(new PanelDetails("Free Rashiliyia", List.of(
+			climbCairnRocks,
 			searchRocksOnCairn,
 			searchDolmen,
 			useChiselOnPommel,

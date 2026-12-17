@@ -406,6 +406,7 @@ public class QuestBankTab
 	private void sortBankTabItems(Widget itemContainer, Widget[] containerChildren, List<BankTabItems> newLayout)
 	{
 		int totalSectionsHeight = 0;
+		currentWidgetToUse = 0;
 
 		widgetItems.clear();
 
@@ -461,8 +462,6 @@ public class QuestBankTab
 				);
 				addedWidgets.add(realItemInInventorySprite);
 			}
-
-			currentWidgetToUse = 0;
 		}
 
 		final Widget bankItemContainer = client.getWidget(InterfaceID.Bankmain.ITEMS);

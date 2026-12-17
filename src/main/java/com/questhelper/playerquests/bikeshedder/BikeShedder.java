@@ -101,6 +101,8 @@ public class BikeShedder extends BasicQuestHelper
 	private ItemRequirement elemental30Unique;
 	private ItemRequirement elemental30;
 	private ItemRequirement anyCoins;
+	private ZoneRequirement inLumbridgeBank;
+	private DetailedQuestStep bankTabNoCounts;
 	private ItemStep getCoins;
 	private ItemRequirement knife;
 	private RuneliteRequirement hadKnife;
@@ -197,6 +199,7 @@ public class BikeShedder extends BasicQuestHelper
 
 		steps.addStep(new ZoneRequirement(new WorldPoint(2655, 3286, 0)), keyringStep);
 
+		steps.addStep(inLumbridgeBank, bankTabNoCounts);
 		steps.addStep(byStaircaseInSunrisePalace, goDownstairsInSunrisePalace);
 		steps.addStep(outsideLumbridge, moveToLumbridge);
 
@@ -233,6 +236,11 @@ public class BikeShedder extends BasicQuestHelper
 
 		confuseHans = new NpcStep(this, NpcID.HANS, new WorldPoint(3221, 3218, 0), "Cast Confuse on Hans", normalSpellbook);
 		confuseHans.addSpellHighlight(NormalSpells.CONFUSE);
+
+		// In the Lumbridge Castle bank every section with items is hidden, so the quest bank tab has no "/ N" quantity texts
+		inLumbridgeBank = new ZoneRequirement(new Zone(new WorldPoint(3205, 3210, 2), new WorldPoint(3215, 3228, 2)));
+		bankTabNoCounts = new DetailedQuestStep(this, new WorldPoint(3208, 3220, 2), "Open the bank on the top floor of Lumbridge Castle and go to the Quest Helper tab. " +
+			"No item here has a quantity count. Withdraw and deposit an item a few times: the tab should stay correct.");
 
 		lightbearer = new ItemRequirement("Lightbearer", ItemID.LIGHTBEARER).highlighted();
 		equipLightbearer = new DetailedQuestStep(this, "Equip a Lightbearer", lightbearer.equipped());
@@ -390,6 +398,10 @@ public class BikeShedder extends BasicQuestHelper
 
 	@Override
 	public List<ItemRequirement> getItemRecommended() {
+		if (inLumbridgeBank != null && client != null && inLumbridgeBank.check(client))
+		{
+			return List.of();
+		}
 		return Arrays.asList(varrockTeleport, ardougneTeleport, faladorTeleport, elemental30, elemental30Unique);
 	}
 
@@ -400,18 +412,19 @@ public class BikeShedder extends BasicQuestHelper
 
 		panels.add(new PanelDetails("Move to Lumbridge", List.of(moveToLumbridge)));
 		panels.add(new PanelDetails("Normal Spellbook", List.of(confuseHans)));
-		panels.add(new PanelDetails("Equip Lightbearer", List.of(equipLightbearer), List.of(lightbearer)));
-		panels.add(new PanelDetails("Use log on mysterious bush", List.of(useLogOnBush), List.of(anyLog)));
-		panels.add(new PanelDetails("Use coins on mysterious bush", List.of(useCoinOnBush, useManyCoinsOnBush), List.of(oneCoin, manyCoins)));
+		panels.add(new PanelDetails("Equip Lightbearer", List.of(equipLightbearer), List.of(lightbearer)).withHideCondition(inLumbridgeBank));
+		panels.add(new PanelDetails("Use log on mysterious bush", List.of(useLogOnBush), List.of(anyLog)).withHideCondition(inLumbridgeBank));
+		panels.add(new PanelDetails("Use coins on mysterious bush", List.of(useCoinOnBush, useManyCoinsOnBush), List.of(oneCoin, manyCoins)).withHideCondition(inLumbridgeBank));
 		panels.add(new PanelDetails("Highlight mysterious bush with a world point", List.of(highlightBushWorldPoint)));
 		panels.add(new PanelDetails("Highlight mysterious bush without a single tile", List.of(highlightBushNoWorldPoint, highlightBushShowAllInArea)));
-		panels.add(new PanelDetails("Conditional requirement", List.of(conditionalRequirementLookAtCoins), List.of(conditionalRequirementCoins, conditionalRequirementGoldBar)));
-		panels.add(new PanelDetails("Item step", List.of(getCoins), List.of(anyCoins)));
+		panels.add(new PanelDetails("Conditional requirement", List.of(conditionalRequirementLookAtCoins), List.of(conditionalRequirementCoins, conditionalRequirementGoldBar)).withHideCondition(inLumbridgeBank));
+		panels.add(new PanelDetails("Item step", List.of(getCoins), List.of(anyCoins)).withHideCondition(inLumbridgeBank));
 		panels.add(new PanelDetails("Quest state", List.of(lookAtCooksAssistant), List.of(lookAtCooksAssistantRequirement, lookAtCooksAssistantTextRequirement, lookAtCooksAssistantTextFinishedRequirement)));
 		panels.add(new PanelDetails("Ensure staircase upstairs in Sunrise Palace is highlighted", List.of(goDownstairsInSunrisePalace), List.of()));
 		panels.add(new PanelDetails("Sailing", List.of(talkToNpcOnBoat, talkToKlarenceFromShip, useSalvagingHook, useObjectOffBoat), List.of()));
-		panels.add(new PanelDetails("Key ring", List.of(keyringStep), List.of(dustyKeyItem, dustyKeyKeyRing)));
+		panels.add(new PanelDetails("Key ring", List.of(keyringStep), List.of(dustyKeyItem, dustyKeyKeyRing)).withHideCondition(inLumbridgeBank));
 		panels.add(new PanelDetails("Shortest Path line points", List.of(linePointsStep)));
+		panels.add(new PanelDetails("Bank tab with no item counts", List.of(bankTabNoCounts)));
 
 		return panels;
 	}

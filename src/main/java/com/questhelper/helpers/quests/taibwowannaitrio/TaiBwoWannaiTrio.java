@@ -195,6 +195,7 @@ public class TaiBwoWannaiTrio extends BasicQuestHelper
 		goToLubufu = new NpcStep(this, NpcID.TBWT_LUBUFU, lubufuWorldPoint, "Go to Brimhaven and talk to Lubufu. " +
 			"You have to talk to him multiple times. You'll need to ask him twice about what he does, then talk to " +
 			"him to give him the karambwanji.", karambwanji.quantity(20));
+		goToLubufu.addDialogStep("I wasn't going anywhere...");
 		goToLubufu.addDialogStep("Talk about him...");
 		goToLubufu.addDialogStep("What do you do?");
 		goToLubufu.addDialogStepWithExclusion("What do you do with your Karambwan?", "I could help collect the bait.");
@@ -220,7 +221,7 @@ public class TaiBwoWannaiTrio extends BasicQuestHelper
 		pickupVessel = new ItemStep(this, "Pick up the vessel you dropped.", karambwanVessel.quantity(2));
 		getMoreVessel.addSubSteps(dropVessel, getAnotherVessel, pickupVessel);
 
-		fillVessel = new DetailedQuestStep(this, "Use a karambwanji on a karambwan Vessel to fill it.", karambwanji, karambwanVessel);
+		fillVessel = new DetailedQuestStep(this, "Use a karambwanji on a karambwan Vessel to fill it.", karambwanji.highlighted(), karambwanVessel.highlighted());
 
 		getRum = new NpcStep(this, NpcID.ZEMBO, new WorldPoint(2925, 3143, 0),
 			"Go east to Musa point to buy some Karamjan rum from Zembo.", coins.quantity(30));
@@ -288,7 +289,7 @@ public class TaiBwoWannaiTrio extends BasicQuestHelper
 
 
 		cookKarambwan = new DetailedQuestStep(this,
-			"Cook the karambwan for a poison karambwan. Note you may fail this and need to try again.");
+			"Cook the karambwan for a poison karambwan. Note you may fail this and need to try again.", rawKarambwan.highlighted());
 		burnBones = new DetailedQuestStep(this,
 			"Use a tinderbox on the jogre bones to set them on fire.", tinderbox.highlighted(), jogreBones.highlighted());
 		burnBones.addDialogStep("Yes");

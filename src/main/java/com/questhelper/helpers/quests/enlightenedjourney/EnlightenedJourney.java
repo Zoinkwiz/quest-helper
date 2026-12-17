@@ -64,7 +64,7 @@ public class EnlightenedJourney extends BasicQuestHelper
 
 	Zone entrana;
 
-	QuestStep travelToEntrana, talkToAuguste, usePapyrusOnWool, useCandleOnBalloon, talkToAugusteAgain,
+	QuestStep travelToEntrana, travelToEntranaSecond, talkToAuguste, usePapyrusOnWool, useCandleOnBalloon, talkToAugusteAgain,
 		talkToAugusteWithPapyrus, talkToAugusteAfterMob;
 
 	QuestStep fillSacks, talkToAugusteWithDye, talkToAugusteWithBranches,
@@ -101,10 +101,13 @@ public class EnlightenedJourney extends BasicQuestHelper
 		gettingFinalMaterials.addStep(hasSandbags, talkToAugusteWithDye);
 		steps.put(70, gettingFinalMaterials);
 
-		steps.put(80, talkToAugusteWithBranches);
+		ConditionalStep makeBasket = new ConditionalStep(this, travelToEntranaSecond);
+		makeBasket.addStep(onEntrana, talkToAugusteWithBranches);
+		steps.put(80, makeBasket);
 
-		ConditionalStep flight = new ConditionalStep(this, talkToAugusteWithLogsAndTinderbox);
+		ConditionalStep flight = new ConditionalStep(this, travelToEntranaSecond);
 		flight.addStep(flying, doPuzzle);
+		flight.addStep(onEntrana, talkToAugusteWithLogsAndTinderbox);
 		steps.put(90, flight);
 
 		steps.put(100, talkToAugusteToFinish);
@@ -164,7 +167,12 @@ public class EnlightenedJourney extends BasicQuestHelper
 	public void setupSteps()
 	{
 		travelToEntrana = new NpcStep(this, NpcID.SHIPMONK1_C, new WorldPoint(3047, 3236, 0),
-			"Bank all weapons and armour you have, and go to Port Sarim to get a boat to Entrana.");
+			"Bank all weapons and armour you have, and go to Port Sarim to get a boat to Entrana. Bring the items for the first part of the balloon.",
+			papyrus3, ballOfWool, unlitCandle, sackOfPotatoes, emptySack8, yellowDye, redDye, silk10, bowl);
+
+		travelToEntranaSecond = new NpcStep(this, NpcID.SHIPMONK1_C, new WorldPoint(3047, 3236, 0),
+			"Bank all weapons and armour you have, and go back to Entrana from Port Sarim with the willow branches, logs and a tinderbox.",
+			willowBranches12, logs10, tinderbox);
 
 		talkToAuguste = new NpcStep(this, NpcID.ZEP_PICCARD, new WorldPoint(2809, 3354, 0), "Talk to Auguste on Entrana 3" +
 			" times.", papyrus3, ballOfWool);
@@ -277,7 +285,7 @@ public class EnlightenedJourney extends BasicQuestHelper
 			talkToAugusteWithDye),	papyrus3, ballOfWool, unlitCandle, sackOfPotatoes, emptySack8, yellowDye,redDye,
 			silk10, bowl));
 
-		allSteps.add(new PanelDetails("Flying", Arrays.asList(talkToAugusteWithBranches,
+		allSteps.add(new PanelDetails("Flying", Arrays.asList(travelToEntranaSecond, talkToAugusteWithBranches,
 			talkToAugusteWithLogsAndTinderbox, doPuzzle, talkToAugusteToFinish),
 			willowBranches12, logs10, tinderbox));
 

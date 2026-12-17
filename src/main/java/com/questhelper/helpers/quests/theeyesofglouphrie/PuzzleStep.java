@@ -28,6 +28,8 @@ import com.google.inject.Inject;
 import com.questhelper.questhelpers.QuestHelper;
 import com.questhelper.requirements.item.ItemRequirement;
 import com.questhelper.steps.DetailedOwnerStep;
+import com.questhelper.steps.DetailedQuestStep;
+import com.questhelper.steps.NpcStep;
 import com.questhelper.steps.ObjectStep;
 import com.questhelper.steps.QuestStep;
 import com.questhelper.steps.WidgetStep;
@@ -36,8 +38,11 @@ import net.runelite.api.Client;
 import net.runelite.api.Item;
 import net.runelite.api.ItemContainer;
 import net.runelite.api.coords.WorldPoint;
+import net.runelite.api.ChatMessageType;
+import net.runelite.api.events.ChatMessage;
 import net.runelite.api.events.GameTick;
 import net.runelite.api.events.ItemContainerChanged;
+import net.runelite.api.events.MenuOptionClicked;
 import net.runelite.api.gameval.*;
 import net.runelite.api.widgets.Widget;
 import net.runelite.client.eventbus.EventBus;
@@ -53,36 +58,29 @@ public class PuzzleStep extends DetailedOwnerStep
 	@Inject
 	protected Client client;
 
-	HashMap<Integer, ItemRequirement> shapeValues = new HashMap<>();
-
-	HashMap<Integer, List<List<ItemRequirement>>> shapeValues3 = new HashMap<>();
-	HashMap<Integer, List<List<ItemRequirement>>> shapeValues4 = new HashMap<>();
-
-	ItemRequirement slot1Item, slot2Item, slot3Item, yellowCircleRedTri, greenCircleRedSquare, blueCircleRedPentagon, blueSquareGreenPentagon, indigoCircleOrangeTriangle, yellowSquareGreenTriangle, yellowPentagonBlueTriangle;
-
-	HashMap<Integer, ItemRequirement> shapes = new HashMap<>();
-
 	WidgetStep clickAnswer1, insertDisc, clickDiscHole, clickDiscHole2, clickDiscHole3, clickDiscHole4, clickAnswer2;
 
 	ObjectStep solvePuzzle, getPieces;
 
-	int items1;
-
-	List<ItemRequirement> items2 = new ArrayList<>();
-	List<ItemRequirement> items3 = new ArrayList<>();
-	List<ItemRequirement> items4 = new ArrayList<>();
-
-	Item[] lastInv;
+	// Oaknock's exchanger: which discs to put in, and the clicks to do it
+	private static final String GET_PIECES_TEXT = "Swap in your pieces for the indicated pieces. You can also drop the discs then talk to Brimstail for more tokens.";
+	WidgetStep exchangePickDisc, exchangeInsertDisc, exchangeConfirm, exchangeTake, exchangeCancel;
+	NpcStep getMoreDiscs;
+	DetailedQuestStep exchangeWait;
+	private List<Integer> offerAtClick = new ArrayList<>(); // the offer showing when exchange was clicked
+	private int ticksSinceExchange;
+	private String exchangeAdviceKey = "";
+	private DiscSolver.Advice exchangeAdvice;
+	private List<Integer> exchangePlan;
+	private DiscSolver.Advice exchangePlanAdvice;
+	private final List<Integer> exchangeInserted = new ArrayList<>(); // discs only leave the inventory at the exchange
+	private boolean exchanged;
 
 	Item[] currentInv;
-
-	int newMostMatch3 = -1;
-	int mostMatch4 = -1;
 
 	public PuzzleStep(QuestHelper questHelper)
 	{
 		super(questHelper, "Insert and swap discs to make the sum indicated on the machine.");
-		setupShapes();
 	}
 
 	@Override
@@ -101,14 +99,127 @@ public class PuzzleStep extends DetailedOwnerStep
 	@Override
 	public void updateSteps()
 	{
-		if (client.getVarbitValue(VarbitID.EYEGLO_MACHINE_BROKEN) == 2)
+		if (!exchangerOpen())
 		{
-			solvePuzzle2();
+			exchangePlan = null;
+			exchangeInserted.clear();
+			exchanged = false;
 		}
-		else
+		guideMachine();
+	}
+
+	/**
+	 * Works out which of your discs go in which slot (searching every combination, so it finds a way whenever
+	 * your discs allow one), then guides each click. When your discs can't do it yet, the exchanger steps take over.
+	 */
+	private void guideMachine()
+	{
+		if (currentInv == null)
 		{
-			solvePuzzle1();
+			ItemContainer side = client.getItemContainer(InventoryID.EYEGLO_INV_SIDE);
+			if (side != null)
+			{
+				currentInv = side.getItems();
+			}
 		}
+		boolean unlocked = client.getVarbitValue(VarbitID.EYEGLO_MACHINE_BROKEN) == 2;
+		if (!unlocked && client.getVarbitValue(VarbitID.EYEGLO_UNLOCK_VAL) == client.getVarbitValue(VarbitID.EYEGLO_COIN_VALUE_1))
+		{
+			startUpStep(clickAnswer1);
+			return;
+		}
+		if (unlocked && client.getVarbitValue(VarbitID.EYEGLO_OPERATE1_VAL) == client.getVarbitValue(VarbitID.EYEGLO_COIN_VALUE_2)
+			&& client.getVarbitValue(VarbitID.EYEGLO_OPERATE2_VAL) == client.getVarbitValue(VarbitID.EYEGLO_COIN_VALUE_3)
+			&& client.getVarbitValue(VarbitID.EYEGLO_OPERATE3_VAL) == client.getVarbitValue(VarbitID.EYEGLO_COIN_VALUE_4))
+		{
+			startUpStep(clickAnswer2);
+			return;
+		}
+		List<Integer> discs = inventoryDiscs();
+		List<DiscSolver.Part> parts = machineParts();
+		List<List<Integer>> plan = parts.isEmpty() || discs.isEmpty() ? null : DiscSolver.assign(discs, parts);
+		if (plan == null)
+		{
+			guideExchange();
+			return;
+		}
+		Widget machine = client.getWidget(unlocked ? InterfaceID.EyegloGnomeMachineUnlocked.MACHINE_UNLOACKED_BACKGROUND
+			: InterfaceID.EyegloGnomeMachineLocked.GNOME_MACHINE_BACKGROUND_LOCKED);
+		if (machine == null || machine.isHidden())
+		{
+			List<String> lines = new ArrayList<>();
+			List<ItemRequirement> reqs = new ArrayList<>();
+			for (int i = 0; i < parts.size(); i++)
+			{
+				lines.add(parts.get(i).label + ": " + DiscSolver.names(plan.get(i)));
+				for (int id : plan.get(i))
+				{
+					reqs.add(new ItemRequirement(DiscSolver.name(id), id));
+				}
+			}
+			solvePuzzle.setText((exchangerOpen() ? "You have the discs you need: close the exchanger and use the machine. " : "Use the machine and put in ")
+				+ String.join("; ", lines) + ".");
+			solvePuzzle.emptyRequirements();
+			solvePuzzle.addItemRequirements(reqs);
+			startUpStep(solvePuzzle);
+			return;
+		}
+		int held = client.getVarpValue(VarPlayerID.EYEGLO_COIN_SELECTED);
+		for (int i = 0; i < parts.size(); i++)
+		{
+			if (plan.get(i).contains(held))
+			{
+				WidgetStep slot = slotStep(parts.get(i).label);
+				slot.setText("Click the " + slotName(parts.get(i).label) + " to put the " + DiscSolver.name(held) + " in.");
+				startUpStep(slot);
+				return;
+			}
+		}
+		int next = plan.get(0).get(0);
+		insertDisc.setText("Click the " + DiscSolver.name(next) + " (for the " + slotName(parts.get(0).label) + ").");
+		insertDisc.emptyRequirements();
+		insertDisc.setWidgetDetails(currentInv != null ? getClickableItems(new ArrayList<>(), List.of(next)) : new ArrayList<>());
+		startUpStep(insertDisc);
+	}
+
+	private WidgetStep slotStep(String part)
+	{
+		switch (part)
+		{
+			case "Top":
+				return clickDiscHole2;
+			case "Middle":
+				return clickDiscHole3;
+			case "Bottom":
+				return clickDiscHole4;
+			default:
+				return clickDiscHole;
+		}
+	}
+
+	private static String slotName(String part)
+	{
+		return part.equals("Front panel") ? "slot" : part.toLowerCase() + " slot";
+	}
+
+	private List<Integer> inventoryDiscs()
+	{
+		List<Integer> discs = new ArrayList<>();
+		ItemContainer inv = client.getItemContainer(InventoryID.INV);
+		if (inv != null)
+		{
+			for (Item it : inv.getItems())
+			{
+				if (DiscSolver.isDisc(it.getId()))
+				{
+					for (int q = 0; q < Math.max(1, it.getQuantity()); q++)
+					{
+						discs.add(it.getId());
+					}
+				}
+			}
+		}
+		return discs;
 	}
 
 	@Override
@@ -117,6 +228,21 @@ public class PuzzleStep extends DetailedOwnerStep
 		solvePuzzle = new ObjectStep(getQuestHelper(), ObjectID.EYEGLO_GNOME_MACHINE_02_MULTILOC, new WorldPoint(2390, 9826, 0), "Put in the correct pieces.");
 		getPieces = new ObjectStep(getQuestHelper(), ObjectID.EYEGLO_CHANGE_MACHINE_MULTILOC, new WorldPoint(2391, 9826, 0), "Swap in" +
 				" your pieces for the indicated pieces. You can also drop the discs then talk to Brimstail for more tokens.");
+		exchangePickDisc = new WidgetStep(getQuestHelper(), "Click the disc to put into the exchanger.", InterfaceID.EyegloSide.INV_LAYER);
+		exchangePickDisc.setShouldOverlayWidget(true);
+		exchangeInsertDisc = new WidgetStep(getQuestHelper(), "Click the slot to put the disc in.", InterfaceID.EyegloChangeMachine.EXCHANGE_COINSLOT);
+		exchangeInsertDisc.setShouldOverlayWidget(true);
+		exchangeConfirm = new WidgetStep(getQuestHelper(), "Click the double arrows to exchange.", InterfaceID.EyegloChangeMachine.EXCHANGE_BUTTON);
+		exchangeConfirm.setShouldOverlayWidget(true);
+		exchangeTake = new WidgetStep(getQuestHelper(), "Click the green tick to accept the new discs.", InterfaceID.EyegloChangeMachine.TAKE_BUTTON);
+		exchangeTake.setShouldOverlayWidget(true);
+		exchangeCancel = new WidgetStep(getQuestHelper(), "A wrong disc is in the exchanger. Click the red X to get your discs back.", InterfaceID.EyegloChangeMachine.EXCHANGE_CANCEL);
+		exchangeCancel.setShouldOverlayWidget(true);
+		exchangeWait = new DetailedQuestStep(getQuestHelper(), "Waiting for the exchanger's offer...");
+		getMoreDiscs = new NpcStep(getQuestHelper(), new int[]{NpcID.GNOME_BRIMSTAIL_CUTSCENE, NpcID.GNOME_BRIMSTAIL_2OP}, new WorldPoint(2410, 9818, 0),
+			"Talk to Brimstail for more discs.");
+		getMoreDiscs.addDialogStep("I can't work out what to do with these discs!");
+		getMoreDiscs.addDialogStep("I think Oaknock's machine is now unlocked, what do I do now?");
 		clickAnswer1 = new WidgetStep(getQuestHelper(), "Click the submit button.", InterfaceID.EyegloGnomeMachineLocked.ARROW_MIDDLE);
 		clickAnswer1.setShouldOverlayWidget(true);
 		clickAnswer2 = new WidgetStep(getQuestHelper(), "Click the submit button.", InterfaceID.EyegloGnomeMachineUnlocked.CORRECT);
@@ -133,356 +259,6 @@ public class PuzzleStep extends DetailedOwnerStep
 		clickDiscHole4.setShouldOverlayWidget(true);
 	}
 
-	public void solvePuzzle1()
-	{
-		int answer1 = client.getVarbitValue(VarbitID.EYEGLO_COIN_VALUE_1);
-		int heldDisc = client.getVarpValue(VarPlayerID.EYEGLO_COIN_SELECTED);
-		Widget insertWidget = client.getWidget(InterfaceID.EyegloSide.INV_LAYER);
-
-		if (client.getVarbitValue(VarbitID.EYEGLO_UNLOCK_VAL) == answer1)
-		{
-			startUpStep(clickAnswer1);
-			return;
-		}
-
-		ItemContainer itemContainer = client.getItemContainer(InventoryID.INV);
-		if (itemContainer == null)
-		{
-			return;
-		}
-		Item[] inventoryItemsArr = itemContainer.getItems();
-
-		items1 = -1;
-		List<Item> inventoryItems = new ArrayList<>(Arrays.asList(inventoryItemsArr));
-
-		for (Integer id : shapeValues.get(answer1).getAllIds())
-		{
-			int match = checkForItems(inventoryItems, id);
-			if (match != -1)
-			{
-				items1 = shapes.get(id).getId();
-				break;
-			}
-		}
-
-		if (items1 == -1)
-		{
-			getPieces.emptyRequirements();
-			getPieces.addRequirement(shapeValues.get(answer1));
-			startUpStep(getPieces);
-			return;
-		}
-
-		// If in interface and have all disks needed
-		if (insertWidget != null && !insertWidget.isHidden())
-		{
-			if (items1 == heldDisc)
-			{
-				startUpStep(clickDiscHole);
-				return;
-			}
-
-			// Not holding a disk to insert, should click a disk to put into hand
-			if (currentInv != null)
-			{
-				List<WidgetDetails> ids = new ArrayList<>();
-				ids = getClickableItems(ids, List.of(items1));
-
-				insertDisc.setWidgetDetails(ids);
-				insertDisc.setRequirements(Collections.singletonList(shapes.get(items1)));
-
-				startUpStep(insertDisc);
-			}
-			return;
-		}
-
-		solvePuzzle.setRequirements(Collections.singletonList(shapes.get(items1)));
-		startUpStep(solvePuzzle);
-	}
-
-	public void solvePuzzle2()
-	{
-		int heldDisc = client.getVarpValue(VarPlayerID.EYEGLO_COIN_SELECTED);
-
-		int answer1 = client.getVarbitValue(VarbitID.EYEGLO_COIN_VALUE_2); // 1 input
-		int answer2 = client.getVarbitValue(VarbitID.EYEGLO_COIN_VALUE_3); // 2 input
-		int answer3 = client.getVarbitValue(VarbitID.EYEGLO_COIN_VALUE_4); // 3 input
-
-
-		if (client.getVarbitValue(VarbitID.EYEGLO_OPERATE1_VAL) == answer1 && client.getVarbitValue(VarbitID.EYEGLO_OPERATE2_VAL) == answer2 && client.getVarbitValue(VarbitID.EYEGLO_OPERATE3_VAL) == answer3)
-		{
-			startUpStep(clickAnswer2);
-			return;
-		}
-
-		ItemContainer itemContainer = client.getItemContainer(InventoryID.INV);
-		if (itemContainer == null)
-		{
-			return;
-		}
-
-		Item[] inventoryItemsArr = itemContainer.getItems();
-
-		List<Item> inventoryItems = new ArrayList<>(Arrays.asList(inventoryItemsArr));
-
-		Widget insertWidget = client.getWidget(InterfaceID.EyegloGnomeMachineUnlocked.MACHINE_UNLOACKED_BACKGROUND);
-
-		int slot1 = client.getVarpValue(VarPlayerID.EYEGLO_OPERATE1_A);
-
-		int slot2 = client.getVarpValue(VarPlayerID.EYEGLO_OPERATE2_A);
-		int slot3 = client.getVarpValue(VarPlayerID.EYEGLO_OPERATE2_B);
-
-		int slot4 = client.getVarpValue(VarPlayerID.EYEGLO_OPERATE3_A);
-		int slot5 = client.getVarpValue(VarPlayerID.EYEGLO_OPERATE3_B);
-		int slot6 = client.getVarpValue(VarPlayerID.EYEGLO_OPERATE3_C);
-
-		newMostMatch3 = -1;
-		mostMatch4 = -1;
-
-		lastInv = inventoryItemsArr;
-
-		// Puzzle 2
-
-		// Loop through all shapes which have equal value to goal
-		for (Integer id : shapeValues.get(answer1).getAllIds())
-		{
-			items2 = Collections.singletonList(shapeValues.get(answer1));
-			int match = checkForItems(inventoryItems, id);
-
-			// If found item in inventory
-			if (match != -1)
-			{
-
-				if (inventoryItems.get(match).getQuantity() > 1)
-				{
-					Item newItem = new Item(inventoryItems.get(match).getId(), inventoryItems.get(match).getQuantity() - 1);
-					inventoryItems.set(match, newItem);
-				}
-				else
-				{
-					inventoryItems.remove(match);
-				}
-			}
-
-			// If the item is already inserted into the slot, don't indicate to add it
-			if (id == slot1)
-			{
-				items2 = new ArrayList<>();
-				break;
-			}
-		}
-
-		List<ItemRequirement> allRequirements = new ArrayList<>(items2);
-
-		// Puzzle 3
-		List<ItemRequirement> newReq3 = new ArrayList<>();
-		List<Item> newInventory3 = new ArrayList<>(inventoryItems);
-		List<Item> tmpInventory3;
-		for (List<ItemRequirement> reqs : shapeValues3.get(answer2))
-		{
-			// Each duo
-			List<Integer> currentSlotIDs3 = new ArrayList<>(Arrays.asList(slot2, slot3));
-			tmpInventory3 = new ArrayList<>(inventoryItems);
-			List<ItemRequirement> tmpReqs = new ArrayList<>(reqs);
-			int currentMatches = 0;
-			for (ItemRequirement req : reqs)
-			{
-				for (int i = 0; i < req.getAllIds().size(); i++)
-				{
-					int match = checkForItems(tmpInventory3, req.getAllIds().get(i));
-					if (match != -1)
-					{
-						currentMatches++;
-						if (tmpInventory3.get(match).getQuantity() > 1)
-						{
-							Item newItem = new Item(tmpInventory3.get(match).getId(), tmpInventory3.get(match).getQuantity() - 1);
-							tmpInventory3.set(match, newItem);
-						}
-						else
-						{
-							tmpInventory3.remove(match);
-						}
-
-						// If this shape has already been added, remove it from requirements as well as slot?
-						if (currentSlotIDs3.contains(req.getAllIds().get(i)))
-						{
-							tmpReqs.remove(req);
-							currentSlotIDs3.remove(req.getAllIds().get(i));
-						}
-						break;
-					}
-				}
-			}
-			// If we have more pieces, OR have same amount of pieces already but more already in the machine
-			if (currentMatches > newMostMatch3 || (currentMatches == newMostMatch3 && newReq3.size() > tmpReqs.size()))
-			{
-				newMostMatch3 = currentMatches;
-				newReq3 = tmpReqs;
-				newInventory3 = tmpInventory3;
-			}
-		}
-
-		inventoryItems = newInventory3;
-		items3 = newReq3;
-
-		for (ItemRequirement requirement : items3)
-		{
-			boolean foundPreviousItem = false;
-			for (int j = 0; j < allRequirements.size(); j++)
-			{
-				// If duplicate item, aggregate
-				if (requirement.getId() == allRequirements.get(j).getId())
-				{
-					allRequirements.set(j, requirement.quantity(requirement.getQuantity() + allRequirements.get(j).getQuantity()));
-					foundPreviousItem = true;
-					break;
-				}
-			}
-			if (!foundPreviousItem)
-			{
-				allRequirements.add(requirement);
-			}
-		}
-
-		// Puzzle 4
-		List<ItemRequirement> newReq4 = new ArrayList<>();
-		List<Item> tmpInventory4;
-		for (List<ItemRequirement> reqs : shapeValues4.get(answer3))
-		{
-			List<Integer> currentSlotIDs4 = new ArrayList<>(Arrays.asList(slot4, slot5, slot6));
-			// Each duo
-			tmpInventory4 = new ArrayList<>(inventoryItems);
-			List<ItemRequirement> tmpReqs = new ArrayList<>(reqs);
-			int currentMatches = 0;
-			for (ItemRequirement req : reqs)
-			{
-				for (int i = 0; i < req.getAllIds().size(); i++)
-				{
-					int match = checkForItems(tmpInventory4, req.getAllIds().get(i));
-					if (match != -1)
-					{
-						currentMatches++;
-						if (tmpInventory4.get(match).getQuantity() > 1)
-						{
-							Item newItem = new Item(tmpInventory4.get(match).getId(), tmpInventory4.get(match).getQuantity() - 1);
-							tmpInventory4.set(match, newItem);
-						}
-						else
-						{
-							tmpInventory4.remove(match);
-						}
-
-						if (currentSlotIDs4.contains(req.getAllIds().get(i)))
-						{
-							tmpReqs.remove(req);
-							currentSlotIDs4.remove(req.getAllIds().get(i));
-						}
-						break;
-					}
-				}
-			}
-			// If have more of a piece, OR have same amount of pieces already but more already in the machine
-			if (currentMatches > mostMatch4 || (currentMatches == mostMatch4 && newReq4.size() > tmpReqs.size()))
-			{
-				mostMatch4 = currentMatches;
-				newReq4 = tmpReqs;
-			}
-		}
-
-		items4 = newReq4;
-
-		for (ItemRequirement newRequirement : items4)
-		{
-			boolean foundPreviousItem = false;
-			for (int j = 0; j < allRequirements.size(); j++)
-			{
-				// If duplicate item, aggregate
-				if (newRequirement.getId() == allRequirements.get(j).getId())
-				{
-					allRequirements.set(j, newRequirement.quantity(newRequirement.getQuantity() + allRequirements.get(j).getQuantity()));
-					foundPreviousItem = true;
-					break;
-				}
-			}
-			if (!foundPreviousItem)
-			{
-				allRequirements.add(newRequirement);
-			}
-		}
-
-		boolean hasAllDiscs = true;
-		for (ItemRequirement requirement : allRequirements)
-		{
-			if (!requirement.check(client))
-			{
-				hasAllDiscs = false;
-				break;
-			}
-		}
-		if (!hasAllDiscs)
-		{
-			getPieces.emptyRequirements();
-			getPieces.addItemRequirements(allRequirements);
-			startUpStep(getPieces);
-			return;
-		}
-
-		// If in interface and have all disks needed
-		if (insertWidget != null && !insertWidget.isHidden())
-		{
-			for (ItemRequirement itemRequirement : items2)
-			{
-				if (itemRequirement.getAllIds().contains(heldDisc))
-				{
-					startUpStep(clickDiscHole2);
-					return;
-				}
-			}
-			for (ItemRequirement itemRequirement : items3)
-			{
-				if (itemRequirement.getAllIds().contains(heldDisc))
-				{
-					startUpStep(clickDiscHole3);
-					return;
-				}
-			}
-			for (ItemRequirement itemRequirement : items4)
-			{
-				if (itemRequirement.getAllIds().contains(heldDisc))
-				{
-					startUpStep(clickDiscHole4);
-					return;
-				}
-			}
-			// Not holding a disk to insert, should click a disk to put into hand
-			if (currentInv != null)
-			{
-				List<WidgetDetails> ids = new ArrayList<>();
-				if (!items2.isEmpty())
-				{
-					ids = getClickableItems(ids, items2.iterator().next().getAllIds());
-				}
-				else if (!items3.isEmpty())
-				{
-					ids = getClickableItems(ids, items3.iterator().next().getAllIds());
-				}
-				else if (!items4.isEmpty())
-				{
-					ids = getClickableItems(ids, items4.iterator().next().getAllIds());
-				}
-				insertDisc.setWidgetDetails(ids);
-				insertDisc.emptyRequirements();
-				insertDisc.addItemRequirements(allRequirements);
-				startUpStep(insertDisc);
-			}
-			return;
-		}
-		solvePuzzle.setRequirements(Collections.singletonList(slot1Item));
-		solvePuzzle.emptyRequirements();
-		solvePuzzle.addItemRequirements(allRequirements);
-		startUpStep(solvePuzzle);
-	}
-
 	public List<WidgetDetails> getClickableItems(List<WidgetDetails> ids, List<Integer> items)
 	{
 		for (int j = 0; j < currentInv.length; j++)
@@ -495,18 +271,6 @@ public class PuzzleStep extends DetailedOwnerStep
 		return ids;
 	}
 
-	public int checkForItems(List<Item> items, int potentialMatch)
-	{
-		for (int i = 0; i < items.size(); i++)
-		{
-			if (items.get(i).getId() == potentialMatch)
-			{
-				return i;
-			}
-		}
-		return -1;
-	}
-
 	@Subscribe
 	public void onItemContainerChanged(ItemContainerChanged event)
 	{
@@ -517,113 +281,268 @@ public class PuzzleStep extends DetailedOwnerStep
 		}
 	}
 
-	public void setupShapes()
+	private boolean exchangerOpen()
 	{
-		slot1Item = new ItemRequirement("For part 1 get:", -1, -1);
-		slot2Item = new ItemRequirement("For part 2 get:", -1, -1);
-		slot3Item = new ItemRequirement("For part 3 get:", -1, -1);
+		Widget w = client.getWidget(InterfaceID.EyegloChangeMachine.UNIVERSE);
+		return w != null && !w.isHidden();
+	}
 
-		shapes.put(ItemID.EYEGLO_RED_CIRCLE, new ItemRequirement("Red circle", ItemID.EYEGLO_RED_CIRCLE));
-		shapes.put(ItemID.EYEGLO_ORANGE_CIRCLE, new ItemRequirement("Orange circle", ItemID.EYEGLO_ORANGE_CIRCLE));
-		shapes.put(ItemID.EYEGLO_YELLOW_CIRCLE, new ItemRequirement("Yellow circle", ItemID.EYEGLO_YELLOW_CIRCLE));
-		shapes.put(ItemID.EYEGLO_GREEN_CIRCLE, new ItemRequirement("Green circle", ItemID.EYEGLO_GREEN_CIRCLE));
-		shapes.put(ItemID.EYEGLO_BLUE_CIRCLE, new ItemRequirement("Blue circle", ItemID.EYEGLO_BLUE_CIRCLE));
-		shapes.put(ItemID.EYEGLO_INDIGO_CIRCLE, new ItemRequirement("Indigo circle", ItemID.EYEGLO_INDIGO_CIRCLE));
-		shapes.put(ItemID.EYEGLO_VIOLET_CIRCLE, new ItemRequirement("Violet circle", ItemID.EYEGLO_VIOLET_CIRCLE));
-
-		shapes.put(ItemID.EYEGLO_RED_TRIANGLE, new ItemRequirement("Red triangle", ItemID.EYEGLO_RED_TRIANGLE));
-		shapes.put(ItemID.EYEGLO_ORANGE_TRIANGLE, new ItemRequirement("Orange triangle", ItemID.EYEGLO_ORANGE_TRIANGLE));
-		shapes.put(ItemID.EYEGLO_YELLOW_TRIANGLE, new ItemRequirement("Yellow triangle", ItemID.EYEGLO_YELLOW_TRIANGLE));
-		shapes.put(ItemID.EYEGLO_GREEN_TRIANGLE, new ItemRequirement("Green triangle", ItemID.EYEGLO_GREEN_TRIANGLE));
-		shapes.put(ItemID.EYEGLO_BLUE_TRIANGLE, new ItemRequirement("Blue triangle", ItemID.EYEGLO_BLUE_TRIANGLE));
-		shapes.put(ItemID.EYEGLO_INDIGO_TRIANGLE, new ItemRequirement("Indigo triangle", ItemID.EYEGLO_INDIGO_TRIANGLE));
-		shapes.put(ItemID.EYEGLO_VIOLET_TRIANGLE, new ItemRequirement("Violet triangle", ItemID.EYEGLO_VIOLET_TRIANGLE));
-
-		shapes.put(ItemID.EYEGLO_RED_SQUARE, new ItemRequirement("Red square", ItemID.EYEGLO_RED_SQUARE));
-		shapes.put(ItemID.EYEGLO_ORANGE_SQUARE, new ItemRequirement("Orange square", ItemID.EYEGLO_ORANGE_SQUARE));
-		shapes.put(ItemID.EYEGLO_YELLOW_SQUARE, new ItemRequirement("Yellow square", ItemID.EYEGLO_YELLOW_SQUARE));
-		shapes.put(ItemID.EYEGLO_GREEN_SQUARE, new ItemRequirement("Green square", ItemID.EYEGLO_GREEN_SQUARE));
-		shapes.put(ItemID.EYEGLO_BLUE_SQUARE, new ItemRequirement("Blue square", ItemID.EYEGLO_BLUE_SQUARE));
-		shapes.put(ItemID.EYEGLO_INDIGO_SQUARE, new ItemRequirement("Indigo square", ItemID.EYEGLO_INDIGO_SQUARE));
-		shapes.put(ItemID.EYEGLO_VIOLET_SQUARE, new ItemRequirement("Violet square", ItemID.EYEGLO_VIOLET_SQUARE));
-
-		shapes.put(ItemID.EYEGLO_RED_PENTAGON, new ItemRequirement("Red pentagon", ItemID.EYEGLO_RED_PENTAGON));
-		shapes.put(ItemID.EYEGLO_ORANGE_PENTAGON, new ItemRequirement("Orange pentagon", ItemID.EYEGLO_ORANGE_PENTAGON));
-		shapes.put(ItemID.EYEGLO_YELLOW_PENTAGON, new ItemRequirement("Yellow pentagon", ItemID.EYEGLO_YELLOW_PENTAGON));
-		shapes.put(ItemID.EYEGLO_GREEN_PENTAGON, new ItemRequirement("Green pentagon", ItemID.EYEGLO_GREEN_PENTAGON));
-		shapes.put(ItemID.EYEGLO_BLUE_PENTAGON, new ItemRequirement("Blue pentagon", ItemID.EYEGLO_BLUE_PENTAGON));
-		shapes.put(ItemID.EYEGLO_INDIGO_PENTAGON, new ItemRequirement("Indigo pentagon", ItemID.EYEGLO_INDIGO_PENTAGON));
-		shapes.put(ItemID.EYEGLO_VIOLET_PENTAGON, new ItemRequirement("Violet pentagon", ItemID.EYEGLO_VIOLET_PENTAGON));
-
-		yellowCircleRedTri = new ItemRequirement("Yellow circle/red triangle", ItemID.EYEGLO_RED_TRIANGLE);
-		yellowCircleRedTri.addAlternates(ItemID.EYEGLO_YELLOW_CIRCLE);
-		greenCircleRedSquare = new ItemRequirement("Green circle/red square", ItemID.EYEGLO_GREEN_CIRCLE);
-		greenCircleRedSquare.addAlternates(ItemID.EYEGLO_RED_SQUARE);
-		blueCircleRedPentagon = new ItemRequirement("Blue circle/red pentagon", ItemID.EYEGLO_BLUE_CIRCLE);
-		blueCircleRedPentagon.addAlternates(ItemID.EYEGLO_RED_PENTAGON);
-		indigoCircleOrangeTriangle = new ItemRequirement("Indigo circle/orange triangle", ItemID.EYEGLO_INDIGO_CIRCLE);
-		indigoCircleOrangeTriangle.addAlternates(ItemID.EYEGLO_ORANGE_TRIANGLE);
-		yellowSquareGreenTriangle = new ItemRequirement("Yellow square/green triangle", ItemID.EYEGLO_YELLOW_SQUARE);
-		yellowSquareGreenTriangle.addAlternates(ItemID.EYEGLO_GREEN_TRIANGLE);
-		yellowPentagonBlueTriangle = new ItemRequirement("Yellow pentagon/blue triangle", ItemID.EYEGLO_YELLOW_PENTAGON);
-		yellowPentagonBlueTriangle.addAlternates(ItemID.EYEGLO_BLUE_TRIANGLE);
-		blueSquareGreenPentagon = new ItemRequirement("Blue square/green pentagon", ItemID.EYEGLO_BLUE_SQUARE);
-		blueSquareGreenPentagon.addAlternates(ItemID.EYEGLO_GREEN_PENTAGON);
-
-		shapeValues.put(1, shapes.get(ItemID.EYEGLO_RED_CIRCLE));
-		shapeValues.put(2, shapes.get(ItemID.EYEGLO_ORANGE_CIRCLE));
-		shapeValues.put(3, yellowCircleRedTri);
-		shapeValues.put(4, greenCircleRedSquare);
-		shapeValues.put(5, blueCircleRedPentagon);
-		shapeValues.put(6, indigoCircleOrangeTriangle);
-		shapeValues.put(7, shapes.get(ItemID.EYEGLO_VIOLET_CIRCLE));
-		shapeValues.put(8, shapes.get(ItemID.EYEGLO_ORANGE_SQUARE));
-		shapeValues.put(9, shapes.get(ItemID.EYEGLO_YELLOW_TRIANGLE));
-		shapeValues.put(10, shapes.get(ItemID.EYEGLO_ORANGE_PENTAGON));
-		shapeValues.put(12, yellowSquareGreenTriangle);
-		shapeValues.put(15, yellowPentagonBlueTriangle);
-		shapeValues.put(16, shapes.get(ItemID.EYEGLO_GREEN_SQUARE));
-		shapeValues.put(18, shapes.get(ItemID.EYEGLO_INDIGO_TRIANGLE));
-		shapeValues.put(20, blueSquareGreenPentagon);
-		shapeValues.put(21, shapes.get(ItemID.EYEGLO_VIOLET_TRIANGLE));
-		shapeValues.put(24, shapes.get(ItemID.EYEGLO_INDIGO_SQUARE));
-		shapeValues.put(25, shapes.get(ItemID.EYEGLO_BLUE_PENTAGON));
-		shapeValues.put(28, shapes.get(ItemID.EYEGLO_VIOLET_SQUARE));
-		shapeValues.put(30, shapes.get(ItemID.EYEGLO_INDIGO_PENTAGON));
-		shapeValues.put(35, shapes.get(ItemID.EYEGLO_VIOLET_PENTAGON));
-
-		for (int i = 0; i < 35; i++)
+	/** The parts of the machine still to fill: how many discs each takes and what they must add up to. */
+	private List<DiscSolver.Part> machineParts()
+	{
+		List<DiscSolver.Part> parts = new ArrayList<>();
+		if (client.getVarbitValue(VarbitID.EYEGLO_MACHINE_BROKEN) != 2)
 		{
-			ItemRequirement shape1 = shapeValues.get(i);
-			for (int j = 0; j < 35; j++)
+			int target = client.getVarbitValue(VarbitID.EYEGLO_COIN_VALUE_1);
+			if (client.getVarbitValue(VarbitID.EYEGLO_UNLOCK_VAL) != target)
 			{
-				ItemRequirement shape2 = shapeValues.get(j);
-
-				if (shape1 == null || shape2 == null)
+				parts.add(new DiscSolver.Part("Front panel", 1, target));
+			}
+			return parts;
+		}
+		int[] targets = {client.getVarbitValue(VarbitID.EYEGLO_COIN_VALUE_2), client.getVarbitValue(VarbitID.EYEGLO_COIN_VALUE_3),
+			client.getVarbitValue(VarbitID.EYEGLO_COIN_VALUE_4)};
+		int[][] slots = {
+			{client.getVarpValue(VarPlayerID.EYEGLO_OPERATE1_A)},
+			{client.getVarpValue(VarPlayerID.EYEGLO_OPERATE2_A), client.getVarpValue(VarPlayerID.EYEGLO_OPERATE2_B)},
+			{client.getVarpValue(VarPlayerID.EYEGLO_OPERATE3_A), client.getVarpValue(VarPlayerID.EYEGLO_OPERATE3_B),
+				client.getVarpValue(VarPlayerID.EYEGLO_OPERATE3_C)}};
+		String[] names = {"Top", "Middle", "Bottom"};
+		for (int p = 0; p < 3; p++)
+		{
+			int count = slots[p].length;
+			int sum = targets[p];
+			for (int id : slots[p])
+			{
+				if (DiscSolver.isDisc(id))
 				{
-					continue;
-				}
-				shapeValues3.computeIfAbsent(i + j, sv2 -> new ArrayList<>());
-				shapeValues3.get(i + j).add(Arrays.asList(shape1, shape2));
-
-				for (int k = 0; k < 35; k++)
-				{
-					ItemRequirement shape3 = shapeValues.get(k);
-					if (shape3 == null)
-					{
-						continue;
-					}
-
-					shapeValues4.computeIfAbsent(i + j + k, sv3 -> new ArrayList<>());
-					shapeValues4.get(i + j + k).add(Arrays.asList(shape1, shape2, shape3));
+					count--;
+					sum -= DiscSolver.value(id);
 				}
 			}
+			if (count > 0 && sum > 0)
+			{
+				parts.add(new DiscSolver.Part(names[p], count, sum));
+			}
+		}
+		return parts;
+	}
+
+	/** Gets the missing discs from the exchanger: which discs to put in, then each click. */
+	private void guideExchange()
+	{
+		List<Integer> discs = new ArrayList<>();
+		ItemContainer inv = client.getItemContainer(InventoryID.INV);
+		if (inv != null)
+		{
+			for (Item it : inv.getItems())
+			{
+				if (DiscSolver.isDisc(it.getId()))
+				{
+					for (int q = 0; q < Math.max(1, it.getQuantity()); q++)
+					{
+						discs.add(it.getId());
+					}
+				}
+			}
+		}
+		List<DiscSolver.Part> parts = machineParts();
+		StringBuilder key = new StringBuilder(discs.toString());
+		for (DiscSolver.Part p : parts)
+		{
+			key.append('|').append(p.count).append('=').append(p.sum);
+		}
+		if (!key.toString().equals(exchangeAdviceKey))
+		{
+			exchangeAdviceKey = key.toString();
+			exchangeAdvice = discs.isEmpty() || parts.isEmpty() ? null : DiscSolver.bestExchange(discs, parts);
+		}
+		DiscSolver.Advice advice = exchangeAdvice;
+		if (parts.isEmpty() || (!discs.isEmpty() && DiscSolver.assign(discs, parts) != null))
+		{
+			getPieces.setText(GET_PIECES_TEXT);
+			startUpStep(getPieces);
+			return;
+		}
+		int needed = 0;
+		for (DiscSolver.Part p : parts)
+		{
+			needed += p.sum;
+		}
+		int have = DiscSolver.total(discs);
+		if (have < needed)
+		{
+			getMoreDiscs.setText("Your discs are worth " + have + " in total, but the machine needs " + needed
+				+ ". Talk to Brimstail for more discs.");
+			startUpStep(getMoreDiscs);
+			return;
+		}
+		if (advice == null)
+		{
+			getMoreDiscs.setText("Your discs can't make the sums, even with the exchanger. Talk to Brimstail for more discs"
+				+ " (if he won't give you any, drop the discs and talk to him again).");
+			startUpStep(getMoreDiscs);
+			return;
+		}
+		if (!exchangerOpen())
+		{
+			getPieces.setText("Use Oaknock's exchanger and put in the " + DiscSolver.names(advice.insert) + ". Keep exchanging until it offers "
+				+ wantedText(advice) + ", then accept." + (advice.finishes ? "" : " That gets you closer; you'll need to exchange again after."));
+			startUpStep(getPieces);
+			return;
+		}
+		if (exchanged)
+		{
+			List<Integer> offer = exchangeOffer();
+			// the offer takes a tick or two to show (and the old one stays until the new one arrives): don't judge it yet
+			if ((offer.isEmpty() || offer.equals(offerAtClick)) && ticksSinceExchange++ < 3)
+			{
+				startUpStep(exchangeWait);
+				return;
+			}
+			DiscSolver.Advice planned = exchangePlanAdvice != null ? exchangePlanAdvice : advice;
+			if (offer.isEmpty() || planned.wanted.contains(DiscSolver.sorted(offer)))
+			{
+				exchangeTake.setText(offer.isEmpty() ? "Click the green tick to accept the new discs."
+					: "That's the one: click the green tick to accept the " + DiscSolver.names(offer) + ".");
+				startUpStep(exchangeTake);
+			}
+			else
+			{
+				exchangeConfirm.setText("Not what's needed. Click the double arrows to exchange again ("
+					+ String.format("%.0f%%", planned.chance * 100) + " chance each time of " + wantedText(planned) + ").");
+				startUpStep(exchangeConfirm);
+			}
+			return;
+		}
+		if (exchangePlan == null || exchangeInserted.isEmpty())
+		{
+			exchangePlan = new ArrayList<>(advice.insert);
+			exchangePlanAdvice = advice;
+		}
+		List<Integer> remaining = new ArrayList<>(exchangePlan);
+		for (int d : exchangeInserted)
+		{
+			if (!remaining.remove(Integer.valueOf(d)))
+			{
+				startUpStep(exchangeCancel);
+				return;
+			}
+		}
+		if (remaining.isEmpty())
+		{
+			exchangeConfirm.setText("Click the double arrows to exchange.");
+			startUpStep(exchangeConfirm);
+			return;
+		}
+		int held = client.getVarpValue(VarPlayerID.EYEGLO_COIN_SELECTED);
+		if (remaining.contains(held))
+		{
+			exchangeInsertDisc.setText("Click the slot to put the " + DiscSolver.name(held) + " in.");
+			startUpStep(exchangeInsertDisc);
+			return;
+		}
+		int next = remaining.get(0);
+		exchangePickDisc.setText("Click the " + DiscSolver.name(next) + ".");
+		if (currentInv != null)
+		{
+			exchangePickDisc.setWidgetDetails(getClickableItems(new ArrayList<>(), List.of(next)));
+		}
+		startUpStep(exchangePickDisc);
+	}
+
+	private static String wantedText(DiscSolver.Advice advice)
+	{
+		if (advice.wanted.size() > 3)
+		{
+			return "one of " + advice.wanted.size() + " useful sets (this tells you when it does)";
+		}
+		List<String> sets = new ArrayList<>();
+		for (List<Integer> w : advice.wanted)
+		{
+			sets.add(DiscSolver.names(w));
+		}
+		return String.join(" or ", sets);
+	}
+
+	/** The discs the exchanger is offering, read from its output window. */
+	private List<Integer> exchangeOffer()
+	{
+		List<Integer> offer = new ArrayList<>();
+		for (int id : new int[]{InterfaceID.EyegloChangeMachine.OUT_0, InterfaceID.EyegloChangeMachine.OUT_1,
+			InterfaceID.EyegloChangeMachine.OUT_2, InterfaceID.EyegloChangeMachine.OUT_3})
+		{
+			Widget w = client.getWidget(id);
+			if (w == null || w.isHidden())
+			{
+				continue;
+			}
+			if (DiscSolver.isDisc(w.getItemId()))
+			{
+				offer.add(w.getItemId());
+				continue;
+			}
+			Widget[] kids = w.getDynamicChildren();
+			if (kids != null)
+			{
+				for (Widget k : kids)
+				{
+					if (k != null && !k.isHidden() && DiscSolver.isDisc(k.getItemId()))
+					{
+						offer.add(k.getItemId());
+					}
+				}
+			}
+		}
+		return offer;
+	}
+
+	@Subscribe
+	public void onChatMessage(ChatMessage event)
+	{
+		if (event.getType() == ChatMessageType.GAMEMESSAGE && event.getMessage().contains("does not appear to accept these discs"))
+		{
+			// the discs came straight back out
+			exchanged = false;
+			exchangeInserted.clear();
+			exchangePlan = null;
+		}
+	}
+
+	@Subscribe
+	public void onMenuOptionClicked(MenuOptionClicked event)
+	{
+		if (!exchangerOpen())
+		{
+			return;
+		}
+		int widget = event.getParam1();
+		if (widget == InterfaceID.EyegloChangeMachine.EXCHANGE_COINSLOT)
+		{
+			int held = client.getVarpValue(VarPlayerID.EYEGLO_COIN_SELECTED);
+			if (DiscSolver.isDisc(held))
+			{
+				exchangeInserted.add(held);
+			}
+		}
+		else if (widget == InterfaceID.EyegloChangeMachine.EXCHANGE_BUTTON)
+		{
+			exchanged = !exchangeInserted.isEmpty();
+			offerAtClick = exchangeOffer();
+			ticksSinceExchange = 0;
+		}
+		else if (widget == InterfaceID.EyegloChangeMachine.TAKE_BUTTON || widget == InterfaceID.EyegloChangeMachine.EXCHANGE_CANCEL)
+		{
+			exchanged = false;
+			exchangeInserted.clear();
+			exchangePlan = null;
 		}
 	}
 
 	@Override
 	public Collection<QuestStep> getSteps()
 	{
-		return Arrays.asList(solvePuzzle, getPieces, clickAnswer1, clickAnswer2, insertDisc, clickDiscHole, clickDiscHole2, clickDiscHole3, clickDiscHole4);
+		return Arrays.asList(solvePuzzle, getPieces, clickAnswer1, clickAnswer2, insertDisc, clickDiscHole, clickDiscHole2, clickDiscHole3, clickDiscHole4,
+			exchangePickDisc, exchangeInsertDisc, exchangeConfirm, exchangeTake, exchangeCancel, getMoreDiscs, exchangeWait);
 	}
 }

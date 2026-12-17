@@ -211,6 +211,7 @@ public class QuestOverviewPanel extends JPanel
 		overviewPanel.add(externalResources.getLeft());
 
 		hcwResetQuestProgressButton = new JButton("HCW: Reset helper progress");
+		hcwResetQuestProgressButton.setVisible(false);
 		hcwResetQuestProgressButton.setIcon(HCW_RESET_ICON);
 		hcwResetQuestProgressButton.addActionListener(e -> {
 			if (JOptionPane.YES_OPTION == JOptionPane.showConfirmDialog(null, "Are you sure you want to manually reset this quest's helper progress?", "Quest Helper Progress Confirmation", JOptionPane.YES_NO_OPTION))

@@ -28,6 +28,7 @@ import com.questhelper.bank.banktab.BankSlotIcons;
 import com.questhelper.panel.PanelDetails;
 import com.questhelper.questhelpers.BasicQuestHelper;
 import com.questhelper.requirements.item.ItemRequirement;
+import com.questhelper.requirements.npc.NoFollowerRequirement;
 import com.questhelper.requirements.var.VarplayerRequirement;
 import com.questhelper.rewards.QuestPointReward;
 import com.questhelper.rewards.UnlockReward;
@@ -53,6 +54,7 @@ public class MudfootsBigAdventure extends BasicQuestHelper
 	ItemRequirement stabWeapon, rangedWeapon, magicWeapon, food;
 
 	// Miscellaneous requirements
+	NoFollowerRequirement noPet;
 	VarplayerRequirement mudfootFollowingYou;
 	VarplayerRequirement mudfootFollowingYouWithSpear;
 
@@ -98,6 +100,8 @@ public class MudfootsBigAdventure extends BasicQuestHelper
 		food = new ItemRequirement("Food", -1, -1);
 		food.setDisplayItemId(BankSlotIcons.getFood());
 
+		noPet = new NoFollowerRequirement("No pet following you");
+
 		mudfootFollowingYou = new VarplayerRequirement(VarPlayerID.FOLLOWER_NPC, NpcID.MBA_MUDFOOT_FOLLOWER, 16);
 		mudfootFollowingYouWithSpear = new VarplayerRequirement(VarPlayerID.FOLLOWER_NPC, NpcID.MBA_MUDFOOT_FOLLOWER_SPEAR, 16);
 	}
@@ -108,7 +112,7 @@ public class MudfootsBigAdventure extends BasicQuestHelper
 		talkToHarlan.addDialogStep("Do you need help with anything?");
 		talkToHarlan.addDialogStep("Yes.");
 
-		talkToMudfoot = new NpcStep(this, NpcID.MBA_MUDFOOT_VIS, new WorldPoint(3247, 3250, 0), "Speak to Mudfoot across the river.");
+		talkToMudfoot = new NpcStep(this, NpcID.MBA_MUDFOOT_VIS, new WorldPoint(3247, 3250, 0), "Speak to Mudfoot across the river. Make sure you have no pet following you, otherwise the quest will not progress.", noPet);
 
 		confrontRangerOutlaw = new NpcStep(this, NpcID.MBA_OUTLAW_RANGED_VIS, new WorldPoint(3219, 3247, 0), "Confront the ranger outlaw near the Lumbridge General Store.");
 
@@ -241,7 +245,7 @@ public class MudfootsBigAdventure extends BasicQuestHelper
 			talkToHarlanAboutTheRangerOutlaw,
 			fightRangerOutlaw,
 			speakAfterRangerOutlaw
-		), List.of(meleeWeapon), List.of(food)));
+		), List.of(meleeWeapon, noPet), List.of(food)));
 
 		sections.add(new PanelDetails("Mage Outlaw", List.of(
 			fightMageOutlaw,

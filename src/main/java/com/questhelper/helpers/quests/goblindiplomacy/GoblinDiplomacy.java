@@ -176,6 +176,7 @@ public class GoblinDiplomacy extends BasicQuestHelper
 		prepareForQuest.addStep(or(goblinMailThree, and(hasUpstairsArmour, hasWestArmour, hasNorthArmour)), dyeBlue);
 
 		var step1 = new ConditionalStep(this, prepareForQuest);
+		step1.addStep(and(isUpstairs, goblinMail, blueArmour, orangeArmour), goDownLadder);
 		step1.addStep(and(goblinMail, blueArmour, orangeArmour), talkToGeneral1);
 
 		steps.put(0, step1);
@@ -185,11 +186,13 @@ public class GoblinDiplomacy extends BasicQuestHelper
 		prepareBlueArmour.addStep(or(goblinMailTwo, and(hasUpstairsArmour, hasWestArmour, hasNorthArmour)), dyeBlue);
 
 		var step2 = new ConditionalStep(this, prepareBlueArmour);
+		step2.addStep(and(isUpstairs, blueArmour), goDownLadder);
 		step2.addStep(blueArmour, talkToGeneral2);
 
 		steps.put(4, step2);
 
 		var step3 = new ConditionalStep(this, lootArmour);
+		step3.addStep(and(isUpstairs, or(goblinMail, and(hasUpstairsArmour, hasWestArmour, hasNorthArmour))), goDownLadder);
 		step3.addStep(or(goblinMail, and(hasUpstairsArmour, hasWestArmour, hasNorthArmour)), talkToGeneral3);
 
 		steps.put(5, step3);

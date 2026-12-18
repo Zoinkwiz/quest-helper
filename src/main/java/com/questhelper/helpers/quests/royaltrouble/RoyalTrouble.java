@@ -131,7 +131,7 @@ public class RoyalTrouble extends BasicQuestHelper
 		repairLift.addStep(new Conditions(hasUsedEngine, has3CoalInEngine), putCoalIntoEnginePlaced4);
 		repairLift.addStep(new Conditions(hasUsedEngine, has2CoalInEngine), putCoalIntoEnginePlaced3);
 		repairLift.addStep(new Conditions(hasUsedEngine, has1CoalInEngine), putCoalIntoEnginePlaced2);
-		repairLift.addStep(new Conditions(hasUsedEngine, engine), putCoalIntoEnginePlaced);
+		repairLift.addStep(hasUsedEngine, putCoalIntoEnginePlaced);
 
 		repairLift.addStep(new Conditions(hasUsedBeam, engine, hasFullEngine), useEngineOnPlatform);
 		repairLift.addStep(new Conditions(hasUsedBeam, engine, has4CoalInEngine), putCoalIntoEngine5);
@@ -378,8 +378,7 @@ public class RoyalTrouble extends BasicQuestHelper
 		searchedFire4 = new VarbitRequirement(VarbitID.ROYAL_MISC_NUMBEROFCHAPTERS, 4, Operation.GREATER_EQUAL);
 		searchedFire5 = new VarbitRequirement(VarbitID.ROYAL_MISC_NUMBEROFCHAPTERS, 5, Operation.GREATER_EQUAL);
 
-		// TODO: hasReadDiary probably wrong varbit, need to verify
-		hasReadDiary = new VarbitRequirement(VarbitID.ROYAL_MISC_DIARYCHAPTER1READ, 1);
+		hasReadDiary = new VarbitRequirement(VarbitID.ROYAL_MISC, 100, Operation.GREATER_EQUAL);
 		enteredSnakeRoom = new VarbitRequirement(VarbitID.ROYAL_MEDDLINGKIDS_CUTSCENE, 1);
 	}
 
@@ -415,6 +414,7 @@ public class RoyalTrouble extends BasicQuestHelper
 		talkToVargas.addSubSteps(goUpToVargas);
 
 		goDownFromVargas = new ObjectStep(this, ObjectID.SPIRALSTAIRSMIDDLE_WOODEN, new WorldPoint(2506, 3849, 1), "Talk to Gardener Gunnhild outside the castle.");
+		goDownFromVargas.addDialogStep("Climb down the stairs.");
 		talkToGunnhild = new NpcStep(this, NpcID.MISC_GARDENER, new WorldPoint(2527, 3855, 0), "Talk to Gardener Gunnhild outside the castle.");
 		talkToGunnhild.addSubSteps(goDownFromVargas);
 
@@ -456,6 +456,7 @@ public class RoyalTrouble extends BasicQuestHelper
 		talkToGhrim2.addSubSteps(goUpToGhrim2);
 
 		goDownToSailor = new ObjectStep(this, ObjectID.SPIRALSTAIRSMIDDLE_WOODEN, new WorldPoint(2506, 3849, 1), "Talk to the Sailor on the Miscellania docks.");
+		goDownToSailor.addDialogStep("Climb down the stairs.");
 		talkToSailor = new NpcStep(this, NpcID.MISC_SAILOR, new WorldPoint(2578, 3845, 0), "Talk to the Sailor on the Miscellania docks.");
 		talkToSailor.addDialogStep("I'm looking for a sailor...");
 		talkToSailor.addSubSteps(goDownToSailor);
@@ -465,6 +466,7 @@ public class RoyalTrouble extends BasicQuestHelper
 		talkToVargasAfterSailor.addSubSteps(goUpToVargasAfterSailor);
 
 		goDownStairsToDungeon = new ObjectStep(this, ObjectID.SPIRALSTAIRSMIDDLE_WOODEN, new WorldPoint(2506, 3849, 1), "Go down the ladder south of Miscellania castle.", scroll);
+		goDownStairsToDungeon.addDialogStep("Climb down the stairs.");
 		goDownLadderToDungeon = new ObjectStep(this, ObjectID.ROYAL_LADDER_DOWN, new WorldPoint(2509, 3846, 0), "Go down the ladder south of Miscellania castle.", scroll);
 		goDownToDungeonNoScroll = new ObjectStep(this, ObjectID.ROYAL_LADDER_DOWN, new WorldPoint(2509, 3846, 0), "Go down the ladder south of Miscellania castle.");
 		goDownLadderToDungeon.addSubSteps(goDownStairsToDungeon, goDownToDungeonNoScroll);
@@ -489,6 +491,7 @@ public class RoyalTrouble extends BasicQuestHelper
 		putCoalIntoEnginePlaced3 = new ObjectStep(this, ObjectID.ROYAL_ENGINE_PLATFORM_MULTILOC, new WorldPoint(2508, 10287, 0), "Put 3 more coal into the engine.", coal3);
 		putCoalIntoEnginePlaced4 = new ObjectStep(this, ObjectID.ROYAL_ENGINE_PLATFORM_MULTILOC, new WorldPoint(2508, 10287, 0), "Put 2 more coal into the engine.", coal2);
 		putCoalIntoEnginePlaced5 = new ObjectStep(this, ObjectID.ROYAL_ENGINE_PLATFORM_MULTILOC, new WorldPoint(2508, 10287, 0), "Put 1 more coal into the engine.", coal1);
+		putCoalIntoEngine.addSubSteps(putCoalIntoEnginePlaced, putCoalIntoEnginePlaced2, putCoalIntoEnginePlaced3, putCoalIntoEnginePlaced4, putCoalIntoEnginePlaced5);
 
 		takePulley = new ObjectStep(this, ObjectID.ROYAL_CRATE_PLANKS_PULLEYS, new WorldPoint(2504, 10285, 0), "Take a Pulley Beam.");
 		usePulleyOnScaffold = new ObjectStep(this, ObjectID.ROYAL_SIDE_SCAFFOLD_MULTILOC, new WorldPoint(2508, 10286, 0), "Use the Pulley Beam on the Broken Scaffold", pulleyBeam);

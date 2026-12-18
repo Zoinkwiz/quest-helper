@@ -33,6 +33,7 @@ import com.questhelper.requirements.Requirement;
 import com.questhelper.requirements.conditional.Conditions;
 import com.questhelper.requirements.item.ItemRequirement;
 import com.questhelper.requirements.item.ItemRequirements;
+import com.questhelper.requirements.player.CombatLevelRequirement;
 import com.questhelper.requirements.player.SkillRequirement;
 import com.questhelper.requirements.quest.QuestRequirement;
 import com.questhelper.requirements.util.LogicType;
@@ -384,7 +385,7 @@ public class RoyalTrouble extends BasicQuestHelper
 
 	public void setupSteps()
 	{
-		String travelText = "Travel to Miscellania. You can take a boat from Rellekka. You can also use Fairy Rings to teleport there with the code CIP If you've unlocked them.";
+		String travelText = "Travel to Miscellania. You can use a Fairy Ring (CIP) or take a boat from the docks in Rellekka.";
 		travelToMisc = new NpcStep(this, NpcID.VIKING_SAILOR, new WorldPoint(2629, 3693, 0), travelText);
 		travelToMisc.addDialogStep("Yes.");
 		travelToMisc.addTeleport(rellekkaTeleport);
@@ -479,14 +480,14 @@ public class RoyalTrouble extends BasicQuestHelper
 		enterCrevice = new ObjectStep(this, ObjectID.ROYAL_CAVEWALL_CRACK, new WorldPoint(2505, 10281, 0), "Enter the crevice in the north west corner of the dungeon.");
 
 		pickUpEngine = new ItemStep(this, "Pick up an Engine", engine);
-		putCoalIntoEngine = new DetailedQuestStep(this, "Read the nearby lift manual, then put 5 coal into the engine.", engine, coal5);
-		putCoalIntoEngine2 = new DetailedQuestStep(this, "Read the nearby lift manual, then put 4 coal into the engine.", engine, coal4);
+		putCoalIntoEngine = new DetailedQuestStep(this, "Put 5 coal into the engine.", engine, coal5);
+		putCoalIntoEngine2 = new DetailedQuestStep(this, "Put 4 more coal into the engine.", engine, coal4);
 		putCoalIntoEngine3 = new DetailedQuestStep(this, "Put 3 more coal into the engine.", engine, coal3);
 		putCoalIntoEngine4 = new DetailedQuestStep(this, "Put 2 more coal into the engine.", engine, coal2);
 		putCoalIntoEngine5 = new DetailedQuestStep(this, "Put 1 more coal into the engine.", engine, coal1);
 		putCoalIntoEngine.addSubSteps(putCoalIntoEngine2, putCoalIntoEngine3, putCoalIntoEngine4, putCoalIntoEngine5);
 
-		putCoalIntoEnginePlaced = new ObjectStep(this, ObjectID.ROYAL_ENGINE_PLATFORM_MULTILOC, new WorldPoint(2508, 10287, 0), "Read the nearby lift manual, then put 5 coal into the engine.", coal5);
+		putCoalIntoEnginePlaced = new ObjectStep(this, ObjectID.ROYAL_ENGINE_PLATFORM_MULTILOC, new WorldPoint(2508, 10287, 0), "Put 5 coal into the engine.", coal5);
 		putCoalIntoEnginePlaced2 = new ObjectStep(this, ObjectID.ROYAL_ENGINE_PLATFORM_MULTILOC, new WorldPoint(2508, 10287, 0), "Put 4 more coal into the engine.", coal4);
 		putCoalIntoEnginePlaced3 = new ObjectStep(this, ObjectID.ROYAL_ENGINE_PLATFORM_MULTILOC, new WorldPoint(2508, 10287, 0), "Put 3 more coal into the engine.", coal3);
 		putCoalIntoEnginePlaced4 = new ObjectStep(this, ObjectID.ROYAL_ENGINE_PLATFORM_MULTILOC, new WorldPoint(2508, 10287, 0), "Put 2 more coal into the engine.", coal2);
@@ -606,6 +607,12 @@ public class RoyalTrouble extends BasicQuestHelper
 		req.add(new SkillRequirement(Skill.AGILITY, 40, true));
 		req.add(new SkillRequirement(Skill.SLAYER, 40, true));
 		return req;
+	}
+
+	@Override
+	public List<Requirement> getGeneralRecommended()
+	{
+		return List.of(new CombatLevelRequirement(50));
 	}
 
 	@Override

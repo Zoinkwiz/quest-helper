@@ -27,6 +27,7 @@ package com.questhelper.helpers.quests.mudfootsbigadventure;
 import com.questhelper.bank.banktab.BankSlotIcons;
 import com.questhelper.panel.PanelDetails;
 import com.questhelper.questhelpers.BasicQuestHelper;
+import com.questhelper.requirements.Requirement;
 import com.questhelper.requirements.item.ItemRequirement;
 import com.questhelper.requirements.npc.NoFollowerRequirement;
 import com.questhelper.requirements.var.VarplayerRequirement;
@@ -123,24 +124,24 @@ public class MudfootsBigAdventure extends BasicQuestHelper
 			"Talk to Mudfoot by the windmill North of Lumbridge to confront the ranger outlaw.");
 		fightRangerOutlaw.addAlternateNpcs(NpcID.MBA_OUTLAW_RANGED_COMBAT);
 		speakAfterRangerOutlaw = new NpcStep(this, NpcID.MBA_MUDFOOT_SPEAR_VIS, new WorldPoint(3170, 3287, 0),
-			"Speak to Mudfoot after defeating the ranger outlaw.");
+			"Speak to Mudfoot after defeating the ranger outlaw.", noPet);
 
-		talkToMudfootByWindmill = new NpcStep(this, NpcID.MBA_MUDFOOT_SPEAR_VIS, new WorldPoint(3170, 3287, 0), "Talk to Mudfoot by the windmill North of Lumbridge.");
+		talkToMudfootByWindmill = new NpcStep(this, NpcID.MBA_MUDFOOT_SPEAR_VIS, new WorldPoint(3170, 3287, 0), "Talk to Mudfoot by the windmill North of Lumbridge.", noPet);
 
 		fightMageOutlaw = new NpcStep(this, NpcID.MBA_OUTLAW_MAGIC_VIS, new WorldPoint(3171, 3241, 0),
 			"Confront the mage outlaw by the H.A.M hideout west of Lumbridge Castle to fight the outlaw.");
 		fightMageOutlaw.addAlternateNpcs(NpcID.MBA_OUTLAW_MAGIC_COMBAT);
 		speakAfterMageOutlaw = new NpcStep(this, NpcID.MBA_MUDFOOT_SPEAR_VIS, new WorldPoint(3171, 3241, 0),
-			"Speak to Mudfoot after defeating the mage outlaw.");
-		talkToMudfootByHideout = new NpcStep(this, NpcID.MBA_MUDFOOT_SPEAR_VIS, new WorldPoint(3174, 3240, 0), "Talk to Mudfoot by the H.A.M. hideout.");
+			"Speak to Mudfoot after defeating the mage outlaw.", noPet);
+		talkToMudfootByHideout = new NpcStep(this, NpcID.MBA_MUDFOOT_SPEAR_VIS, new WorldPoint(3174, 3240, 0), "Talk to Mudfoot by the H.A.M. hideout.", noPet);
 		fightMageOutlaw.addSubSteps(talkToMudfootByWindmill);
 
 		fightMeleeOutlaw = new NpcStep(this, NpcID.MBA_OUTLAW_MELEE_VIS, new WorldPoint(3244, 3195, 0),
 			"Confront the melee outlaw in the Lumbridge graveyard to fight the outlaw.");
 		fightMeleeOutlaw.addAlternateNpcs(NpcID.MBA_OUTLAW_MELEE_COMBAT);
 		speakAfterMeleeOutlaw = new NpcStep(this, NpcID.MBA_MUDFOOT_SPEAR_VIS, new WorldPoint(3244, 3195, 0),
-			"Speak to Mudfoot after defeating the melee outlaw.");
-		talkToMudfootByGraveyard = new NpcStep(this, NpcID.MBA_MUDFOOT_SPEAR_VIS, new WorldPoint(3243, 3198, 0), "Talk to Mudfoot by the Lumbridge graveyard.");
+			"Speak to Mudfoot after defeating the melee outlaw.", noPet);
+		talkToMudfootByGraveyard = new NpcStep(this, NpcID.MBA_MUDFOOT_SPEAR_VIS, new WorldPoint(3243, 3198, 0), "Talk to Mudfoot by the Lumbridge graveyard.", noPet);
 		fightMeleeOutlaw.addSubSteps(talkToMudfootByHideout);
 
 		finishQuest = new NpcStep(this, NpcID.CAPTAIN_HARLAN, new WorldPoint(3216, 3240, 0),
@@ -184,6 +185,12 @@ public class MudfootsBigAdventure extends BasicQuestHelper
 		finishQuest.addSubSteps(talkToMudfootByGraveyard);
 
 		return steps;
+	}
+
+	@Override
+	public List<Requirement> getGeneralRequirements()
+	{
+		return List.of(noPet);
 	}
 
 	@Override
@@ -250,12 +257,12 @@ public class MudfootsBigAdventure extends BasicQuestHelper
 		sections.add(new PanelDetails("Mage Outlaw", List.of(
 			fightMageOutlaw,
 			speakAfterMageOutlaw
-		), List.of(rangedWeapon), List.of(food)));
+		), List.of(rangedWeapon, noPet), List.of(food)));
 
 		sections.add(new PanelDetails("Melee Outlaw", List.of(
 			fightMeleeOutlaw,
 			speakAfterMeleeOutlaw
-		), List.of(magicWeapon), List.of(food)));
+		), List.of(magicWeapon, noPet), List.of(food)));
 
 		sections.add(new PanelDetails("Finishing Up", List.of(
 			finishQuest

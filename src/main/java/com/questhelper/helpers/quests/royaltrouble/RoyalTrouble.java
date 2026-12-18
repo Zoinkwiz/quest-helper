@@ -479,7 +479,7 @@ public class RoyalTrouble extends BasicQuestHelper
 		usePropOnCrevice.addIcon(ItemID.ROYAL_MINING_PROP);
 		enterCrevice = new ObjectStep(this, ObjectID.ROYAL_CAVEWALL_CRACK, new WorldPoint(2505, 10281, 0), "Enter the crevice in the north west corner of the dungeon.");
 
-		pickUpEngine = new ItemStep(this, "Pick up an Engine", engine);
+		pickUpEngine = new ItemStep(this, "Pick up an Engine.", engine);
 		putCoalIntoEngine = new DetailedQuestStep(this, "Put 5 coal into the engine.", engine, coal5);
 		putCoalIntoEngine2 = new DetailedQuestStep(this, "Put 4 more coal into the engine.", engine, coal4);
 		putCoalIntoEngine3 = new DetailedQuestStep(this, "Put 3 more coal into the engine.", engine, coal3);
@@ -495,7 +495,7 @@ public class RoyalTrouble extends BasicQuestHelper
 		putCoalIntoEngine.addSubSteps(putCoalIntoEnginePlaced, putCoalIntoEnginePlaced2, putCoalIntoEnginePlaced3, putCoalIntoEnginePlaced4, putCoalIntoEnginePlaced5);
 
 		takePulley = new ObjectStep(this, ObjectID.ROYAL_CRATE_PLANKS_PULLEYS, new WorldPoint(2504, 10285, 0), "Take a Pulley Beam.");
-		usePulleyOnScaffold = new ObjectStep(this, ObjectID.ROYAL_SIDE_SCAFFOLD_MULTILOC, new WorldPoint(2508, 10286, 0), "Use the Pulley Beam on the Broken Scaffold", pulleyBeam);
+		usePulleyOnScaffold = new ObjectStep(this, ObjectID.ROYAL_SIDE_SCAFFOLD_MULTILOC, new WorldPoint(2508, 10286, 0), "Use the Pulley Beam on the Broken Scaffold.", pulleyBeam);
 		usePulleyOnScaffold.addIcon(ItemID.ROYAL_PLANK_PULLEY);
 		takePulley2 = new ObjectStep(this, ObjectID.ROYAL_CRATE_PLANKS_PULLEYS, new WorldPoint(2504, 10285, 0), "Take a Pulley Beam.");
 		takeBeam = new ObjectStep(this, ObjectID.ROYAL_CRATE_PLANKS, new WorldPoint(2504, 10284, 0), "Take a Beam.");
@@ -503,21 +503,21 @@ public class RoyalTrouble extends BasicQuestHelper
 		takeBeam2 = new ObjectStep(this, ObjectID.ROYAL_CRATE_PLANKS, new WorldPoint(2504, 10284, 0), "Take another Beam.");
 		useBeamOnLongPulley = new DetailedQuestStep(this, "Use a beam on the long pulley beam.", beam, longPulleyBeam);
 
-		useLongerPulleyOnScaffold = new ObjectStep(this, ObjectID.ROYAL_SIDE_SCAFFOLD_MULTILOC, new WorldPoint(2508, 10286, 0), "Use the Longer pulley beam on the Scaffold", longerPulleyBeam);
+		useLongerPulleyOnScaffold = new ObjectStep(this, ObjectID.ROYAL_SIDE_SCAFFOLD_MULTILOC, new WorldPoint(2508, 10286, 0), "Use the Longer pulley beam on the Scaffold.", longerPulleyBeam);
 		useLongerPulleyOnScaffold.addIcon(ItemID.ROYAL_PLANK_PULLEY_LONGER);
 		takePulley3 = new ObjectStep(this, ObjectID.ROYAL_CRATE_PLANKS_PULLEYS, new WorldPoint(2504, 10285, 0), "Take a Pulley Beam.");
-		usePulleyOnScaffold2 = new ObjectStep(this, ObjectID.ROYAL_SIDE_SCAFFOLD_MULTILOC, new WorldPoint(2508, 10286, 0), "Use the pulley beam on the Scaffold", pulleyBeam);
+		usePulleyOnScaffold2 = new ObjectStep(this, ObjectID.ROYAL_SIDE_SCAFFOLD_MULTILOC, new WorldPoint(2508, 10286, 0), "Use the pulley beam on the Scaffold.", pulleyBeam);
 		usePulleyOnScaffold2.addIcon(ItemID.ROYAL_PLANK_PULLEY);
 
 		takeRope = new ObjectStep(this, ObjectID.ROYAL_CRATE_ROPE, new WorldPoint(2506, 10289, 0), "Take a rope from the crate.");
-		useRopeOnScaffold = new ObjectStep(this, ObjectID.ROYAL_SIDE_SCAFFOLD_MULTILOC, new WorldPoint(2508, 10286, 0), "Use the rope on the broken scaffold", rope);
+		useRopeOnScaffold = new ObjectStep(this, ObjectID.ROYAL_SIDE_SCAFFOLD_MULTILOC, new WorldPoint(2508, 10286, 0), "Use the rope on the broken scaffold.", rope);
 		useRopeOnScaffold.addIcon(ItemID.ROPE);
 
 		takeBeam3 = new ObjectStep(this, ObjectID.ROYAL_CRATE_PLANKS, new WorldPoint(2504, 10284, 0), "Take another Beam.");
 		useBeamOnPlatform = new ObjectStep(this, ObjectID.ROYAL_LIFT_PLATFORM_MULTILOC, new WorldPoint(2508, 10288, 0), "Use a beam on the platform.", beam);
 		useBeamOnPlatform.addIcon(ItemID.ROYAL_BEAM);
 
-		useEngineOnPlatform = new ObjectStep(this, ObjectID.ROYAL_ENGINE_PLATFORM_MULTILOC, new WorldPoint(2508, 10287, 0), "Use the Engine on the engine platform", engine);
+		useEngineOnPlatform = new ObjectStep(this, ObjectID.ROYAL_ENGINE_PLATFORM_MULTILOC, new WorldPoint(2508, 10287, 0), "Use the Engine on the engine platform.", engine);
 
 		useLift = new ObjectStep(this, ObjectID.ROYAL_LIFT_PLATFORM_MULTILOC, new WorldPoint(2508, 10288, 0), "Take the lift up.");
 
@@ -548,7 +548,7 @@ public class RoyalTrouble extends BasicQuestHelper
 
 		plankRock1.addSubSteps(plankRock2, plankRock3, plankRock4);
 
-		readDiary = new DetailedQuestStep(this, "Read the Diary", diary5);
+		readDiary = new DetailedQuestStep(this, "Read the Diary.", diary5);
 
 		enterSnakesRoom = new ObjectStep(this, ObjectID.ROYAL_CAVEWALL_CRACK_FREMENNIKS_IN, new WorldPoint(2585, 10260, 0), "Enter the crevice at the end of the path.");
 		enterBossRoom = new ObjectStep(this, ObjectID.ROYAL_CAVEWALL_CRACK_SEASNAKE_IN, new WorldPoint(2617, 10272, 0), "Prepare to fight the Giant Sea Snake. It will only use ranged attacks if you stand at a distance. It can poison you.");
@@ -557,7 +557,7 @@ public class RoyalTrouble extends BasicQuestHelper
 
 		talkToArmod = new NpcStep(this, NpcID.ROYAL_FREMENNIK_TEEN3, new WorldPoint(2572, 10277, 0), "Talk to Armod.");
 
-		pickUpBox = new ItemStep(this, "Pick up the heavy box", box);
+		pickUpBox = new ItemStep(this, "Pick up the heavy box.", box);
 		leaveBossRoom = new ObjectStep(this, ObjectID.ROYAL_CAVEWALL_CRACK_SEASNAKE_OUT, new WorldPoint(2617, 10273, 0), "Leave the room.");
 		goUpRope = new ObjectStep(this, ObjectID.ROYAL_LIGHT_EXIT_MULTILOC, new WorldPoint(2618, 10265, 0), "Go up the rope that's appeared.");
 

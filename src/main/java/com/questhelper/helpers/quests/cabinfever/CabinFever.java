@@ -66,7 +66,7 @@ public class CabinFever extends BasicQuestHelper
 		powderHighlight, ramrodHighlight, canisterHighlight, fuses, cannonball, cannonballHighlight;
 
 	Requirement onBoatF0, onBoatF1, onBoatF2, onEnemyBoatF0, onEnemyBoatF1, onEnemyBoatF2, onEnemyBoat, onBoatAtDock,
-		hasSetSail, onSail, onEnemySail, addedFuse, explodedBarrel, planked1, planked2, planked3, pasted1, pasted2, pasted3,
+		hasSetSail, onSail, onEnemySail, swingingToEnemyBoat, swingingToBoat, addedFuse, explodedBarrel, planked1, planked2, planked3, pasted1, pasted2, pasted3,
 		hasPlanked1, hasPlanked2, hasPlanked3, hasRepaired1, hasRepaired2, hasRepaired3, hasItemsToPlank, hasItemsToPaste, lootedAll, cannonBroken, addedPowder,
 		usedRamrod, usedCanister, usedFuse, firedCannon, canisterInWrong, usedBalls, hasFuseOrAdded;
 
@@ -105,6 +105,7 @@ public class CabinFever extends BasicQuestHelper
 		// Set sail, 1741 0->1
 
 		ConditionalStep sabotageSteps = new ConditionalStep(this, setSail);
+		sabotageSteps.addStep(swingingToEnemyBoat, useRopeOnSailForSabo);
 		sabotageSteps.addStep(new Conditions(onEnemyBoatF1, addedFuse, tinderbox), lightEnemyFuse);
 		sabotageSteps.addStep(new Conditions(onEnemySail, addedFuse, tinderbox), leaveEnemySail);
 		sabotageSteps.addStep(new Conditions(onEnemySail, addedFuse, ropeHighlight), swingToBoat);
@@ -135,6 +136,7 @@ public class CabinFever extends BasicQuestHelper
 		steps.put(30, sabotageSteps);
 
 		ConditionalStep talkToBillAfterSaboSteps = new ConditionalStep(this, setSail);
+		talkToBillAfterSaboSteps.addStep(swingingToBoat, useRopeOnEnemySailAfterSabo);
 		talkToBillAfterSaboSteps.addStep(new Conditions(onEnemySail, ropeHighlight), useRopeOnEnemySailAfterSabo);
 		talkToBillAfterSaboSteps.addStep(new Conditions(onEnemyBoatF1, ropeHighlight), climbEnemyNetAfterSabo);
 		talkToBillAfterSaboSteps.addStep(onEnemySail, leaveEnemySail);
@@ -187,6 +189,8 @@ public class CabinFever extends BasicQuestHelper
 		steps.put(60, talkToBillAfterRepairing);
 
 		ConditionalStep lootingSteps = new ConditionalStep(this, setSail);
+		lootingSteps.addStep(swingingToEnemyBoat, useRopeOnSailToLoot);
+		lootingSteps.addStep(new Conditions(swingingToBoat, loot10), useRopeOnSailWithLoot);
 		lootingSteps.addStep(new Conditions(onBoatF0, loot10), useLootOnChest);
 		lootingSteps.addStep(new Conditions(onBoatF1, loot10), enterHullWithLoot);
 		lootingSteps.addStep(new Conditions(onEnemySail, loot10, ropeHighlight), useRopeOnSailWithLoot);
@@ -418,7 +422,9 @@ public class CabinFever extends BasicQuestHelper
 		hasFuseOrAdded = new Conditions(LogicType.OR, fuse1, addedFuse);
 
 		explodedBarrel = new VarbitRequirement(VarbitID.FEVER_GUNPOWDER_BARREL, 1);
-		// 1740 1 if swinging
+
+		swingingToEnemyBoat = new VarbitRequirement(VarbitID.FEVER_SWING, 1);
+		swingingToBoat = new VarbitRequirement(VarbitID.FEVER_SWING_2, 1);
 
 		planked1 = new VarbitRequirement(VarbitID.FEVER_HOLE_1, 1);
 		planked2 = new VarbitRequirement(VarbitID.FEVER_HOLE_2, 1);

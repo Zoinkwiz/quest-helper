@@ -290,7 +290,7 @@ public class RumDeal extends BasicQuestHelper
 		islandF0 = new Zone(new WorldPoint(2110, 5054, 0), new WorldPoint(2178, 5185, 0));
 		islandF1 = new Zone(new WorldPoint(2110, 5054, 1), new WorldPoint(2178, 5185, 1));
 		islandF2 = new Zone(new WorldPoint(2110, 5054, 2), new WorldPoint(2178, 5185, 2));
-		northIsland = new Zone(new WorldPoint(2110, 5099, 2), new WorldPoint(2178, 5185, 0));
+		northIsland = new Zone(new WorldPoint(2110, 5099, 0), new WorldPoint(2178, 5185, 0));
 		spiderRoom = new Zone(new WorldPoint(2138, 5091, 0), new WorldPoint(2164, 5106, 0));
 	}
 
@@ -324,7 +324,7 @@ public class RumDeal extends BasicQuestHelper
 		goDownFromTop = new ObjectStep(this, ObjectID.DEAL_LADDERTOP, new WorldPoint(2163, 5092, 2), "Go down the ladder.");
 		goUpFromBottom = new ObjectStep(this, ObjectID.DEAL_STAIRS_BOTTOM, new WorldPoint(2150, 5088, 0), "Go up to the first floor.");
 
-		goDownstairs = new ObjectStep(this, ObjectID.DEAL_STAIRS_TOP, new WorldPoint(2150, 5088, 1), "Go down to the island's farming patch to plant the blindweed seed.", blindweedSeed, rake, dibber);
+		goDownstairs = new ObjectStep(this, ObjectID.DEAL_STAIRS_TOP, new WorldPoint(2149, 5088, 1), "Go down to the island's farming patch to plant the blindweed seed.", blindweedSeed, rake, dibber);
 		rakePatch = new ObjectStep(this, ObjectID.DEAL_BLINDWEED, new WorldPoint(2163, 5070, 0), "Rake the blindweed patch.", rakeHighlight);
 		rakePatch.addIcon(ItemID.RAKE);
 
@@ -354,7 +354,7 @@ public class RumDeal extends BasicQuestHelper
 		talkToBraindeathAfterPlant = new NpcStep(this, NpcID.DEAL_CAPTIAN_BRAINDEATH, new WorldPoint(2145, 5108, 1), "Talk to Captain Braindeath.");
 		talkToBraindeathAfterPlant.addSubSteps(goDownFromDropPlant);
 
-		goDownForWater = new ObjectStep(this, ObjectID.DEAL_STAIRS_TOP, new WorldPoint(2138, 5088, 1), "Go to the north part of the island and get some stagnant water.", bucket);
+		goDownForWater = new ObjectStep(this, ObjectID.DEAL_STAIRS_TOP, new WorldPoint(2149, 5088, 1), "Go to the north part of the island and get some stagnant water.", bucket);
 		openGate = new ObjectStep(this, ObjectID.DEAL_GATE_CLOSED, new WorldPoint(2120, 5098, 0), "Go to the north part of the island and get some stagnant water.", bucket);
 
 		useBucketOnWater = new ObjectStep(this, ObjectID.DEAL_STAGNANT, new WorldPoint(2135, 5161, 0), "Go to the north part of the island and get some stagnant water.", bucketHighlight);
@@ -409,7 +409,7 @@ public class RumDeal extends BasicQuestHelper
 
 		useBucketOnTap = new ObjectStep(this, ObjectID.DEAL_BREWVAT_TAP, new WorldPoint(2142, 5093, 1), "Fill a bucket from the output tap in the south west of the brewery.", bucket);
 
-		goDownToDonnie = new ObjectStep(this, ObjectID.DEAL_STAIRS_TOP, new WorldPoint(2150, 5088, 1), "Bring the unsanitary swill to Captain Donnie south of the Brewery.", swill);
+		goDownToDonnie = new ObjectStep(this, ObjectID.DEAL_STAIRS_TOP, new WorldPoint(2149, 5088, 1), "Bring the unsanitary swill to Captain Donnie south of the Brewery.", swill);
 		talkToDonnie = new NpcStep(this, NpcID.DEAL_CAPTIAN_DONNIE, new WorldPoint(2152, 5078, 0), "Bring the unsanitary swill to Captain Donnie south of the Brewery.", swill);
 		talkToDonnie.addSubSteps(goDownToDonnie);
 

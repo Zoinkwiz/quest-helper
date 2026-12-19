@@ -68,7 +68,7 @@ public class CabinFever extends BasicQuestHelper
 	Requirement onBoatF0, onBoatF1, onBoatF2, onEnemyBoatF0, onEnemyBoatF1, onEnemyBoatF2, onEnemyBoat, onBoatAtDock,
 		hasSetSail, onSail, onEnemySail, swingingToEnemyBoat, swingingToBoat, addedFuse, explodedBarrel, planked1, planked2, planked3, pasted1, pasted2, pasted3,
 		hasPlanked1, hasPlanked2, hasPlanked3, hasRepaired1, hasRepaired2, hasRepaired3, hasItemsToPlank, hasItemsToPaste, lootedAll, cannonBroken, addedPowder,
-		usedRamrod, usedCanister, usedFuse, firedCannon, canisterInWrong, usedBalls, hasFuseOrAdded;
+		usedRamrod, usedCanister, usedFuse, firedCannon, sunkEnemyShip, inCutscene, canisterInWrong, usedBalls, hasFuseOrAdded;
 
 	DetailedQuestStep talkToBill, goOnBillBoat, talkToBillOnBoat, takeTinderbox, leaveHullForSabo, goUpToSail, goUpToEnemySail,
 		climbUpNetForSabo, useRopeOnSailForSabo, useFuseOnEnemyBarrel, lightEnemyFuse, climbEnemyNetAfterSabo, useRopeOnEnemySailAfterSabo, talkToBillAfterSabo,
@@ -79,7 +79,7 @@ public class CabinFever extends BasicQuestHelper
 		goUpToSailToLoot, useRopeOnSailToLoot, hopWorld, leaveEnemyHullWithLoot, climbNetWithLoot, useRopeOnSailWithLoot, enterHullWithLoot, useLootOnChest;
 
 	DetailedQuestStep goDownForBalls, goUpToCannonWithBalls, usePowderForBalls,
-		useRamrodForBalls, useBall, useFuseForBalls, fireCannonForBalls, useRamrodToCleanForBalls, getPowderForBalls;
+		useRamrodForBalls, useBall, useFuseForBalls, fireCannonForBalls, useRamrodToCleanForBalls, getPowderForBalls, watchCutscene;
 
 	ObjectStep take4Ropes, take1Fuse, takeRepairItems, take2Ropes, lootEnemyShip, takeBarrel, getRamrod,
 		getBalls;
@@ -302,6 +302,7 @@ public class CabinFever extends BasicQuestHelper
 		steps.put(120, talkToBillAfterCanisters);
 
 		ConditionalStep fireCannonsWithBalls = new ConditionalStep(this, setSail);
+		fireCannonsWithBalls.addStep(or(inCutscene, and(onBoatF1, sunkEnemyShip)), watchCutscene);
 		fireCannonsWithBalls.addStep(new Conditions(onBoatF1, cannonBroken, barrel), useBarrel);
 		fireCannonsWithBalls.addStep(new Conditions(onBoatF0, cannonBroken, barrel), goUpWithBarrel);
 		fireCannonsWithBalls.addStep(new Conditions(onBoatF1, cannonBroken), goDownForBarrel);
@@ -455,6 +456,8 @@ public class CabinFever extends BasicQuestHelper
 		usedBalls = new VarbitRequirement(VarbitID.FEVER_CANNON_AMMO, 1);
 		usedFuse = new VarbitRequirement(VarbitID.FEVER_CANNON, 3);
 		firedCannon = new VarbitRequirement(VarbitID.FEVER_CANNON_CLEAN, 1);
+		sunkEnemyShip = new VarbitRequirement(VarbitID.FEVER_HOLES_IN_THE_HULL, 3);
+		inCutscene = new VarbitRequirement(VarbitID.CUTSCENE_STATUS, 1);
 
 
 		// SHOTS CAN FAIL
@@ -619,7 +622,9 @@ public class CabinFever extends BasicQuestHelper
 		getPowderForBalls = new ObjectStep(this, ObjectID.FEVER_YOUR_GUNPOWDER_BARREL, new WorldPoint(1817, 4832, 1), "Get some gunpowder.");
 
 		repeatCanisterSteps = new DetailedQuestStep(this, "Repeat until you hit the pirates. Wait for pirates to be in front of the cannon before firing.");
-		repeatBallSteps = new DetailedQuestStep(this, "Keep firing cannonballs until Bill tells you to stop. Quest completed!");
+		repeatBallSteps = new DetailedQuestStep(this, "Keep firing cannonballs until Bill tells you to stop.");
+
+		watchCutscene = new DetailedQuestStep(this, "Watch the cutscene. Talk to Bill Teach afterwards for your share of the loot.");
 	}
 
 	@Override
@@ -680,7 +685,7 @@ public class CabinFever extends BasicQuestHelper
 			enterHullWithLoot, useLootOnChest, goUpAfterLoot, talkToBillAfterLoot)));
 		allSteps.add(new PanelDetails("Repair the cannon", Arrays.asList(takeBarrel, goUpWithBarrel, useBarrel, talkToBillAfterBarrel)));
 		allSteps.add(new PanelDetails("Fire canisters", Arrays.asList(getRamrod, goUpToCannon, getPowder, usePowder, useRamrod, useCanister, useFuse, fireCannon, useRamrodToClean, repeatCanisterSteps, talkToBillAfterCanisterCannon)));
-		allSteps.add(new PanelDetails("Fire cannon balls", Arrays.asList(goDownForBalls, getBalls, goUpToCannonWithBalls, getPowderForBalls, usePowderForBalls, useRamrodForBalls, useBall, useFuseForBalls, fireCannonForBalls, useRamrodToCleanForBalls, repeatBallSteps)));
+		allSteps.add(new PanelDetails("Fire cannon balls", Arrays.asList(goDownForBalls, getBalls, goUpToCannonWithBalls, getPowderForBalls, usePowderForBalls, useRamrodForBalls, useBall, useFuseForBalls, fireCannonForBalls, useRamrodToCleanForBalls, repeatBallSteps, watchCutscene)));
 		return allSteps;
 	}
 

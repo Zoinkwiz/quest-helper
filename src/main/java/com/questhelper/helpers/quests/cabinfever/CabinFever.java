@@ -365,7 +365,7 @@ public class CabinFever extends BasicQuestHelper
 		barrel = new ItemRequirement("Cannon barrel", ItemID.FEVER_CANNON);
 
 		gunpowder = new ItemRequirement("Gunpowder", ItemID.FEVER_GUNPOWDER);
-		canister = new ItemRequirement("A few canister", ItemID.FEVER_CANNISTER);
+		canister = new ItemRequirement("A few canisters", ItemID.FEVER_CANNISTER);
 		fuses = new ItemRequirement("A few fuses", ItemID.FEVER_FUSE);
 		ramrod = new ItemRequirement("Ramrod", ItemID.FEVER_CANNON_PROD);
 
@@ -378,7 +378,7 @@ public class CabinFever extends BasicQuestHelper
 		fuseHighlight = new ItemRequirement("Fuse", ItemID.FEVER_FUSE);
 		fuseHighlight.setHighlightInInventory(true);
 
-		cannonball = new ItemRequirement("A few Cannon balls", ItemID.FEVER_CANNON_BALL);
+		cannonball = new ItemRequirement("A few cannon balls", ItemID.FEVER_CANNON_BALL);
 
 		cannonballHighlight = new ItemRequirement("Cannon ball", ItemID.FEVER_CANNON_BALL);
 		cannonballHighlight.setHighlightInInventory(true);
@@ -573,8 +573,8 @@ public class CabinFever extends BasicQuestHelper
 		useBarrel = new ObjectStep(this, ObjectID.FEVER_MULTI_CANNON, new WorldPoint(1817, 4833, 1), "Repair the cannon.", barrel);
 		talkToBillAfterBarrel = new NpcStep(this, NpcID.FEVER_QUEST_SHIP_TEACH, new WorldPoint(1815, 4834, 1), "Talk to Bill Teach.");
 
-		goDownForRamrod = new ObjectStep(this, ObjectID.FEVER_SHIP_LADDERTOP, new WorldPoint(1815, 4836, 1), "Search the gun locker for a ram rod, and a few fuses and canisters.");
-		getRamrod = new ObjectStep(this, ObjectID.FEVER_WEAPONS_LOCKER, new WorldPoint(1816, 4833, 0), "Search the gun locker for a ram rod, 3 fuses, and canisters.", ramrod, fuse1, canister);
+		goDownForRamrod = new ObjectStep(this, ObjectID.FEVER_SHIP_LADDERTOP, new WorldPoint(1815, 4836, 1), "Search the gun locker for a ramrod, and a few fuses and canisters.");
+		getRamrod = new ObjectStep(this, ObjectID.FEVER_WEAPONS_LOCKER, new WorldPoint(1816, 4833, 0), "Search the gun locker for a ramrod, 3 fuses, and canisters.", ramrod, fuse1, canister);
 		getRamrod.addAlternateObjects(ObjectID.FEVER_WEAPONS_LOCKER_OPEN);
 		getRamrod.addSubSteps(goDownForRamrod);
 		goUpToCannon = new ObjectStep(this, ObjectID.FEVER_SHIP_LADDER, new WorldPoint(1815, 4836, 0), "Go up to the deck to fire the cannon.");
@@ -596,8 +596,8 @@ public class CabinFever extends BasicQuestHelper
 
 		talkToBillAfterCanisterCannon = new NpcStep(this, NpcID.FEVER_QUEST_SHIP_TEACH, new WorldPoint(1815, 4834, 1), "Talk to Bill Teach.");
 
-		goDownForBalls = new ObjectStep(this, ObjectID.FEVER_SHIP_LADDERTOP, new WorldPoint(1815, 4836, 1), "Search the gun locker for a ram rod, and a few fuses and cannon balls.");
-		getBalls = new ObjectStep(this, ObjectID.FEVER_WEAPONS_LOCKER, new WorldPoint(1816, 4833, 0), "Search the gun locker for a ram rod, 3 fuses, and cannon balls.", ramrod, fuses, cannonball);
+		goDownForBalls = new ObjectStep(this, ObjectID.FEVER_SHIP_LADDERTOP, new WorldPoint(1815, 4836, 1), "Search the gun locker for a ramrod, and a few fuses and cannon balls.");
+		getBalls = new ObjectStep(this, ObjectID.FEVER_WEAPONS_LOCKER, new WorldPoint(1816, 4833, 0), "Search the gun locker for a ramrod, 3 fuses, and cannon balls.", ramrod, fuses, cannonball);
 		getBalls.addAlternateObjects(ObjectID.FEVER_WEAPONS_LOCKER_OPEN);
 		goUpToCannonWithBalls = new ObjectStep(this, ObjectID.FEVER_SHIP_LADDER, new WorldPoint(1815, 4836, 0), "Go up to the deck to fire the cannon.");
 		usePowderForBalls = new ObjectStep(this, ObjectID.FEVER_MULTI_CANNON, new WorldPoint(1817, 4833, 1), "Use the gunpowder on the cannon.", powderHighlight);

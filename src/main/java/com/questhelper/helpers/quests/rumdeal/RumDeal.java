@@ -25,6 +25,7 @@
 package com.questhelper.helpers.quests.rumdeal;
 
 import com.questhelper.bank.banktab.BankSlotIcons;
+import com.questhelper.collections.ItemCollections;
 import com.questhelper.panel.PanelDetails;
 import com.questhelper.questhelpers.BasicQuestHelper;
 import com.questhelper.questhelpers.QuestUtil;
@@ -34,6 +35,7 @@ import com.questhelper.requirements.conditional.Conditions;
 import com.questhelper.requirements.conditional.NpcCondition;
 import com.questhelper.requirements.item.ItemOnTileRequirement;
 import com.questhelper.requirements.item.ItemRequirement;
+import com.questhelper.requirements.player.CombatLevelRequirement;
 import com.questhelper.requirements.player.FreeInventorySlotRequirement;
 import com.questhelper.requirements.player.PrayerPointRequirement;
 import com.questhelper.requirements.player.SkillRequirement;
@@ -60,6 +62,9 @@ public class RumDeal extends BasicQuestHelper
 	//Items Required
 	ItemRequirement combatGear, dibber, rake, slayerGloves, blindweedSeed, rakeHighlight, blindweedSeedHighlight, blindweed, blindweedHighlight, bucket, bucketHighlight,
 		stagnantWater, stagnantWaterHighlight, netBowl, sluglings5, holyWrench, wrench, spiderCarcass, spiderCarcassHighlight, swill;
+
+	//Items Recommended
+	ItemRequirement energyOrStaminas;
 
 	Requirement prayerPoints47;
 
@@ -280,6 +285,8 @@ public class RumDeal extends BasicQuestHelper
 
 		swill = new ItemRequirement("Unsanitary swill", ItemID.DEAL_BUCKET_SWILL);
 
+		energyOrStaminas = new ItemRequirement("Energy/Stamina potions", ItemCollections.RUN_RESTORE_ITEMS);
+
 		prayerPoints47 = new PrayerPointRequirement(47);
 	}
 
@@ -290,7 +297,7 @@ public class RumDeal extends BasicQuestHelper
 		islandF0 = new Zone(new WorldPoint(2110, 5054, 0), new WorldPoint(2178, 5185, 0));
 		islandF1 = new Zone(new WorldPoint(2110, 5054, 1), new WorldPoint(2178, 5185, 1));
 		islandF2 = new Zone(new WorldPoint(2110, 5054, 2), new WorldPoint(2178, 5185, 2));
-		northIsland = new Zone(new WorldPoint(2110, 5099, 2), new WorldPoint(2178, 5185, 0));
+		northIsland = new Zone(new WorldPoint(2110, 5099, 0), new WorldPoint(2178, 5185, 0));
 		spiderRoom = new Zone(new WorldPoint(2138, 5091, 0), new WorldPoint(2164, 5106, 0));
 	}
 
@@ -324,7 +331,7 @@ public class RumDeal extends BasicQuestHelper
 		goDownFromTop = new ObjectStep(this, ObjectID.DEAL_LADDERTOP, new WorldPoint(2163, 5092, 2), "Go down the ladder.");
 		goUpFromBottom = new ObjectStep(this, ObjectID.DEAL_STAIRS_BOTTOM, new WorldPoint(2150, 5088, 0), "Go up to the first floor.");
 
-		goDownstairs = new ObjectStep(this, ObjectID.DEAL_STAIRS_TOP, new WorldPoint(2150, 5088, 1), "Go down to the island's farming patch to plant the blindweed seed.", blindweedSeed, rake, dibber);
+		goDownstairs = new ObjectStep(this, ObjectID.DEAL_STAIRS_TOP, new WorldPoint(2149, 5088, 1), "Go down to the island's farming patch to plant the blindweed seed.", blindweedSeed, rake, dibber);
 		rakePatch = new ObjectStep(this, ObjectID.DEAL_BLINDWEED, new WorldPoint(2163, 5070, 0), "Rake the blindweed patch.", rakeHighlight);
 		rakePatch.addIcon(ItemID.RAKE);
 
@@ -354,7 +361,7 @@ public class RumDeal extends BasicQuestHelper
 		talkToBraindeathAfterPlant = new NpcStep(this, NpcID.DEAL_CAPTIAN_BRAINDEATH, new WorldPoint(2145, 5108, 1), "Talk to Captain Braindeath.");
 		talkToBraindeathAfterPlant.addSubSteps(goDownFromDropPlant);
 
-		goDownForWater = new ObjectStep(this, ObjectID.DEAL_STAIRS_TOP, new WorldPoint(2138, 5088, 1), "Go to the north part of the island and get some stagnant water.", bucket);
+		goDownForWater = new ObjectStep(this, ObjectID.DEAL_STAIRS_TOP, new WorldPoint(2149, 5088, 1), "Go to the north part of the island and get some stagnant water.", bucket);
 		openGate = new ObjectStep(this, ObjectID.DEAL_GATE_CLOSED, new WorldPoint(2120, 5098, 0), "Go to the north part of the island and get some stagnant water.", bucket);
 
 		useBucketOnWater = new ObjectStep(this, ObjectID.DEAL_STAGNANT, new WorldPoint(2135, 5161, 0), "Go to the north part of the island and get some stagnant water.", bucketHighlight);
@@ -409,7 +416,7 @@ public class RumDeal extends BasicQuestHelper
 
 		useBucketOnTap = new ObjectStep(this, ObjectID.DEAL_BREWVAT_TAP, new WorldPoint(2142, 5093, 1), "Fill a bucket from the output tap in the south west of the brewery.", bucket);
 
-		goDownToDonnie = new ObjectStep(this, ObjectID.DEAL_STAIRS_TOP, new WorldPoint(2150, 5088, 1), "Bring the unsanitary swill to Captain Donnie south of the Brewery.", swill);
+		goDownToDonnie = new ObjectStep(this, ObjectID.DEAL_STAIRS_TOP, new WorldPoint(2149, 5088, 1), "Bring the unsanitary swill to Captain Donnie south of the Brewery.", swill);
 		talkToDonnie = new NpcStep(this, NpcID.DEAL_CAPTIAN_DONNIE, new WorldPoint(2152, 5078, 0), "Bring the unsanitary swill to Captain Donnie south of the Brewery.", swill);
 		talkToDonnie.addSubSteps(goDownToDonnie);
 
@@ -425,6 +432,11 @@ public class RumDeal extends BasicQuestHelper
 		return Arrays.asList(combatGear, dibber, rake, slayerGloves);
 	}
 
+	@Override
+	public List<ItemRequirement> getItemRecommended()
+	{
+		return List.of(energyOrStaminas);
+	}
 
 	@Override
 	public List<String> getCombatRequirements()
@@ -476,6 +488,7 @@ public class RumDeal extends BasicQuestHelper
 	public List<Requirement> getGeneralRecommended()
 	{
 		ArrayList<Requirement> req = new ArrayList<>();
+		req.add(new CombatLevelRequirement(50));
 		req.add(new FreeInventorySlotRequirement(6));
 		return req;
 	}

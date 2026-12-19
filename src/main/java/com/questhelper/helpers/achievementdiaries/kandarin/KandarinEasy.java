@@ -79,7 +79,7 @@ public class KandarinEasy extends ComplexStateQuestHelper
 
 	// quest steps
 	QuestStep buyCandle, collectFlax, playOrgan, plantJute, cupTea, petFish, fillFishbowl,
-		buyStew, talkSherlock, logShortcut, claimReward, moveToWorkshop, petFishMix, petFishFish;
+		buyStew, talkSherlock, logShortcut, claimReward, searchBookcase, moveToWorkshop, petFishMix, petFishFish;
 
 	QuestStep killFire, killEarth, killWater, killAir;
 
@@ -132,6 +132,7 @@ public class KandarinEasy extends ComplexStateQuestHelper
 		killEleTask.addStep(new Conditions(inWorkshop, killedFire, killedEarth), killWater);
 		killEleTask.addStep(new Conditions(inWorkshop, killedFire), killEarth);
 		killEleTask.addStep(inWorkshop, killFire);
+		killEleTask.addStep(not(batteredKey), searchBookcase);
 		doEasy.addStep(notKillEle, killEleTask);
 
 		plantJuteTask = new ConditionalStep(this, plantJute);
@@ -184,7 +185,7 @@ public class KandarinEasy extends ComplexStateQuestHelper
 
 		batteredKey = new KeyringRequirement("Battered Key", KeyringCollection.BATTERED_KEY).showConditioned(notKillEle).isNotConsumed();
         batteredKey.setTooltip("You can get another by searching the bookcase in the house south of the Elemental " +
-			"Workshop, then reading the book you get from it");
+			"Workshop");
 
         combatGear = new ItemRequirement("Combat gear to defeat all types of elementals (level 35)", -1, -1)
 			.showConditioned(notKillEle).isNotConsumed();
@@ -219,18 +220,21 @@ public class KandarinEasy extends ComplexStateQuestHelper
 			"Buy a candle from the candle maker in Catherby.", coins.quantity(3));
 
 		fillFishbowl = new ObjectStep(this, ObjectID.SINK2, new WorldPoint(2830, 3441, 0),
-			"Fill an empty fish bowl at a sink.", emptyFishbowl.highlighted(), seaweed, coins.quantity(10));
+			"Fill an empty fishbowl at a sink.", emptyFishbowl.highlighted(), seaweed, coins.quantity(10));
 		fillFishbowl.addIcon(ItemID.FISHBOWL_EMPTY);
 		petFish = new NpcStep(this, NpcID.HARRY, new WorldPoint(2833, 3443, 0),
 			"Speak with Harry in the Catherby Fishing Shop to get a tiny net.", fishBowlSeaweed, coins.quantity(10));
 		petFish.addDialogSteps("Can I get a fish for this bowl?", "I'll take it!");
 		petFishMix = new ItemStep(this, "Put seaweed into the fishbowl.", fishBowl.highlighted(), seaweed.highlighted());
 		petFishFish = new ObjectStep(this, ObjectID.AQUARIUM, new WorldPoint(2831, 3445, 0),
-			"Fish in the aquarium near Harry.", tinyNet);
+			"Fish in the aquarium near Harry.", tinyNet.highlighted());
+		petFishFish.addIcon(ItemID.TINY_NET);
 		collectFlax = new ObjectStep(this, ObjectID.FLAX, new WorldPoint(2742, 3446, 0),
 			"Pick 5 flax at the flax field west of Catherby.");
 		talkSherlock = new NpcStep(this, NpcID.SHERLOCK, new WorldPoint(2735, 3413, 0),
 			"Speak with Sherlock west of Catherby.");
+		searchBookcase = new ObjectStep(this, ObjectID.ELEMENTAL_WORKSHOP_BOOKCASE, new WorldPoint(2716, 3481, 0),
+			"Search the marked bookcase in Seers' Village for a battered key.");
 		moveToWorkshop = new ObjectStep(this, ObjectID.ELEMENTAL_WORKSHOP_SPIRALSTAIRSTOP, new WorldPoint(2711, 3498, 0),
 			"Enter the Elemental Workshop in Seers' Village.", batteredKey, combatGear, food);
 		killFire = new NpcStep(this, NpcID.ELEMENTAL_FIRE, new WorldPoint(2719, 9877, 0),
@@ -248,7 +252,7 @@ public class KandarinEasy extends ComplexStateQuestHelper
 		playOrgan = new ObjectStep(this, ObjectID.KR_CHURCHORGAN, new WorldPoint(2692, 3463, 0),
 			"Play the organ in Seers' Village Church.");
 		plantJute = new ObjectStep(this, ObjectID.FARMING_HOPS_PATCH_4, new WorldPoint(2669, 3523, 0),
-			"Plant 3 jute seeds in the hops patch north west of Seers' Village.", juteSeed.quantity(3),
+			"Plant 3 jute seeds in the hops patch north west of Seers' Village.", juteSeed.quantity(3).highlighted(),
 			seedDibber, rake, spade);
 		plantJute.addIcon(ItemID.JUTE_SEED);
 		cupTea = new NpcStep(this, NpcID.BROTHER_GALAHAD, new WorldPoint(2612, 3474, 0),
@@ -258,7 +262,7 @@ public class KandarinEasy extends ComplexStateQuestHelper
 			"Cross the log shortcut near to Galahad.");
 
 		claimReward = new NpcStep(this, NpcID.SEERS_DIARY_WEDGE, new WorldPoint(2760, 3476, 0),
-			"Talk to the 'Wedge' in front of Camelot Castle to claim your reward!");
+			"Talk to The 'Wedge' in front of Camelot Castle to claim your reward!");
 		claimReward.addDialogStep("I have a question about my Achievement Diary.");
 	}
 
@@ -356,7 +360,7 @@ public class KandarinEasy extends ComplexStateQuestHelper
 		buyStewSteps.setLockingStep(buyStewTask);
 		allSteps.add(buyStewSteps);
 
-		PanelDetails killElesSteps = new PanelDetails("Defeat Elementals", Arrays.asList(moveToWorkshop, killFire, killEarth, killWater, killAir),
+		PanelDetails killElesSteps = new PanelDetails("Defeat Elementals", Arrays.asList(searchBookcase, moveToWorkshop, killFire, killEarth, killWater, killAir),
 			eleWorkI, batteredKey, combatGear, food);
 		killElesSteps.setDisplayCondition(notKillEle);
 		killElesSteps.setLockingStep(killEleTask);

@@ -92,8 +92,8 @@ public class SlugSteps extends DetailedOwnerStep
 	@Override
 	protected void setupSteps()
 	{
-		sluglings = new ItemRequirement("Sluglings or Karamthulu", ItemID.DEAL_SLUGLING, 5);
-		sluglingsHighlight = new ItemRequirement("Sluglings or Karamthulu", ItemID.DEAL_SLUGLING, 5);
+		sluglings = new ItemRequirement("Sluglings or Karamthulhu", ItemID.DEAL_SLUGLING, 5);
+		sluglingsHighlight = new ItemRequirement("Sluglings or Karamthulhu", ItemID.DEAL_SLUGLING, 5);
 		netBowl = new ItemRequirement("Fishbowl and net", ItemID.FISHBOWL_NET);
 		netBowl.setTooltip("You can get another from Captain Braindeath, or make it with a fishbowl and large net");
 		sluglingsHighlight.setHighlightInInventory(true);
@@ -114,7 +114,7 @@ public class SlugSteps extends DetailedOwnerStep
 		addSluglings.addIcon(ItemID.DEAL_SLUGLING);
 		goDownFromTop = new ObjectStep(getQuestHelper(), ObjectID.DEAL_LADDERTOP, new WorldPoint(2163, 5092, 2), "Go down the ladder and fish for sea creatures.");
 
-		fish5Slugs = new NpcStep(getQuestHelper(), FishingSpot.QUEST_RUM_DEAL.getIds(), new WorldPoint(2173, 5073, 0), "Fish 5 sluglings or karamthulu from " +
+		fish5Slugs = new NpcStep(getQuestHelper(), FishingSpot.QUEST_RUM_DEAL.getIds(), new WorldPoint(2173, 5073, 0), "Fish 5 sluglings or karamthulhu from " +
 				"around the coast of the island.", netBowl);
 		goDownToSluglings = new ObjectStep(getQuestHelper(), ObjectID.DEAL_STAIRS_TOP, new WorldPoint(2149, 5088, 1), "Go fish 5 sluglings.", netBowl);
 		goUpFromSluglings = new ObjectStep(getQuestHelper(), ObjectID.DEAL_STAIRS_BOTTOM, new WorldPoint(2150, 5088, 0),

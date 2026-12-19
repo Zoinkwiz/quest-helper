@@ -220,7 +220,7 @@ public class KandarinEasy extends ComplexStateQuestHelper
 			"Buy a candle from the candle maker in Catherby.", coins.quantity(3));
 
 		fillFishbowl = new ObjectStep(this, ObjectID.SINK2, new WorldPoint(2830, 3441, 0),
-			"Fill an empty fish bowl at a sink.", emptyFishbowl.highlighted(), seaweed, coins.quantity(10));
+			"Fill an empty fishbowl at a sink.", emptyFishbowl.highlighted(), seaweed, coins.quantity(10));
 		fillFishbowl.addIcon(ItemID.FISHBOWL_EMPTY);
 		petFish = new NpcStep(this, NpcID.HARRY, new WorldPoint(2833, 3443, 0),
 			"Speak with Harry in the Catherby Fishing Shop to get a tiny net.", fishBowlSeaweed, coins.quantity(10));
@@ -262,7 +262,7 @@ public class KandarinEasy extends ComplexStateQuestHelper
 			"Cross the log shortcut near to Galahad.");
 
 		claimReward = new NpcStep(this, NpcID.SEERS_DIARY_WEDGE, new WorldPoint(2760, 3476, 0),
-			"Talk to the 'Wedge' in front of Camelot Castle to claim your reward!");
+			"Talk to The 'Wedge' in front of Camelot Castle to claim your reward!");
 		claimReward.addDialogStep("I have a question about my Achievement Diary.");
 	}
 

@@ -47,6 +47,7 @@ import com.questhelper.steps.*;
 import net.runelite.api.QuestState;
 import net.runelite.api.Skill;
 import net.runelite.api.coords.WorldPoint;
+import net.runelite.api.gameval.InterfaceID;
 import net.runelite.api.gameval.ItemID;
 import net.runelite.api.gameval.NpcID;
 import net.runelite.api.gameval.ObjectID;
@@ -496,8 +497,10 @@ public class CabinFever extends BasicQuestHelper
 
 		take1Fuse = new ObjectStep(this, ObjectID.FEVER_WEAPONS_LOCKER, new WorldPoint(1816, 4833, 0), "Search the gun locker for 1 fuse.", fuse1);
 		take1Fuse.addAlternateObjects(ObjectID.FEVER_WEAPONS_LOCKER_OPEN);
+		take1Fuse.addWidgetHighlight(InterfaceID.QuestFeverGunLocker.FUSE_BUTTON);
 		take4Ropes = new ObjectStep(this, ObjectID.FEVER_REPAIR_LOCKER, new WorldPoint(1814, 4832, 0), "Search the repair locker for 4 ropes.", ropes4);
 		take4Ropes.addAlternateObjects(ObjectID.FEVER_REPAIR_LOCKER_OPEN);
+		take4Ropes.addWidgetHighlight(InterfaceID.QuestFeverRepairLocker.ROPE_BUTTON);
 		takeTinderbox = new DetailedQuestStep(this, new WorldPoint(1814, 4825, 0), "Pick up the tinderbox nearby.", floorTinderbox);
 
 		leaveHullForSabo = new ObjectStep(this, ObjectID.FEVER_SHIP_LADDER, new WorldPoint(1815, 4836, 0), "Go up to the deck.");
@@ -531,6 +534,10 @@ public class CabinFever extends BasicQuestHelper
 			tacks30.hideConditioned(hasPlankedAny), tacks20.showConditioned(hasPlanked1), tacks10.showConditioned(hasPlanked2),
 			paste3.hideConditioned(hasRepairedAny), paste2.showConditioned(hasRepaired1), paste1.showConditioned(hasRepaired2));
 		takeRepairItems.addAlternateObjects(ObjectID.FEVER_REPAIR_LOCKER_OPEN);
+		takeRepairItems.addWidgetHighlight(InterfaceID.QuestFeverRepairLocker.HAMMER_BUTTON);
+		takeRepairItems.addWidgetHighlight(InterfaceID.QuestFeverRepairLocker.TACK_BUTTON);
+		takeRepairItems.addWidgetHighlight(InterfaceID.QuestFeverRepairLocker.PLANK_BUTTON);
+		takeRepairItems.addWidgetHighlight(InterfaceID.QuestFeverRepairLocker.SWAMP_PASTE_BUTTON);
 
 		repairHole1 = new ObjectStep(this, ObjectID.FEVER_MULTI_HOLE_1, new WorldPoint(1817, 4834, 0), "Repair the holes.", hammer, planks2, tacks10);
 		repairHole2 = new ObjectStep(this, ObjectID.FEVER_MULTI_HOLE_2, new WorldPoint(1817, 4832, 0), "Repair the holes.", hammer, planks2, tacks10);
@@ -547,15 +554,18 @@ public class CabinFever extends BasicQuestHelper
 
 		take2Ropes = new ObjectStep(this, ObjectID.FEVER_REPAIR_LOCKER, new WorldPoint(1814, 4832, 0), "Search the repair locker for 2 ropes.", ropes2);
 		take2Ropes.addAlternateObjects(ObjectID.FEVER_REPAIR_LOCKER_OPEN);
+		take2Ropes.addWidgetHighlight(InterfaceID.QuestFeverRepairLocker.ROPE_BUTTON);
 
 		goUpToSailToLoot = new ObjectStep(this, ObjectID.FEVER_CLIMBING_NET, new WorldPoint(1816, 4831, 1), "Climb the climbing net.");
 		useRopeOnSailToLoot = new ObjectStep(this, ObjectID.FEVER_SAIL1_HOISTEDL_CLIMB, new WorldPoint(1817, 4830, 2), "Use a rope on the hoisted sail.", ropeHighlight);
 		useRopeOnSailToLoot.addIcon(ItemID.ROPE);
+		goUpToSailToLoot.addSubSteps(take2Ropes);
 
 		lootEnemyShip = new ObjectStep(this, ObjectID.FEVER_MULTI_CHEST, "Plunder the chest, loot the crate and ransack the barrel for 10 plunder. Switch world after looting to make plunder respawn instantly.", loot10);
 		lootEnemyShip.addAlternateObjects(ObjectID.FEVER_MULTI_CRATE, ObjectID.FEVER_MULTI_BARREL);
 
 		hopWorld = new DetailedQuestStep(this, "Hop worlds so that the chest resets.");
+		lootEnemyShip.addSubSteps(hopWorld);
 
 		enterEnemyHullForLoot = new ObjectStep(this, ObjectID.FEVER_SHIP_LADDERTOP, new WorldPoint(1824, 4829, 1), "Enter the ship's hull to loot it.");
 
@@ -575,6 +585,7 @@ public class CabinFever extends BasicQuestHelper
 		goDownForBarrel = new ObjectStep(this, ObjectID.FEVER_SHIP_LADDERTOP, new WorldPoint(1815, 4836, 1), "Search the gun locker for a cannon barrel.");
 		takeBarrel = new ObjectStep(this, ObjectID.FEVER_WEAPONS_LOCKER, new WorldPoint(1816, 4833, 0), "Search the gun locker for a cannon barrel.", barrel);
 		takeBarrel.addAlternateObjects(ObjectID.FEVER_WEAPONS_LOCKER_OPEN);
+		takeBarrel.addWidgetHighlight(InterfaceID.QuestFeverGunLocker.CANNON_BARREL_BUTTON);
 		takeBarrel.addSubSteps(goDownForBarrel);
 		goUpWithBarrel = new ObjectStep(this, ObjectID.FEVER_SHIP_LADDER, new WorldPoint(1815, 4836, 0), "Go up to the deck and repair the cannon.");
 		useBarrel = new ObjectStep(this, ObjectID.FEVER_MULTI_CANNON, new WorldPoint(1817, 4833, 1), "Repair the cannon.", barrel);
@@ -583,6 +594,9 @@ public class CabinFever extends BasicQuestHelper
 		goDownForRamrod = new ObjectStep(this, ObjectID.FEVER_SHIP_LADDERTOP, new WorldPoint(1815, 4836, 1), "Search the gun locker for a ramrod, and a few fuses and canisters.");
 		getRamrod = new ObjectStep(this, ObjectID.FEVER_WEAPONS_LOCKER, new WorldPoint(1816, 4833, 0), "Search the gun locker for a ramrod, 3 fuses, and canisters.", ramrod, fuses3, canister);
 		getRamrod.addAlternateObjects(ObjectID.FEVER_WEAPONS_LOCKER_OPEN);
+		getRamrod.addWidgetHighlight(InterfaceID.QuestFeverGunLocker.RAMROD_BUTTON);
+		getRamrod.addWidgetHighlight(InterfaceID.QuestFeverGunLocker.FUSE_BUTTON);
+		getRamrod.addWidgetHighlight(InterfaceID.QuestFeverGunLocker.CANNON_CANISTER_BUTTON);
 		getRamrod.addSubSteps(goDownForRamrod);
 		goUpToCannon = new ObjectStep(this, ObjectID.FEVER_SHIP_LADDER, new WorldPoint(1815, 4836, 0), "Go up to the deck to fire the cannon.");
 		usePowder = new ObjectStep(this, ObjectID.FEVER_MULTI_CANNON, new WorldPoint(1817, 4833, 1), "Use the gunpowder on the cannon.", powderHighlight);
@@ -606,6 +620,9 @@ public class CabinFever extends BasicQuestHelper
 		goDownForBalls = new ObjectStep(this, ObjectID.FEVER_SHIP_LADDERTOP, new WorldPoint(1815, 4836, 1), "Search the gun locker for a ramrod, and a few fuses and cannon balls.");
 		getBalls = new ObjectStep(this, ObjectID.FEVER_WEAPONS_LOCKER, new WorldPoint(1816, 4833, 0), "Search the gun locker for a ramrod, 3 fuses, and 3 cannon balls.", ramrod, fuses3, cannonballs3);
 		getBalls.addAlternateObjects(ObjectID.FEVER_WEAPONS_LOCKER_OPEN);
+		getBalls.addWidgetHighlight(InterfaceID.QuestFeverGunLocker.RAMROD_BUTTON);
+		getBalls.addWidgetHighlight(InterfaceID.QuestFeverGunLocker.FUSE_BUTTON);
+		getBalls.addWidgetHighlight(InterfaceID.QuestFeverGunLocker.CANNON_BALL_BUTTON);
 		goUpToCannonWithBalls = new ObjectStep(this, ObjectID.FEVER_SHIP_LADDER, new WorldPoint(1815, 4836, 0), "Go up to the deck to fire the cannon.");
 		usePowderForBalls = new ObjectStep(this, ObjectID.FEVER_MULTI_CANNON, new WorldPoint(1817, 4833, 1), "Use the gunpowder on the cannon.", powderHighlight);
 		usePowderForBalls.addIcon(ItemID.FEVER_GUNPOWDER);

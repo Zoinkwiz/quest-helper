@@ -54,6 +54,10 @@ import net.runelite.api.gameval.VarbitID;
 
 import java.util.*;
 
+import static com.questhelper.requirements.util.LogicHelper.and;
+import static com.questhelper.requirements.util.LogicHelper.not;
+import static com.questhelper.requirements.util.LogicHelper.or;
+
 public class CabinFever extends BasicQuestHelper
 {
 	//Items Required
@@ -63,7 +67,7 @@ public class CabinFever extends BasicQuestHelper
 
 	Requirement onBoatF0, onBoatF1, onBoatF2, onEnemyBoatF0, onEnemyBoatF1, onEnemyBoatF2, onEnemyBoat, onBoatAtDock,
 		hasSetSail, onSail, onEnemySail, addedFuse, explodedBarrel, planked1, planked2, planked3, pasted1, pasted2, pasted3,
-		hasPlanked1, hasPlanked2, hasPlanked3, hasRepaired1, hasRepaired2, hasRepaired3, lootedAll, cannonBroken, addedPowder,
+		hasPlanked1, hasPlanked2, hasPlanked3, hasRepaired1, hasRepaired2, hasRepaired3, hasItemsToPlank, hasItemsToPaste, lootedAll, cannonBroken, addedPowder,
 		usedRamrod, usedCanister, usedFuse, firedCannon, canisterInWrong, usedBalls, hasFuseOrAdded;
 
 	DetailedQuestStep talkToBill, goOnBillBoat, talkToBillOnBoat, takeTinderbox, leaveHullForSabo, goUpToSail, goUpToEnemySail,
@@ -77,7 +81,7 @@ public class CabinFever extends BasicQuestHelper
 	DetailedQuestStep goDownForBalls, goUpToCannonWithBalls, usePowderForBalls,
 		useRamrodForBalls, useBall, useFuseForBalls, fireCannonForBalls, useRamrodToCleanForBalls, getPowderForBalls;
 
-	ObjectStep take4Ropes, take1Fuse, takeHoleItems1, takeHoleItems2, takeHoleItems3, takePasteHole1, takePasteHole2, takePasteHole3, take2Ropes, lootEnemyShip, takeBarrel, getRamrod,
+	ObjectStep take4Ropes, take1Fuse, takeRepairItems, take2Ropes, lootEnemyShip, takeBarrel, getRamrod,
 		getBalls;
 
 	//Zones
@@ -144,22 +148,17 @@ public class CabinFever extends BasicQuestHelper
 
 		steps.put(40, talkToBillAfterSaboSteps);
 
-		// TODO: Make this at least a bit less terrible
-		ConditionalStep repairWalls = new ConditionalStep(this, setSail);
-		repairWalls.addStep(new Conditions(onBoatF0, pasted1, pasted2, planked3, hammer, paste1), pasteHole3);
-		repairWalls.addStep(new Conditions(onBoatF0, pasted1, pasted2, hammer, paste1, planks2, tacks10),
-			repairHole3);
-		repairWalls.addStep(new Conditions(onBoatF0, pasted1, planked2, hammer, paste2, planks2, tacks10), pasteHole2);
-		repairWalls.addStep(new Conditions(onBoatF0, pasted1, hammer, paste2, planks4, tacks20), repairHole2);
-		repairWalls.addStep(new Conditions(onBoatF0, planked1, hammer, paste3, planks4, tacks20), pasteHole1);
-		repairWalls.addStep(new Conditions(onBoatF0, hammer, paste3, planks6, tacks30), repairHole1);
+		ConditionalStep fixHoles = new ConditionalStep(this, pasteHole3);
+		fixHoles.addStep(planked1, pasteHole1);
+		fixHoles.addStep(not(pasted1), repairHole1);
+		fixHoles.addStep(planked2, pasteHole2);
+		fixHoles.addStep(not(pasted2), repairHole2);
+		fixHoles.addStep(not(planked3), repairHole3);
 
-		repairWalls.addStep(new Conditions(onBoatF0, hasRepaired3, hasPlanked3), takePasteHole3);
-		repairWalls.addStep(new Conditions(onBoatF0, hasRepaired2), takeHoleItems3);
-		repairWalls.addStep(new Conditions(onBoatF0, hasRepaired1, hasPlanked2), takePasteHole2);
-		repairWalls.addStep(new Conditions(onBoatF0, hasRepaired1), takeHoleItems2);
-		repairWalls.addStep(new Conditions(onBoatF0, planked1), takePasteHole1);
-		repairWalls.addStep(onBoatF0, takeHoleItems1);
+		ConditionalStep repairWalls = new ConditionalStep(this, setSail);
+		repairWalls.addStep(new Conditions(onBoatF0, hasRepaired3), goUpAfterRepair);
+		repairWalls.addStep(new Conditions(onBoatF0, hasItemsToPlank, hasItemsToPaste), fixHoles);
+		repairWalls.addStep(onBoatF0, takeRepairItems);
 
 		repairWalls.addStep(new Conditions(onEnemySail, ropeHighlight), swingToBoat);
 		repairWalls.addStep(new Conditions(onEnemyBoatF1, ropeHighlight), goUpToEnemySail);
@@ -436,6 +435,10 @@ public class CabinFever extends BasicQuestHelper
 		hasRepaired2 = new VarbitRequirement(VarbitID.FEVER_HOLES_PROOFED, 2);
 		hasRepaired3 = new VarbitRequirement(VarbitID.FEVER_HOLES_PROOFED, 3);
 
+		hasItemsToPlank = or(hasPlanked3, and(hammer, hasPlanked2, planks2, tacks10), and(hammer, hasPlanked1, planks4, tacks20),
+			and(hammer, planks6, tacks30));
+		hasItemsToPaste = or(and(hasRepaired2, paste1), and(hasRepaired1, paste2), paste3);
+
 		lootedAll = new Conditions(new VarbitRequirement(VarbitID.FEVER_CRATE, 1), new VarbitRequirement(VarbitID.FEVER_CHEST, 1), new VarbitRequirement(VarbitID.FEVER_BARREL, 1));
 
 		cannonBroken = new VarbitRequirement(VarbitID.FEVER_CANNON, 1);
@@ -510,21 +513,14 @@ public class CabinFever extends BasicQuestHelper
 		talkToBillAfterSabo = new NpcStep(this, NpcID.FEVER_QUEST_SHIP_TEACH, new WorldPoint(1815, 4834, 1), "Talk to Bill Teach.");
 
 		goDownToFixLeak = new ObjectStep(this, ObjectID.FEVER_SHIP_LADDERTOP, new WorldPoint(1815, 4836, 1), "Enter the ship's hull.");
-		takeHoleItems1 = new ObjectStep(this, ObjectID.FEVER_REPAIR_LOCKER, new WorldPoint(1814, 4832, 0), "Search the repair locker for repair items.", hammer, planks6, tacks30, paste3);
-		takeHoleItems1.addAlternateObjects(ObjectID.FEVER_REPAIR_LOCKER_OPEN);
-		takeHoleItems2 = new ObjectStep(this, ObjectID.FEVER_REPAIR_LOCKER, new WorldPoint(1814, 4832, 0), "Search the repair locker for repair items.", hammer, planks4, tacks20, paste2);
-		takeHoleItems2.addAlternateObjects(ObjectID.FEVER_REPAIR_LOCKER_OPEN);
-		takeHoleItems3 = new ObjectStep(this, ObjectID.FEVER_REPAIR_LOCKER, new WorldPoint(1814, 4832, 0), "Search the repair locker for repair items.", hammer, planks2, tacks10, paste1);
-		takeHoleItems3.addAlternateObjects(ObjectID.FEVER_REPAIR_LOCKER_OPEN);
-
-		takePasteHole1 = new ObjectStep(this, ObjectID.FEVER_REPAIR_LOCKER, new WorldPoint(1814, 4832, 0), "Search the repair locker for repair items.", hammer, planks4, tacks20, paste3);
-		takePasteHole1.addAlternateObjects(ObjectID.FEVER_REPAIR_LOCKER_OPEN);
-		takePasteHole2 = new ObjectStep(this, ObjectID.FEVER_REPAIR_LOCKER, new WorldPoint(1814, 4832, 0), "Search the repair locker for repair items.", hammer, planks2, tacks10, paste2);
-		takePasteHole2.addAlternateObjects(ObjectID.FEVER_REPAIR_LOCKER_OPEN);
-		takePasteHole3 = new ObjectStep(this, ObjectID.FEVER_REPAIR_LOCKER, new WorldPoint(1814, 4832, 0), "Search the repair locker for repair items.", hammer, paste1);
-		takePasteHole3.addAlternateObjects(ObjectID.FEVER_REPAIR_LOCKER_OPEN);
-
-		takeHoleItems1.addSubSteps(takeHoleItems2, takeHoleItems3, takePasteHole1, takePasteHole2, takePasteHole3);
+		var hasPlankedAny = or(hasPlanked1, hasPlanked2, hasPlanked3);
+		var hasRepairedAny = or(hasRepaired1, hasRepaired2, hasRepaired3);
+		takeRepairItems = new ObjectStep(this, ObjectID.FEVER_REPAIR_LOCKER, new WorldPoint(1814, 4832, 0), "Search the repair locker for repair items.",
+			hammer.hideConditioned(hasPlanked3),
+			planks6.hideConditioned(hasPlankedAny), planks4.showConditioned(hasPlanked1), planks2.showConditioned(hasPlanked2),
+			tacks30.hideConditioned(hasPlankedAny), tacks20.showConditioned(hasPlanked1), tacks10.showConditioned(hasPlanked2),
+			paste3.hideConditioned(hasRepairedAny), paste2.showConditioned(hasRepaired1), paste1.showConditioned(hasRepaired2));
+		takeRepairItems.addAlternateObjects(ObjectID.FEVER_REPAIR_LOCKER_OPEN);
 
 		repairHole1 = new ObjectStep(this, ObjectID.FEVER_MULTI_HOLE_1, new WorldPoint(1817, 4834, 0), "Repair the holes.", hammer, planks2, tacks10);
 		repairHole2 = new ObjectStep(this, ObjectID.FEVER_MULTI_HOLE_2, new WorldPoint(1817, 4832, 0), "Repair the holes.", hammer, planks2, tacks10);
@@ -672,7 +668,7 @@ public class CabinFever extends BasicQuestHelper
 		allSteps.add(new PanelDetails("Starting off", Arrays.asList(talkToBill, talkToBillOnBoat)));
 		allSteps.add(new PanelDetails("Sabotage", Arrays.asList(take4Ropes, take1Fuse, takeTinderbox, leaveHullForSabo, climbUpNetForSabo,
 			useRopeOnSailForSabo, useFuseOnEnemyBarrel, lightEnemyFuse, climbEnemyNetAfterSabo, useRopeOnEnemySailAfterSabo, talkToBillAfterSabo)));
-		allSteps.add(new PanelDetails("Repair", Arrays.asList(goDownToFixLeak, takeHoleItems1, repairHole1, pasteHole1, goUpAfterRepair, talkToBillAfterRepair)));
+		allSteps.add(new PanelDetails("Repair", Arrays.asList(goDownToFixLeak, takeRepairItems, repairHole1, pasteHole1, goUpAfterRepair, talkToBillAfterRepair)));
 		allSteps.add(new PanelDetails("Plunder the pirates", Arrays.asList(goUpToSailToLoot, useRopeOnSailToLoot, enterEnemyHullForLoot, lootEnemyShip,
 			enterHullWithLoot, useLootOnChest, goUpAfterLoot, talkToBillAfterLoot)));
 		allSteps.add(new PanelDetails("Repair the cannon", Arrays.asList(takeBarrel, goUpWithBarrel, useBarrel, talkToBillAfterBarrel)));

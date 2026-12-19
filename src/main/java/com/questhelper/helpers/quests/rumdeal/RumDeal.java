@@ -25,6 +25,7 @@
 package com.questhelper.helpers.quests.rumdeal;
 
 import com.questhelper.bank.banktab.BankSlotIcons;
+import com.questhelper.collections.ItemCollections;
 import com.questhelper.panel.PanelDetails;
 import com.questhelper.questhelpers.BasicQuestHelper;
 import com.questhelper.questhelpers.QuestUtil;
@@ -34,6 +35,7 @@ import com.questhelper.requirements.conditional.Conditions;
 import com.questhelper.requirements.conditional.NpcCondition;
 import com.questhelper.requirements.item.ItemOnTileRequirement;
 import com.questhelper.requirements.item.ItemRequirement;
+import com.questhelper.requirements.player.CombatLevelRequirement;
 import com.questhelper.requirements.player.FreeInventorySlotRequirement;
 import com.questhelper.requirements.player.PrayerPointRequirement;
 import com.questhelper.requirements.player.SkillRequirement;
@@ -60,6 +62,9 @@ public class RumDeal extends BasicQuestHelper
 	//Items Required
 	ItemRequirement combatGear, dibber, rake, slayerGloves, blindweedSeed, rakeHighlight, blindweedSeedHighlight, blindweed, blindweedHighlight, bucket, bucketHighlight,
 		stagnantWater, stagnantWaterHighlight, netBowl, sluglings5, holyWrench, wrench, spiderCarcass, spiderCarcassHighlight, swill;
+
+	//Items Recommended
+	ItemRequirement energyOrStaminas;
 
 	Requirement prayerPoints47;
 
@@ -280,6 +285,8 @@ public class RumDeal extends BasicQuestHelper
 
 		swill = new ItemRequirement("Unsanitary swill", ItemID.DEAL_BUCKET_SWILL);
 
+		energyOrStaminas = new ItemRequirement("Energy/Stamina potions", ItemCollections.RUN_RESTORE_ITEMS);
+
 		prayerPoints47 = new PrayerPointRequirement(47);
 	}
 
@@ -425,6 +432,11 @@ public class RumDeal extends BasicQuestHelper
 		return Arrays.asList(combatGear, dibber, rake, slayerGloves);
 	}
 
+	@Override
+	public List<ItemRequirement> getItemRecommended()
+	{
+		return List.of(energyOrStaminas);
+	}
 
 	@Override
 	public List<String> getCombatRequirements()
@@ -476,6 +488,7 @@ public class RumDeal extends BasicQuestHelper
 	public List<Requirement> getGeneralRecommended()
 	{
 		ArrayList<Requirement> req = new ArrayList<>();
+		req.add(new CombatLevelRequirement(50));
 		req.add(new FreeInventorySlotRequirement(6));
 		return req;
 	}

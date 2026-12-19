@@ -226,7 +226,8 @@ public class KandarinEasy extends ComplexStateQuestHelper
 		petFish.addDialogSteps("Can I get a fish for this bowl?", "I'll take it!");
 		petFishMix = new ItemStep(this, "Put seaweed into the fishbowl.", fishBowl.highlighted(), seaweed.highlighted());
 		petFishFish = new ObjectStep(this, ObjectID.AQUARIUM, new WorldPoint(2831, 3445, 0),
-			"Fish in the aquarium near Harry.", tinyNet);
+			"Fish in the aquarium near Harry.", tinyNet.highlighted());
+		petFishFish.addIcon(ItemID.TINY_NET);
 		collectFlax = new ObjectStep(this, ObjectID.FLAX, new WorldPoint(2742, 3446, 0),
 			"Pick 5 flax at the flax field west of Catherby.");
 		talkSherlock = new NpcStep(this, NpcID.SHERLOCK, new WorldPoint(2735, 3413, 0),
@@ -248,7 +249,7 @@ public class KandarinEasy extends ComplexStateQuestHelper
 		playOrgan = new ObjectStep(this, ObjectID.KR_CHURCHORGAN, new WorldPoint(2692, 3463, 0),
 			"Play the organ in Seers' Village Church.");
 		plantJute = new ObjectStep(this, ObjectID.FARMING_HOPS_PATCH_4, new WorldPoint(2669, 3523, 0),
-			"Plant 3 jute seeds in the hops patch north west of Seers' Village.", juteSeed.quantity(3),
+			"Plant 3 jute seeds in the hops patch north west of Seers' Village.", juteSeed.quantity(3).highlighted(),
 			seedDibber, rake, spade);
 		plantJute.addIcon(ItemID.JUTE_SEED);
 		cupTea = new NpcStep(this, NpcID.BROTHER_GALAHAD, new WorldPoint(2612, 3474, 0),

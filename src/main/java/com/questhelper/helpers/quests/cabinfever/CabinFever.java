@@ -31,6 +31,7 @@ import com.questhelper.questinfo.QuestHelperQuest;
 import com.questhelper.requirements.Requirement;
 import com.questhelper.requirements.conditional.Conditions;
 import com.questhelper.requirements.item.ItemRequirement;
+import com.questhelper.requirements.player.CombatLevelRequirement;
 import com.questhelper.requirements.player.FreeInventorySlotRequirement;
 import com.questhelper.requirements.player.SkillRequirement;
 import com.questhelper.requirements.quest.QuestRequirement;
@@ -46,6 +47,7 @@ import com.questhelper.steps.*;
 import net.runelite.api.QuestState;
 import net.runelite.api.Skill;
 import net.runelite.api.coords.WorldPoint;
+import net.runelite.api.gameval.InterfaceID;
 import net.runelite.api.gameval.ItemID;
 import net.runelite.api.gameval.NpcID;
 import net.runelite.api.gameval.ObjectID;
@@ -53,17 +55,21 @@ import net.runelite.api.gameval.VarbitID;
 
 import java.util.*;
 
+import static com.questhelper.requirements.util.LogicHelper.and;
+import static com.questhelper.requirements.util.LogicHelper.not;
+import static com.questhelper.requirements.util.LogicHelper.or;
+
 public class CabinFever extends BasicQuestHelper
 {
 	//Items Required
 	ItemRequirement food, fuse1, tinderbox, ropes4, ropeHighlight, fuseHighlight, floorTinderbox, rope3, floorRope, tinderboxHighlight, planks2, planks4,
 		planks6, hammer, tacks10, tacks20, tacks30, paste1, paste2, paste3, ropes2, loot10, plunderHighlight, barrel, gunpowder, ramrod, canister,
-		powderHighlight, ramrodHighlight, canisterHighlight, fuses, cannonball, cannonballHighlight;
+		powderHighlight, ramrodHighlight, canisterHighlight, fuses3, cannonball, cannonballs3, cannonballHighlight;
 
 	Requirement onBoatF0, onBoatF1, onBoatF2, onEnemyBoatF0, onEnemyBoatF1, onEnemyBoatF2, onEnemyBoat, onBoatAtDock,
-		hasSetSail, onSail, onEnemySail, addedFuse, explodedBarrel, planked1, planked2, planked3, pasted1, pasted2, pasted3,
-		hasPlanked1, hasPlanked2, hasPlanked3, hasRepaired1, hasRepaired2, hasRepaired3, lootedAll, cannonBroken, addedPowder,
-		usedRamrod, usedCanister, usedFuse, firedCannon, canisterInWrong, usedBalls, hasFuseOrAdded;
+		hasSetSail, onSail, onEnemySail, swingingToEnemyBoat, swingingToBoat, addedFuse, explodedBarrel, planked1, planked2, planked3, pasted1, pasted2, pasted3,
+		hasPlanked1, hasPlanked2, hasPlanked3, hasRepaired1, hasRepaired2, hasRepaired3, hasItemsToPlank, hasItemsToPaste, lootedAll, cannonBroken, addedPowder,
+		usedRamrod, usedCanister, usedFuse, firedCannon, sunkEnemyShip, inCutscene, canisterInWrong, usedBalls, hasFuseOrAdded;
 
 	DetailedQuestStep talkToBill, goOnBillBoat, talkToBillOnBoat, takeTinderbox, leaveHullForSabo, goUpToSail, goUpToEnemySail,
 		climbUpNetForSabo, useRopeOnSailForSabo, useFuseOnEnemyBarrel, lightEnemyFuse, climbEnemyNetAfterSabo, useRopeOnEnemySailAfterSabo, talkToBillAfterSabo,
@@ -74,9 +80,9 @@ public class CabinFever extends BasicQuestHelper
 		goUpToSailToLoot, useRopeOnSailToLoot, hopWorld, leaveEnemyHullWithLoot, climbNetWithLoot, useRopeOnSailWithLoot, enterHullWithLoot, useLootOnChest;
 
 	DetailedQuestStep goDownForBalls, goUpToCannonWithBalls, usePowderForBalls,
-		useRamrodForBalls, useBall, useFuseForBalls, fireCannonForBalls, useRamrodToCleanForBalls, getPowderForBalls;
+		useRamrodForBalls, useBall, useFuseForBalls, fireCannonForBalls, useRamrodToCleanForBalls, getPowderForBalls, watchCutscene;
 
-	ObjectStep take4Ropes, take1Fuse, takeHoleItems1, takeHoleItems2, takeHoleItems3, takePasteHole1, takePasteHole2, takePasteHole3, take2Ropes, lootEnemyShip, takeBarrel, getRamrod,
+	ObjectStep take4Ropes, take1Fuse, takeRepairItems, take2Ropes, lootEnemyShip, takeBarrel, getRamrod,
 		getBalls;
 
 	//Zones
@@ -100,6 +106,7 @@ public class CabinFever extends BasicQuestHelper
 		// Set sail, 1741 0->1
 
 		ConditionalStep sabotageSteps = new ConditionalStep(this, setSail);
+		sabotageSteps.addStep(swingingToEnemyBoat, useRopeOnSailForSabo);
 		sabotageSteps.addStep(new Conditions(onEnemyBoatF1, addedFuse, tinderbox), lightEnemyFuse);
 		sabotageSteps.addStep(new Conditions(onEnemySail, addedFuse, tinderbox), leaveEnemySail);
 		sabotageSteps.addStep(new Conditions(onEnemySail, addedFuse, ropeHighlight), swingToBoat);
@@ -130,6 +137,7 @@ public class CabinFever extends BasicQuestHelper
 		steps.put(30, sabotageSteps);
 
 		ConditionalStep talkToBillAfterSaboSteps = new ConditionalStep(this, setSail);
+		talkToBillAfterSaboSteps.addStep(swingingToBoat, useRopeOnEnemySailAfterSabo);
 		talkToBillAfterSaboSteps.addStep(new Conditions(onEnemySail, ropeHighlight), useRopeOnEnemySailAfterSabo);
 		talkToBillAfterSaboSteps.addStep(new Conditions(onEnemyBoatF1, ropeHighlight), climbEnemyNetAfterSabo);
 		talkToBillAfterSaboSteps.addStep(onEnemySail, leaveEnemySail);
@@ -143,22 +151,17 @@ public class CabinFever extends BasicQuestHelper
 
 		steps.put(40, talkToBillAfterSaboSteps);
 
-		// TODO: Make this at least a bit less terrible
-		ConditionalStep repairWalls = new ConditionalStep(this, setSail);
-		repairWalls.addStep(new Conditions(onBoatF0, pasted1, pasted2, planked3, hammer, paste1), pasteHole3);
-		repairWalls.addStep(new Conditions(onBoatF0, pasted1, pasted2, hammer, paste1, planks2, tacks10),
-			repairHole3);
-		repairWalls.addStep(new Conditions(onBoatF0, pasted1, planked2, hammer, paste2, planks2, tacks10), pasteHole2);
-		repairWalls.addStep(new Conditions(onBoatF0, pasted1, hammer, paste2, planks4, tacks20), repairHole2);
-		repairWalls.addStep(new Conditions(onBoatF0, planked1, hammer, paste3, planks4, tacks20), pasteHole1);
-		repairWalls.addStep(new Conditions(onBoatF0, hammer, paste3, planks6, tacks30), repairHole1);
+		ConditionalStep fixHoles = new ConditionalStep(this, pasteHole3);
+		fixHoles.addStep(planked1, pasteHole1);
+		fixHoles.addStep(not(pasted1), repairHole1);
+		fixHoles.addStep(planked2, pasteHole2);
+		fixHoles.addStep(not(pasted2), repairHole2);
+		fixHoles.addStep(not(planked3), repairHole3);
 
-		repairWalls.addStep(new Conditions(onBoatF0, hasRepaired3, hasPlanked3), takePasteHole3);
-		repairWalls.addStep(new Conditions(onBoatF0, hasRepaired2), takeHoleItems3);
-		repairWalls.addStep(new Conditions(onBoatF0, hasRepaired1, hasPlanked2), takePasteHole2);
-		repairWalls.addStep(new Conditions(onBoatF0, hasRepaired1), takeHoleItems2);
-		repairWalls.addStep(new Conditions(onBoatF0, planked1), takePasteHole1);
-		repairWalls.addStep(onBoatF0, takeHoleItems1);
+		ConditionalStep repairWalls = new ConditionalStep(this, setSail);
+		repairWalls.addStep(new Conditions(onBoatF0, hasRepaired3), goUpAfterRepair);
+		repairWalls.addStep(new Conditions(onBoatF0, hasItemsToPlank, hasItemsToPaste), fixHoles);
+		repairWalls.addStep(onBoatF0, takeRepairItems);
 
 		repairWalls.addStep(new Conditions(onEnemySail, ropeHighlight), swingToBoat);
 		repairWalls.addStep(new Conditions(onEnemyBoatF1, ropeHighlight), goUpToEnemySail);
@@ -187,6 +190,8 @@ public class CabinFever extends BasicQuestHelper
 		steps.put(60, talkToBillAfterRepairing);
 
 		ConditionalStep lootingSteps = new ConditionalStep(this, setSail);
+		lootingSteps.addStep(swingingToEnemyBoat, useRopeOnSailToLoot);
+		lootingSteps.addStep(new Conditions(swingingToBoat, loot10), useRopeOnSailWithLoot);
 		lootingSteps.addStep(new Conditions(onBoatF0, loot10), useLootOnChest);
 		lootingSteps.addStep(new Conditions(onBoatF1, loot10), enterHullWithLoot);
 		lootingSteps.addStep(new Conditions(onEnemySail, loot10, ropeHighlight), useRopeOnSailWithLoot);
@@ -261,14 +266,14 @@ public class CabinFever extends BasicQuestHelper
 		fireCannons.addStep(new Conditions(onBoatF0, cannonBroken), takeBarrel);
 
 		fireCannons.addStep(new Conditions(onBoatF1, canisterInWrong), resetCannon);
-		fireCannons.addStep(new Conditions(onBoatF1, firedCannon), useRamrodToClean);
+		fireCannons.addStep(new Conditions(onBoatF1, firedCannon, fuse1, canister, ramrod), useRamrodToClean);
 		fireCannons.addStep(new Conditions(onBoatF1, usedFuse, usedCanister), fireCannon);
 		fireCannons.addStep(new Conditions(onBoatF1, fuse1, usedCanister), useFuse);
 		fireCannons.addStep(new Conditions(onBoatF1, fuse1, canister, usedRamrod), useCanister);
 		fireCannons.addStep(new Conditions(onBoatF1, fuse1, canister, ramrod, addedPowder), useRamrod);
 		fireCannons.addStep(new Conditions(onBoatF1, fuse1, canister, ramrod, gunpowder), usePowder);
 		fireCannons.addStep(new Conditions(onBoatF1, fuse1, canister, ramrod), getPowder);
-		fireCannons.addStep(new Conditions(onBoatF0, fuse1, canister, ramrod), goUpToCannon);
+		fireCannons.addStep(new Conditions(onBoatF0, fuses3, canister, ramrod), goUpToCannon);
 
 		fireCannons.addStep(new Conditions(onEnemySail, ropeHighlight), swingToBoat);
 		fireCannons.addStep(new Conditions(onEnemyBoatF1, ropeHighlight), goUpToEnemySail);
@@ -298,20 +303,21 @@ public class CabinFever extends BasicQuestHelper
 		steps.put(120, talkToBillAfterCanisters);
 
 		ConditionalStep fireCannonsWithBalls = new ConditionalStep(this, setSail);
+		fireCannonsWithBalls.addStep(or(inCutscene, and(onBoatF1, sunkEnemyShip)), watchCutscene);
 		fireCannonsWithBalls.addStep(new Conditions(onBoatF1, cannonBroken, barrel), useBarrel);
 		fireCannonsWithBalls.addStep(new Conditions(onBoatF0, cannonBroken, barrel), goUpWithBarrel);
 		fireCannonsWithBalls.addStep(new Conditions(onBoatF1, cannonBroken), goDownForBarrel);
 		fireCannonsWithBalls.addStep(new Conditions(onBoatF0, cannonBroken), takeBarrel);
 
 		fireCannonsWithBalls.addStep(new Conditions(onBoatF1, canisterInWrong), resetCannon);
-		fireCannonsWithBalls.addStep(new Conditions(onBoatF1, firedCannon), useRamrodToCleanForBalls);
+		fireCannonsWithBalls.addStep(new Conditions(onBoatF1, firedCannon, fuse1, cannonball, ramrod), useRamrodToCleanForBalls);
 		fireCannonsWithBalls.addStep(new Conditions(onBoatF1, usedFuse, usedBalls), fireCannonForBalls);
 		fireCannonsWithBalls.addStep(new Conditions(onBoatF1, fuse1, usedBalls), useFuseForBalls);
 		fireCannonsWithBalls.addStep(new Conditions(onBoatF1, fuse1, cannonball, usedRamrod), useBall);
 		fireCannonsWithBalls.addStep(new Conditions(onBoatF1, fuse1, cannonball, ramrod, addedPowder), useRamrodForBalls);
 		fireCannonsWithBalls.addStep(new Conditions(onBoatF1, fuse1, cannonball, ramrod, gunpowder), usePowderForBalls);
 		fireCannonsWithBalls.addStep(new Conditions(onBoatF1, fuse1, cannonball, ramrod), getPowderForBalls);
-		fireCannonsWithBalls.addStep(new Conditions(onBoatF0, fuse1, cannonball, ramrod), goUpToCannonWithBalls);
+		fireCannonsWithBalls.addStep(new Conditions(onBoatF0, fuses3, cannonballs3, ramrod), goUpToCannonWithBalls);
 
 		fireCannonsWithBalls.addStep(new Conditions(onEnemySail, ropeHighlight), swingToBoat);
 		fireCannonsWithBalls.addStep(new Conditions(onEnemyBoatF1, ropeHighlight), goUpToEnemySail);
@@ -365,8 +371,8 @@ public class CabinFever extends BasicQuestHelper
 		barrel = new ItemRequirement("Cannon barrel", ItemID.FEVER_CANNON);
 
 		gunpowder = new ItemRequirement("Gunpowder", ItemID.FEVER_GUNPOWDER);
-		canister = new ItemRequirement("A few canister", ItemID.FEVER_CANNISTER);
-		fuses = new ItemRequirement("A few fuses", ItemID.FEVER_FUSE);
+		canister = new ItemRequirement("A few canisters", ItemID.FEVER_CANNISTER);
+		fuses3 = new ItemRequirement("Fuse", ItemID.FEVER_FUSE, 3);
 		ramrod = new ItemRequirement("Ramrod", ItemID.FEVER_CANNON_PROD);
 
 		powderHighlight = new ItemRequirement("Gunpowder", ItemID.FEVER_GUNPOWDER);
@@ -378,7 +384,8 @@ public class CabinFever extends BasicQuestHelper
 		fuseHighlight = new ItemRequirement("Fuse", ItemID.FEVER_FUSE);
 		fuseHighlight.setHighlightInInventory(true);
 
-		cannonball = new ItemRequirement("A few Cannon balls", ItemID.FEVER_CANNON_BALL);
+		cannonball = new ItemRequirement("Cannon ball", ItemID.FEVER_CANNON_BALL);
+		cannonballs3 = new ItemRequirement("Cannon ball", ItemID.FEVER_CANNON_BALL, 3);
 
 		cannonballHighlight = new ItemRequirement("Cannon ball", ItemID.FEVER_CANNON_BALL);
 		cannonballHighlight.setHighlightInInventory(true);
@@ -418,7 +425,9 @@ public class CabinFever extends BasicQuestHelper
 		hasFuseOrAdded = new Conditions(LogicType.OR, fuse1, addedFuse);
 
 		explodedBarrel = new VarbitRequirement(VarbitID.FEVER_GUNPOWDER_BARREL, 1);
-		// 1740 1 if swinging
+
+		swingingToEnemyBoat = new VarbitRequirement(VarbitID.FEVER_SWING, 1);
+		swingingToBoat = new VarbitRequirement(VarbitID.FEVER_SWING_2, 1);
 
 		planked1 = new VarbitRequirement(VarbitID.FEVER_HOLE_1, 1);
 		planked2 = new VarbitRequirement(VarbitID.FEVER_HOLE_2, 1);
@@ -435,6 +444,10 @@ public class CabinFever extends BasicQuestHelper
 		hasRepaired2 = new VarbitRequirement(VarbitID.FEVER_HOLES_PROOFED, 2);
 		hasRepaired3 = new VarbitRequirement(VarbitID.FEVER_HOLES_PROOFED, 3);
 
+		hasItemsToPlank = or(hasPlanked3, and(hammer, hasPlanked2, planks2, tacks10), and(hammer, hasPlanked1, planks4, tacks20),
+			and(hammer, planks6, tacks30));
+		hasItemsToPaste = or(and(hasRepaired2, paste1), and(hasRepaired1, paste2), paste3);
+
 		lootedAll = new Conditions(new VarbitRequirement(VarbitID.FEVER_CRATE, 1), new VarbitRequirement(VarbitID.FEVER_CHEST, 1), new VarbitRequirement(VarbitID.FEVER_BARREL, 1));
 
 		cannonBroken = new VarbitRequirement(VarbitID.FEVER_CANNON, 1);
@@ -444,6 +457,8 @@ public class CabinFever extends BasicQuestHelper
 		usedBalls = new VarbitRequirement(VarbitID.FEVER_CANNON_AMMO, 1);
 		usedFuse = new VarbitRequirement(VarbitID.FEVER_CANNON, 3);
 		firedCannon = new VarbitRequirement(VarbitID.FEVER_CANNON_CLEAN, 1);
+		sunkEnemyShip = new VarbitRequirement(VarbitID.FEVER_HOLES_IN_THE_HULL, 3);
+		inCutscene = new VarbitRequirement(VarbitID.CUTSCENE_STATUS, 1);
 
 
 		// SHOTS CAN FAIL
@@ -482,8 +497,10 @@ public class CabinFever extends BasicQuestHelper
 
 		take1Fuse = new ObjectStep(this, ObjectID.FEVER_WEAPONS_LOCKER, new WorldPoint(1816, 4833, 0), "Search the gun locker for 1 fuse.", fuse1);
 		take1Fuse.addAlternateObjects(ObjectID.FEVER_WEAPONS_LOCKER_OPEN);
+		take1Fuse.addWidgetHighlight(InterfaceID.QuestFeverGunLocker.FUSE_BUTTON);
 		take4Ropes = new ObjectStep(this, ObjectID.FEVER_REPAIR_LOCKER, new WorldPoint(1814, 4832, 0), "Search the repair locker for 4 ropes.", ropes4);
 		take4Ropes.addAlternateObjects(ObjectID.FEVER_REPAIR_LOCKER_OPEN);
+		take4Ropes.addWidgetHighlight(InterfaceID.QuestFeverRepairLocker.ROPE_BUTTON);
 		takeTinderbox = new DetailedQuestStep(this, new WorldPoint(1814, 4825, 0), "Pick up the tinderbox nearby.", floorTinderbox);
 
 		leaveHullForSabo = new ObjectStep(this, ObjectID.FEVER_SHIP_LADDER, new WorldPoint(1815, 4836, 0), "Go up to the deck.");
@@ -509,21 +526,18 @@ public class CabinFever extends BasicQuestHelper
 		talkToBillAfterSabo = new NpcStep(this, NpcID.FEVER_QUEST_SHIP_TEACH, new WorldPoint(1815, 4834, 1), "Talk to Bill Teach.");
 
 		goDownToFixLeak = new ObjectStep(this, ObjectID.FEVER_SHIP_LADDERTOP, new WorldPoint(1815, 4836, 1), "Enter the ship's hull.");
-		takeHoleItems1 = new ObjectStep(this, ObjectID.FEVER_REPAIR_LOCKER, new WorldPoint(1814, 4832, 0), "Search the repair locker for repair items.", hammer, planks6, tacks30, paste3);
-		takeHoleItems1.addAlternateObjects(ObjectID.FEVER_REPAIR_LOCKER_OPEN);
-		takeHoleItems2 = new ObjectStep(this, ObjectID.FEVER_REPAIR_LOCKER, new WorldPoint(1814, 4832, 0), "Search the repair locker for repair items.", hammer, planks4, tacks20, paste2);
-		takeHoleItems2.addAlternateObjects(ObjectID.FEVER_REPAIR_LOCKER_OPEN);
-		takeHoleItems3 = new ObjectStep(this, ObjectID.FEVER_REPAIR_LOCKER, new WorldPoint(1814, 4832, 0), "Search the repair locker for repair items.", hammer, planks2, tacks10, paste1);
-		takeHoleItems3.addAlternateObjects(ObjectID.FEVER_REPAIR_LOCKER_OPEN);
-
-		takePasteHole1 = new ObjectStep(this, ObjectID.FEVER_REPAIR_LOCKER, new WorldPoint(1814, 4832, 0), "Search the repair locker for repair items.", hammer, planks4, tacks20, paste3);
-		takePasteHole1.addAlternateObjects(ObjectID.FEVER_REPAIR_LOCKER_OPEN);
-		takePasteHole2 = new ObjectStep(this, ObjectID.FEVER_REPAIR_LOCKER, new WorldPoint(1814, 4832, 0), "Search the repair locker for repair items.", hammer, planks2, tacks10, paste2);
-		takePasteHole2.addAlternateObjects(ObjectID.FEVER_REPAIR_LOCKER_OPEN);
-		takePasteHole3 = new ObjectStep(this, ObjectID.FEVER_REPAIR_LOCKER, new WorldPoint(1814, 4832, 0), "Search the repair locker for repair items.", hammer, paste1);
-		takePasteHole3.addAlternateObjects(ObjectID.FEVER_REPAIR_LOCKER_OPEN);
-
-		takeHoleItems1.addSubSteps(takeHoleItems2, takeHoleItems3, takePasteHole1, takePasteHole2, takePasteHole3);
+		var hasPlankedAny = or(hasPlanked1, hasPlanked2, hasPlanked3);
+		var hasRepairedAny = or(hasRepaired1, hasRepaired2, hasRepaired3);
+		takeRepairItems = new ObjectStep(this, ObjectID.FEVER_REPAIR_LOCKER, new WorldPoint(1814, 4832, 0), "Search the repair locker for repair items.",
+			hammer.hideConditioned(hasPlanked3),
+			planks6.hideConditioned(hasPlankedAny), planks4.showConditioned(hasPlanked1), planks2.showConditioned(hasPlanked2),
+			tacks30.hideConditioned(hasPlankedAny), tacks20.showConditioned(hasPlanked1), tacks10.showConditioned(hasPlanked2),
+			paste3.hideConditioned(hasRepairedAny), paste2.showConditioned(hasRepaired1), paste1.showConditioned(hasRepaired2));
+		takeRepairItems.addAlternateObjects(ObjectID.FEVER_REPAIR_LOCKER_OPEN);
+		takeRepairItems.addWidgetHighlight(InterfaceID.QuestFeverRepairLocker.HAMMER_BUTTON);
+		takeRepairItems.addWidgetHighlight(InterfaceID.QuestFeverRepairLocker.TACK_BUTTON);
+		takeRepairItems.addWidgetHighlight(InterfaceID.QuestFeverRepairLocker.PLANK_BUTTON);
+		takeRepairItems.addWidgetHighlight(InterfaceID.QuestFeverRepairLocker.SWAMP_PASTE_BUTTON);
 
 		repairHole1 = new ObjectStep(this, ObjectID.FEVER_MULTI_HOLE_1, new WorldPoint(1817, 4834, 0), "Repair the holes.", hammer, planks2, tacks10);
 		repairHole2 = new ObjectStep(this, ObjectID.FEVER_MULTI_HOLE_2, new WorldPoint(1817, 4832, 0), "Repair the holes.", hammer, planks2, tacks10);
@@ -540,15 +554,18 @@ public class CabinFever extends BasicQuestHelper
 
 		take2Ropes = new ObjectStep(this, ObjectID.FEVER_REPAIR_LOCKER, new WorldPoint(1814, 4832, 0), "Search the repair locker for 2 ropes.", ropes2);
 		take2Ropes.addAlternateObjects(ObjectID.FEVER_REPAIR_LOCKER_OPEN);
+		take2Ropes.addWidgetHighlight(InterfaceID.QuestFeverRepairLocker.ROPE_BUTTON);
 
 		goUpToSailToLoot = new ObjectStep(this, ObjectID.FEVER_CLIMBING_NET, new WorldPoint(1816, 4831, 1), "Climb the climbing net.");
 		useRopeOnSailToLoot = new ObjectStep(this, ObjectID.FEVER_SAIL1_HOISTEDL_CLIMB, new WorldPoint(1817, 4830, 2), "Use a rope on the hoisted sail.", ropeHighlight);
 		useRopeOnSailToLoot.addIcon(ItemID.ROPE);
+		goUpToSailToLoot.addSubSteps(take2Ropes);
 
 		lootEnemyShip = new ObjectStep(this, ObjectID.FEVER_MULTI_CHEST, "Plunder the chest, loot the crate and ransack the barrel for 10 plunder. Switch world after looting to make plunder respawn instantly.", loot10);
 		lootEnemyShip.addAlternateObjects(ObjectID.FEVER_MULTI_CRATE, ObjectID.FEVER_MULTI_BARREL);
 
 		hopWorld = new DetailedQuestStep(this, "Hop worlds so that the chest resets.");
+		lootEnemyShip.addSubSteps(hopWorld);
 
 		enterEnemyHullForLoot = new ObjectStep(this, ObjectID.FEVER_SHIP_LADDERTOP, new WorldPoint(1824, 4829, 1), "Enter the ship's hull to loot it.");
 
@@ -568,14 +585,18 @@ public class CabinFever extends BasicQuestHelper
 		goDownForBarrel = new ObjectStep(this, ObjectID.FEVER_SHIP_LADDERTOP, new WorldPoint(1815, 4836, 1), "Search the gun locker for a cannon barrel.");
 		takeBarrel = new ObjectStep(this, ObjectID.FEVER_WEAPONS_LOCKER, new WorldPoint(1816, 4833, 0), "Search the gun locker for a cannon barrel.", barrel);
 		takeBarrel.addAlternateObjects(ObjectID.FEVER_WEAPONS_LOCKER_OPEN);
+		takeBarrel.addWidgetHighlight(InterfaceID.QuestFeverGunLocker.CANNON_BARREL_BUTTON);
 		takeBarrel.addSubSteps(goDownForBarrel);
 		goUpWithBarrel = new ObjectStep(this, ObjectID.FEVER_SHIP_LADDER, new WorldPoint(1815, 4836, 0), "Go up to the deck and repair the cannon.");
 		useBarrel = new ObjectStep(this, ObjectID.FEVER_MULTI_CANNON, new WorldPoint(1817, 4833, 1), "Repair the cannon.", barrel);
 		talkToBillAfterBarrel = new NpcStep(this, NpcID.FEVER_QUEST_SHIP_TEACH, new WorldPoint(1815, 4834, 1), "Talk to Bill Teach.");
 
-		goDownForRamrod = new ObjectStep(this, ObjectID.FEVER_SHIP_LADDERTOP, new WorldPoint(1815, 4836, 1), "Search the gun locker for a ram rod, and a few fuses and canisters.");
-		getRamrod = new ObjectStep(this, ObjectID.FEVER_WEAPONS_LOCKER, new WorldPoint(1816, 4833, 0), "Search the gun locker for a ram rod, 3 fuses, and canisters.", ramrod, fuse1, canister);
+		goDownForRamrod = new ObjectStep(this, ObjectID.FEVER_SHIP_LADDERTOP, new WorldPoint(1815, 4836, 1), "Search the gun locker for a ramrod, and a few fuses and canisters.");
+		getRamrod = new ObjectStep(this, ObjectID.FEVER_WEAPONS_LOCKER, new WorldPoint(1816, 4833, 0), "Search the gun locker for a ramrod, 3 fuses, and canisters.", ramrod, fuses3, canister);
 		getRamrod.addAlternateObjects(ObjectID.FEVER_WEAPONS_LOCKER_OPEN);
+		getRamrod.addWidgetHighlight(InterfaceID.QuestFeverGunLocker.RAMROD_BUTTON);
+		getRamrod.addWidgetHighlight(InterfaceID.QuestFeverGunLocker.FUSE_BUTTON);
+		getRamrod.addWidgetHighlight(InterfaceID.QuestFeverGunLocker.CANNON_CANISTER_BUTTON);
 		getRamrod.addSubSteps(goDownForRamrod);
 		goUpToCannon = new ObjectStep(this, ObjectID.FEVER_SHIP_LADDER, new WorldPoint(1815, 4836, 0), "Go up to the deck to fire the cannon.");
 		usePowder = new ObjectStep(this, ObjectID.FEVER_MULTI_CANNON, new WorldPoint(1817, 4833, 1), "Use the gunpowder on the cannon.", powderHighlight);
@@ -596,9 +617,12 @@ public class CabinFever extends BasicQuestHelper
 
 		talkToBillAfterCanisterCannon = new NpcStep(this, NpcID.FEVER_QUEST_SHIP_TEACH, new WorldPoint(1815, 4834, 1), "Talk to Bill Teach.");
 
-		goDownForBalls = new ObjectStep(this, ObjectID.FEVER_SHIP_LADDERTOP, new WorldPoint(1815, 4836, 1), "Search the gun locker for a ram rod, and a few fuses and cannon balls.");
-		getBalls = new ObjectStep(this, ObjectID.FEVER_WEAPONS_LOCKER, new WorldPoint(1816, 4833, 0), "Search the gun locker for a ram rod, 3 fuses, and cannon balls.", ramrod, fuses, cannonball);
+		goDownForBalls = new ObjectStep(this, ObjectID.FEVER_SHIP_LADDERTOP, new WorldPoint(1815, 4836, 1), "Search the gun locker for a ramrod, and a few fuses and cannon balls.");
+		getBalls = new ObjectStep(this, ObjectID.FEVER_WEAPONS_LOCKER, new WorldPoint(1816, 4833, 0), "Search the gun locker for a ramrod, 3 fuses, and 3 cannon balls.", ramrod, fuses3, cannonballs3);
 		getBalls.addAlternateObjects(ObjectID.FEVER_WEAPONS_LOCKER_OPEN);
+		getBalls.addWidgetHighlight(InterfaceID.QuestFeverGunLocker.RAMROD_BUTTON);
+		getBalls.addWidgetHighlight(InterfaceID.QuestFeverGunLocker.FUSE_BUTTON);
+		getBalls.addWidgetHighlight(InterfaceID.QuestFeverGunLocker.CANNON_BALL_BUTTON);
 		goUpToCannonWithBalls = new ObjectStep(this, ObjectID.FEVER_SHIP_LADDER, new WorldPoint(1815, 4836, 0), "Go up to the deck to fire the cannon.");
 		usePowderForBalls = new ObjectStep(this, ObjectID.FEVER_MULTI_CANNON, new WorldPoint(1817, 4833, 1), "Use the gunpowder on the cannon.", powderHighlight);
 		usePowderForBalls.addIcon(ItemID.FEVER_GUNPOWDER);
@@ -614,8 +638,10 @@ public class CabinFever extends BasicQuestHelper
 
 		getPowderForBalls = new ObjectStep(this, ObjectID.FEVER_YOUR_GUNPOWDER_BARREL, new WorldPoint(1817, 4832, 1), "Get some gunpowder.");
 
-		repeatCanisterSteps = new DetailedQuestStep(this, "Repeat this 3-4 times until indicated to stop.");
-		repeatBallSteps = new DetailedQuestStep(this, "Keep firing cannonballs until Bill tells you to stop. Quest completed!");
+		repeatCanisterSteps = new DetailedQuestStep(this, "Repeat until you hit the pirates. Wait for pirates to be in front of the cannon before firing.");
+		repeatBallSteps = new DetailedQuestStep(this, "Keep firing cannonballs until Bill tells you to stop.");
+
+		watchCutscene = new DetailedQuestStep(this, "Watch the cutscene. Talk to Bill Teach afterwards for your share of the loot.");
 	}
 
 	@Override
@@ -671,12 +697,12 @@ public class CabinFever extends BasicQuestHelper
 		allSteps.add(new PanelDetails("Starting off", Arrays.asList(talkToBill, talkToBillOnBoat)));
 		allSteps.add(new PanelDetails("Sabotage", Arrays.asList(take4Ropes, take1Fuse, takeTinderbox, leaveHullForSabo, climbUpNetForSabo,
 			useRopeOnSailForSabo, useFuseOnEnemyBarrel, lightEnemyFuse, climbEnemyNetAfterSabo, useRopeOnEnemySailAfterSabo, talkToBillAfterSabo)));
-		allSteps.add(new PanelDetails("Repair", Arrays.asList(goDownToFixLeak, takeHoleItems1, repairHole1, pasteHole1, goUpAfterRepair, talkToBillAfterRepair)));
+		allSteps.add(new PanelDetails("Repair", Arrays.asList(goDownToFixLeak, takeRepairItems, repairHole1, pasteHole1, goUpAfterRepair, talkToBillAfterRepair)));
 		allSteps.add(new PanelDetails("Plunder the pirates", Arrays.asList(goUpToSailToLoot, useRopeOnSailToLoot, enterEnemyHullForLoot, lootEnemyShip,
 			enterHullWithLoot, useLootOnChest, goUpAfterLoot, talkToBillAfterLoot)));
 		allSteps.add(new PanelDetails("Repair the cannon", Arrays.asList(takeBarrel, goUpWithBarrel, useBarrel, talkToBillAfterBarrel)));
-		allSteps.add(new PanelDetails("Fire canisters", Arrays.asList(getRamrod, goUpToCannon, getPowder, usePowder, useRamrod, useCanister, useFuse, fireCannon, repeatCanisterSteps, talkToBillAfterCanisterCannon)));
-		allSteps.add(new PanelDetails("Fire cannon balls", Arrays.asList(goDownForBalls, getBalls, goUpToCannonWithBalls, getPowderForBalls, usePowderForBalls, useRamrodForBalls, useBall, useFuseForBalls, fireCannonForBalls, repeatBallSteps)));
+		allSteps.add(new PanelDetails("Fire canisters", Arrays.asList(getRamrod, goUpToCannon, getPowder, usePowder, useRamrod, useCanister, useFuse, fireCannon, useRamrodToClean, repeatCanisterSteps, talkToBillAfterCanisterCannon)));
+		allSteps.add(new PanelDetails("Fire cannon balls", Arrays.asList(goDownForBalls, getBalls, goUpToCannonWithBalls, getPowderForBalls, usePowderForBalls, useRamrodForBalls, useBall, useFuseForBalls, fireCannonForBalls, useRamrodToCleanForBalls, repeatBallSteps, watchCutscene)));
 		return allSteps;
 	}
 
@@ -684,6 +710,7 @@ public class CabinFever extends BasicQuestHelper
 	public List<Requirement> getGeneralRecommended()
 	{
 		ArrayList<Requirement> req = new ArrayList<>();
+		req.add(new CombatLevelRequirement(35));
 		req.add(new FreeInventorySlotRequirement(11));
 		return req;
 	}

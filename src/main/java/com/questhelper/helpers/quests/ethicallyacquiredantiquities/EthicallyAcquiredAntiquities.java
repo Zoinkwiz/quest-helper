@@ -226,7 +226,8 @@ public class EthicallyAcquiredAntiquities extends BasicQuestHelper
 				"How would you feel if someone came in here and stole all your stuff?", "You're hoarding artefacts, but you should be sharing them!")
 				.puzzleWrapStep("Work out how to shame Curator Haig Halen, get the meter to 100%.");
 		talkToCuratorBeforeCutscene = new NpcStep(this, NpcID.CURATOR, new WorldPoint(3257, 3449, 0), "Speak to Curator before a cutscene.");
-		watchCutscene = new NpcStep(this, NpcID.CURATOR, new WorldPoint(3257, 3449, 0), "Watch cutscene.");
+		watchCutscene = new NpcStep(this, NpcID.CURATOR, new WorldPoint(3257, 3449, 0), "Talk to Curator Haig Halen again to finish your conversation.");
+		watchCutscene.addDialogStep("About Xerna's Diadem...");
 		returnToCuratorHerminius = new NpcStep(this, NpcID.FORTIS_MUSEUM_CURATOR, new WorldPoint(1712, 3163, 0), "Speak to the Curator in the centre of the Grand " +
 				"Museum to complete the quest.");
 		returnToCuratorHerminius.addDialogStep("About that empty display...");

@@ -441,10 +441,10 @@ public class Wanted extends BasicQuestHelper
 		talkToMageOfZamorakInWilderness = new NpcStep(this, NpcID.RCU_ZAMMY_MAGE1A, new WorldPoint(3106, 3558, 0), "Talk to the Mage of Zamorak in the wilderness just north of Edgeville.", commorb);
 		talkToMageOfZamorak = new NpcStep(this, NpcID.RCU_ZAMMY_MAGE1_EDGEB, new WorldPoint(3258, 3388, 0),
 			"Talk to the Mage of Zamorak in south east Varrock.", commorb);
-		talkToMageOfZamorak.addDialogStep("Solus Dellagar");
+		talkToMageOfZamorak.addDialogSteps("Solus Dellagar.", "Solus Dellagar");
 		giveEssenceToMageOfZamorak = new NpcStep(this, NpcID.RCU_ZAMMY_MAGE1_EDGEB, new WorldPoint(3258, 3388, 0),
 			"Bring the 20 rune or pure essence to the Mage of Zamorak in Varrock.", commorb, essence);
-		giveEssenceToMageOfZamorak.addDialogStep("Solus Dellagar");
+		giveEssenceToMageOfZamorak.addDialogSteps("Solus Dellagar.", "Solus Dellagar");
 
 		// Hunt for Solus
 		scanWithCommorb = new DetailedQuestStep(this, "Use the 'scan' option on the Commorb.", highlightedCommorb);

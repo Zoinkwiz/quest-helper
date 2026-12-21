@@ -263,10 +263,10 @@ public class OptimalQuestGuide
 		QuestHelperQuest.THE_FREMENNIK_EXILES,
 		QuestHelperQuest.THE_GRAVEYARD,
 		QuestHelperQuest.SINS_OF_THE_FATHER,
-		QuestHelperQuest.BALLOON_TRANSPORT_GRAND_TREE,
 		QuestHelperQuest.IN_SEARCH_OF_KNOWLEDGE,
 		QuestHelperQuest.HOPESPEARS_WILL,
 		QuestHelperQuest.SHADOWS_OF_CUSTODIA,
+		QuestHelperQuest.BALLOON_TRANSPORT_GRAND_TREE,
 		QuestHelperQuest.MONKEY_MADNESS_II,
 		//QuestHelperQuest.INTO_THE_TOMBS, - Placeholder for future addition.
 		QuestHelperQuest.A_NIGHT_AT_THE_THEATRE,

@@ -112,6 +112,8 @@ public class ConditionalStep extends QuestStep implements OwnerStep
 
 	public ConditionalStep addStep(ConditionalStep step)
 	{
+		assert(step != this);
+
 		var newSet = new HashSet<>(step.steps.keySet());
 		newSet.remove(null);
 		return addStep(passOnceCompleted(new Conditions(LogicType.OR, new ArrayList<>(newSet)), step), step, false);
@@ -119,6 +121,8 @@ public class ConditionalStep extends QuestStep implements OwnerStep
 
 	public ConditionalStep addStep(Requirement requirement, QuestStep step)
 	{
+		assert(step != this);
+
 		return addStep(passOnceCompleted(requirement, step), step, false);
 	}
 
@@ -128,6 +132,8 @@ public class ConditionalStep extends QuestStep implements OwnerStep
 
 	public ConditionalStep addStep(Requirement requirement, QuestStep step, boolean isLockable)
 	{
+		assert(step != this);
+
 		step.setLockable(isLockable);
 		this.steps.put(passOnceCompleted(requirement, step), step);
 

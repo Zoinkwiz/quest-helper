@@ -148,6 +148,7 @@ public class HopespearsWill extends BasicQuestHelper
 		ghostspeakAmulet = new ItemRequirement("Ghostspeak amulet", ItemCollections.GHOSTSPEAK);
 		ghostspeakAmulet.setTooltip("or Morytania legs 2 or greater");
 		ringOfVisibility = new ItemRequirement("Ring of Visibility", ItemID.FD_RING_VISIBILITY);
+		ringOfVisibility.addAlternates(ItemID.RING_OF_SHADOWS);
 		ringOfVisibility.setTooltip("Obtain from Rasolo south of Baxtorian Falls");
 		goblinPotion = new ItemRequirement("Goblin potion", Arrays.asList(ItemID.LOTG_1DOSEGOBLIN, ItemID.LOTG_2DOSEGOBLIN, ItemID.LOTG_3DOSEGOBLIN, ItemID.LOTG_4DOSEGOBLIN));
 		goblinPotion.setTooltip("Made by mixing a toadflax potion (unf) and Pharmakos berries from near the Makeover Mage");

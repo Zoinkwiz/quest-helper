@@ -41,54 +41,191 @@ import java.util.List;
  * As long as the list is consistent in how it is ordered.
  */
 
- class SharedCollections {
-	 static final ImmutableList<Integer> slayer_helmets = ImmutableList.of(
-		 ItemID.SLAYER_HELM,
-		 ItemID.SLAYER_HELM_I,
-		 ItemID.SW_SLAYER_HELM_I,
-		 ItemID.PVPA_SLAYER_HELM_I,
-		 ItemID.SLAYER_HELM_BLACK,
-		 ItemID.SLAYER_HELM_I_BLACK,
-		 ItemID.SW_SLAYER_HELM_I_BLACK,
-		 ItemID.PVPA_SLAYER_HELM_I_BLACK,
-		 ItemID.SLAYER_HELM_GREEN,
-		 ItemID.SLAYER_HELM_I_GREEN,
-		 ItemID.SW_SLAYER_HELM_I_GREEN,
-		 ItemID.PVPA_SLAYER_HELM_I_GREEN,
-		 ItemID.SLAYER_HELM_RED,
-		 ItemID.SLAYER_HELM_I_RED,
-		 ItemID.SW_SLAYER_HELM_I_RED,
-		 ItemID.PVPA_SLAYER_HELM_I_RED,
-		 ItemID.SLAYER_HELM_PURPLE,
-		 ItemID.SLAYER_HELM_I_PURPLE,
-		 ItemID.SW_SLAYER_HELM_I_PURPLE,
-		 ItemID.PVPA_SLAYER_HELM_I_PURPLE,
-		 ItemID.SLAYER_HELM_TURQUOISE,
-		 ItemID.SLAYER_HELM_I_TURQUOISE,
-		 ItemID.SW_SLAYER_HELM_I_TURQUOISE,
-		 ItemID.PVPA_SLAYER_HELM_I_TURQUOISE,
-		 ItemID.SLAYER_HELM_HYDRA,
-		 ItemID.SLAYER_HELM_I_HYDRA,
-		 ItemID.SW_SLAYER_HELM_I_HYDRA,
-		 ItemID.PVPA_SLAYER_HELM_I_HYDRA,
-		 ItemID.SLAYER_HELM_TWISTED,
-		 ItemID.SLAYER_HELM_I_TWISTED,
-		 ItemID.SW_SLAYER_HELM_I_TWISTED,
-		 ItemID.PVPA_SLAYER_HELM_I_TWISTED,
-		 ItemID.SLAYER_HELM_ZUK,
-		 ItemID.SLAYER_HELM_I_ZUK,
-		 ItemID.SW_SLAYER_HELM_I_ZUK,
-		 ItemID.PVPA_SLAYER_HELM_I_ZUK,
-		 ItemID.SLAYER_HELM_VERZIK,
-		 ItemID.SLAYER_HELM_I_VERZIK,
-		 ItemID.SW_SLAYER_HELM_I_VERZIK,
-		 ItemID.PVPA_SLAYER_HELM_I_VERZIK,
-		 ItemID.SLAYER_HELM_JAD,
-		 ItemID.SLAYER_HELM_I_JAD,
-		 ItemID.SW_SLAYER_HELM_I_JAD,
-		 ItemID.PVPA_SLAYER_HELM_I_JAD
-	 );
- }
+class SharedCollections
+{
+	/// [from MOID](https://chisel.weirdgloop.org/moid/item_name.html#/slayer%20helmet/)
+	static final ImmutableList<Integer> slayer_helmets = ImmutableList.of(
+		/// Slayer helmet
+		ItemID.SLAYER_HELM,
+
+		/// Slayer helmet (i)
+		ItemID.SLAYER_HELM_I,
+
+		/// Slayer helmet (i)
+		ItemID.SW_SLAYER_HELM_I,
+
+		/// Slayer helmet (i)
+		ItemID.PVPA_SLAYER_HELM_I,
+
+		/// Black slayer helmet
+		ItemID.SLAYER_HELM_BLACK,
+
+		/// Black slayer helmet (i)
+		ItemID.SLAYER_HELM_I_BLACK,
+
+		/// Black slayer helmet (i)
+		ItemID.SW_SLAYER_HELM_I_BLACK,
+
+		/// Black slayer helmet (i)
+		ItemID.PVPA_SLAYER_HELM_I_BLACK,
+
+		/// Green slayer helmet
+		ItemID.SLAYER_HELM_GREEN,
+
+		/// Green slayer helmet (i)
+		ItemID.SLAYER_HELM_I_GREEN,
+
+		/// Green slayer helmet (i)
+		ItemID.SW_SLAYER_HELM_I_GREEN,
+
+		/// Green slayer helmet (i)
+		ItemID.PVPA_SLAYER_HELM_I_GREEN,
+
+		/// Red slayer helmet
+		ItemID.SLAYER_HELM_RED,
+
+		/// Red slayer helmet (i)
+		ItemID.SLAYER_HELM_I_RED,
+
+		/// Red slayer helmet (i)
+		ItemID.SW_SLAYER_HELM_I_RED,
+
+		/// Red slayer helmet (i)
+		ItemID.PVPA_SLAYER_HELM_I_RED,
+
+		/// Purple slayer helmet
+		ItemID.SLAYER_HELM_PURPLE,
+
+		/// Purple slayer helmet (i)
+		ItemID.SLAYER_HELM_I_PURPLE,
+
+		/// Purple slayer helmet (i)
+		ItemID.SW_SLAYER_HELM_I_PURPLE,
+
+		/// Purple slayer helmet (i)
+		ItemID.PVPA_SLAYER_HELM_I_PURPLE,
+
+		/// Turquoise slayer helmet
+		ItemID.SLAYER_HELM_TURQUOISE,
+
+		/// Turquoise slayer helmet (i)
+		ItemID.SLAYER_HELM_I_TURQUOISE,
+
+		/// Turquoise slayer helmet (i)
+		ItemID.SW_SLAYER_HELM_I_TURQUOISE,
+
+		/// Turquoise slayer helmet (i)
+		ItemID.PVPA_SLAYER_HELM_I_TURQUOISE,
+
+		/// Hydra slayer helmet
+		ItemID.SLAYER_HELM_HYDRA,
+
+		/// Hydra slayer helmet (i)
+		ItemID.SLAYER_HELM_I_HYDRA,
+
+		/// Hydra slayer helmet (i)
+		ItemID.SW_SLAYER_HELM_I_HYDRA,
+
+		/// Hydra slayer helmet (i)
+		ItemID.PVPA_SLAYER_HELM_I_HYDRA,
+
+		/// Twisted slayer helmet
+		ItemID.SLAYER_HELM_TWISTED,
+
+		/// Twisted slayer helmet (i)
+		ItemID.SLAYER_HELM_I_TWISTED,
+
+		/// Twisted slayer helmet (i)
+		ItemID.SW_SLAYER_HELM_I_TWISTED,
+
+		/// Twisted slayer helmet (i)
+		ItemID.PVPA_SLAYER_HELM_I_TWISTED,
+
+		/// Tztok slayer helmet
+		ItemID.SLAYER_HELM_JAD,
+
+		/// Tztok slayer helmet (i)
+		ItemID.SLAYER_HELM_I_JAD,
+
+		/// Tztok slayer helmet (i)
+		ItemID.SW_SLAYER_HELM_I_JAD,
+
+		/// Tztok slayer helmet (i)
+		ItemID.PVPA_SLAYER_HELM_I_JAD,
+
+		/// Vampyric slayer helmet
+		ItemID.SLAYER_HELM_VERZIK,
+
+		/// Vampyric slayer helmet (i)
+		ItemID.SLAYER_HELM_I_VERZIK,
+
+		/// Vampyric slayer helmet (i)
+		ItemID.SW_SLAYER_HELM_I_VERZIK,
+
+		/// Vampyric slayer helmet (i)
+		ItemID.PVPA_SLAYER_HELM_I_VERZIK,
+
+		/// Tzkal slayer helmet
+		ItemID.SLAYER_HELM_ZUK,
+
+		/// Tzkal slayer helmet (i)
+		ItemID.SLAYER_HELM_I_ZUK,
+
+		/// Tzkal slayer helmet (i)
+		ItemID.SW_SLAYER_HELM_I_ZUK,
+
+		/// Tzkal slayer helmet (i)
+		ItemID.PVPA_SLAYER_HELM_I_ZUK,
+
+		/// Araxyte slayer helmet
+		ItemID.SLAYER_HELM_ARAXYTE,
+
+		/// Araxyte slayer helmet (i)
+		ItemID.SLAYER_HELM_I_ARAXYTE,
+
+		/// Araxyte slayer helmet (i)
+		ItemID.SW_SLAYER_HELM_I_ARAXYTE,
+
+		/// Araxyte slayer helmet (i)
+		ItemID.PVPA_SLAYER_HELM_I_ARAXYTE,
+
+		/// Hooded slayer helmet
+		ItemID.SLAYER_HELM_HOODED,
+
+		/// Hooded slayer helmet (i)
+		ItemID.SLAYER_HELM_I_HOODED,
+
+		/// Hooded slayer helmet (i)
+		ItemID.SW_SLAYER_HELM_I_HOODED,
+
+		/// Hooded slayer helmet (i)
+		ItemID.PVPA_SLAYER_HELM_I_HOODED,
+
+		/// Oathplate slayer helmet
+		ItemID.LEAGUE_6_SLAYER_HELM1,
+
+		/// Radiant slayer helmet
+		ItemID.LEAGUE_6_SLAYER_HELM2,
+
+		/// Oathplate slayer helmet (i)
+		ItemID.LEAGUE_6_SLAYER_HELM1_I,
+
+		/// Oathplate slayer helmet (i)
+		ItemID.SW_LEAGUE_6_SLAYER_HELM1_I,
+
+		/// Oathplate slayer helmet (i)
+		ItemID.PVPA_LEAGUE_6_SLAYER_HELM1_I,
+
+		/// Radiant slayer helmet (i)
+		ItemID.LEAGUE_6_SLAYER_HELM2_I,
+
+		/// Radiant slayer helmet (i)
+		ItemID.SW_LEAGUE_6_SLAYER_HELM2_I,
+
+		/// Radiant slayer helmet (i)
+		ItemID.PVPA_LEAGUE_6_SLAYER_HELM2_I
+	);
+}
 
 @AllArgsConstructor
 @Getter

@@ -157,7 +157,7 @@ public class TheFracturedArchive extends BasicQuestHelper
 		// 0: Read letter from the npc that approaches you to unlock shortcut, then enter the TFA lobby area
 		var cEnterCave = new ConditionalStep(this, travelIntoGuthixChasm);
 		cEnterCave.addStep(needToUnlockShortcut, readAlliancesMessage);
-		cEnterCave.addStep(inChasm, cEnterCave);
+		cEnterCave.addStep(inChasm, enterCave);
 		cEnterCave.addStep(inCutscene, enterCave.cutscene());
 		steps.put(0, cEnterCave);
 

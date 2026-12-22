@@ -304,6 +304,7 @@ public class CurrentAffairs extends BasicQuestHelper
 		cSailToStart.addStep(and(not(catherbyCharted), hasDuck, onboardShip), sailToStart);
 		cSailToStart.addStep(duckHasStopped, collectDuck);
 		cSailToStart.addStep(duckCanBeFollowed, followThatDuck);
+		cSailToStart.addStep(and(not(catherbyCharted), not(hasDuck), onboardShip), followThatDuck);
 		steps.put(40, cSailToStart);
 		return steps;
 	}

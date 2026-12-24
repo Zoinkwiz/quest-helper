@@ -1400,8 +1400,8 @@ public class TheBloodMoonRises extends BasicQuestHelper
 		killMonksOfZamorak.addSubSteps(climbUpFromPaterdomusTempleDungeon, headToPaterdomusTempleF0);
 
 		/// 36
-		climbUpToPaterdomusTempleF1 = new ObjectStep(this, ObjectID.PATERDOMUS_SPIRALSTAIRS, new WorldPoint(3417, 3492, 0), "Talk to Ivan Storm on the first floor of the Paterdomus temple.");
-		talkToIvanInPaterdomusTempleF1 = new NpcStep(this, NpcID.MYQ6_IVAN_VIS, new WorldPoint(3417, 3487, 1), "Talk to Ivan Storm on the first floor of the Paterdomus temple.");
+		climbUpToPaterdomusTempleF1 = new ObjectStep(this, ObjectID.PATERDOMUS_SPIRALSTAIRS, new WorldPoint(3417, 3492, 0), "Talk to Ivan Strom on the first floor of the Paterdomus temple.");
+		talkToIvanInPaterdomusTempleF1 = new NpcStep(this, NpcID.MYQ6_IVAN_VIS, new WorldPoint(3417, 3487, 1), "Talk to Ivan Strom on the first floor of the Paterdomus temple.");
 		talkToIvanInPaterdomusTempleF1.addSubSteps(climbUpToPaterdomusTempleF1);
 
 		/// 38
@@ -2388,8 +2388,8 @@ public class TheBloodMoonRises extends BasicQuestHelper
 			enterBucketHouseAgain,
 			useBucketOfWaterOnNorthernBarrel,
 			pickupTrapdoorKey,
-			operateBankCrank,
 			enterBank,
+			operateBankCrank,
 			enterTrapdoor,
 			searchAltarChest,
 			solveAltarChestLockPW,

@@ -28,7 +28,8 @@ public enum QuestWidgets
 {
 	QUESTLIST_SCROLLBAR(399, 5),
 	QUESTLIST_CONTAINER(399, 6),
-	QUEST_CONTAINER(399, 7);
+	QUEST_CONTAINER(399, 7),
+	SKILL_GUIDES_QUESTLIST(860, 15);
 
 	private final int groupId;
 	private final int childId;

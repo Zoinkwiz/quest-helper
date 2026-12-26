@@ -60,6 +60,11 @@ public class QuestMenuHandler
 			QuestWidgets.QUEST_CONTAINER.getId()
 		};
 
+	private static final int[] SKILL_GUIDES_IDS = new int[]
+		{
+			QuestWidgets.SKILL_GUIDES_QUESTLIST.getId()
+		};
+
 	private static final String[] RFD_NAMES = new String[]
 		{
 			QuestHelperQuest.RECIPE_FOR_DISASTER_FINALE.getName(),
@@ -172,7 +177,7 @@ public class QuestMenuHandler
 			handleAchievementList(menuEntries, widgetIndex, widgetID, option);
 		}
 
-		if (Ints.contains(QUESTLIST_WIDGET_IDS, widgetID) && "Read journal:".equals(option))
+		if (Ints.contains(QUESTLIST_WIDGET_IDS, widgetID) && "Read journal:".equals(option) || (Ints.contains(SKILL_GUIDES_IDS, widgetID) && "View-journal".equals(option)))
 		{
 			handleQuestList(menuEntries, widgetIndex, widgetID, target);
 		}
